@@ -174,12 +174,10 @@ empty_table1 <- data.frame(
 
 # Assign column names to the medication groups
 colnames(empty_table1)[-1] <- medication_groups
-print(empty_table1)
-return(NULL)
 
 # Total Patients
-table1[table1$variable == "Total Patients", ]<- sapply(med_groups, function(filter) sum(filter))
-print(sapply(med_groups, function(filter) sum(filter)))
+empty_table1 [,1]<- sapply(med_groups, function(filter) sum(filter))
+print(empty_table1)
 return(NULL)
 
 # Sex
