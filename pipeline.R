@@ -18,7 +18,8 @@ sglt2_users <- sum(!is.na(Wide_main_dataset$earliest_SGLT_2_date))
 med_counts <- rowSums(!is.na(Wide_main_dataset[, c("earliest_tirzepatide_date", 
                                      "earliest_semaglutide_date", 
                                      "earliest_metformin_date", 
-                                     "earliest_SGLT_2_date")]))
+                                     "earliest_SGLT_2_date"),
+                                     drop FALSE]))
 more_than_one_med <- sum(med_counts > 1)
 
 # Summarize
