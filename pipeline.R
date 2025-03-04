@@ -138,6 +138,19 @@ count_percent <- function(x, level) {
     percent <- round(100 * count / length(na.omit(x)), 1)
     paste0(count, " (", percent, "%)")
 }
+# Function to return "count (percent%)" for a binary variable like HIV or COVID
+get_count_and_percent <- function(variable, level = 1) {
+    sapply(med_groups, function(filter) {
+        group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
+        if (sum(filter) == 0) {
+            # If there are no patients in this group, return "0 (0%)"
+            return("0 (0%)")
+        }
+        count <- sum(group_data == level, na.rm = TRUE)
+        percent <- round(100 * count / length(na.omit(group_data)), 1)
+        paste0(count, " (", percent, "%)")
+    })
+}
 
 # This is the updated `get_summary_for_variable()` function
 get_summary_for_variable <- function(variable, formatter, levels = NULL) {
@@ -214,11 +227,10 @@ empty_table1[6, -1] <- get_summary_for_variable("BMI_max_observed_or_calculated"
 empty_table1[7, -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
 
 # HIV Positive (count percent)
-empty_table1[8, -1] <- get_summary_for_variable("ANY_HIV", count_percent, levels = c(1))
+empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
 
 # COVID Positive (count percent)
-empty_table1[9, -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
-
+empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
 }
 
