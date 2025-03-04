@@ -176,7 +176,7 @@ empty_table1 <- data.frame(
 colnames(empty_table1)[-1] <- medication_groups
 
 # Total Patients
-empty_table1 [,1]<- sapply(med_groups, function(filter) sum(filter))
+empty_table1 [1,1-]<- sapply(med_groups, function(filter) sum(filter))
 print(empty_table1)
 return(NULL)
 
