@@ -176,35 +176,33 @@ empty_table1 <- data.frame(
 colnames(empty_table1)[-1] <- medication_groups
 
 # Total Patients
-empty_table1 [1,1]<- sapply(med_groups, function(filter) sum(filter))
-print(empty_table1)
-return(NULL)
+empty_table1 [1,-1]<- sapply(med_groups, function(filter) sum(filter))
 
 # Sex
-table1["Sex", -1] <- get_summary_for_variable("sex", count_percent, levels = c("Female", "Male"))
+empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("Female", "Male"))
 
 # Age (mean min-max)
-table1["Current Age", -1] <- get_summary_for_variable("current_age", mean_min_max)
+empty_table1[3, -1] <- get_summary_for_variable("current_age", mean_min_max)
 
 # Race/Ethnicity
-table1["Race/Ethnicity", -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
+empty_table1[4, -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
                                                           levels = unique(Wide_main_dataset$race_ethnicity))
 
 # BMI (mean min-max)
-table1["Max BMI", -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_min_max)
+empty_table1[5, -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_min_max)
 
 # CCI (mean min-max)
-table1["Max CCI", -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
+empty_table1[6, -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
 
 # HIV Positive (count percent)
-table1["HIV Positive", -1] <- get_summary_for_variable("ANY_HIV", count_percent, levels = c(1))
+empty_table1[7, -1] <- get_summary_for_variable("ANY_HIV", count_percent, levels = c(1))
 
 # COVID Positive (count percent)
-table1["COVID Positive", -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
+empty_table1[8, -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
 
-colnames(table1)[-1] <- names(med_groups)
+#colnames(table1)[-1] <- names(med_groups)
 
-print(table1, row.names = FALSE)
+print(empty_table1)
 return(NULL)
 }
 
