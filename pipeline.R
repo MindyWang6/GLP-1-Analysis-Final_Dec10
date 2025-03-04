@@ -111,12 +111,6 @@ mean_min_max <- function(x) {
     if (length(x) == 0) return("NA")
     paste0(round(mean(x), 1), " (", min(x), "-", max(x), ")")
 }
-count_percent <- function(x, level) {
-    if (all(is.na(x))) return("0 (0%)")
-    count <- sum(x == level, na.rm = TRUE)
-    percent <- round(100 * count / sum(!is.na(x)), 1)
-    paste0(count, " (", percent, "%)")
-}
 
 # List of medication groups
 med_columns <- c("earliest_tirzepatide_date", 
@@ -135,17 +129,38 @@ med_groups <- list(
 Wide_main_dataset$had_COVID <- ifelse(is.na(Wide_main_dataset$COVID_first_poslab_or_diagnosis_date), 0, 1)
 
 # Function to calculate summary stats for one variable across all medication groups
+# Updated helper functions to safely handle cases with zero patients in a group.
+
+# Count (percent) for categorical variables
+count_percent <- function(x, level) {
+    if (length(x) == 0 || all(is.na(x))) return("0 (0%)")
+    count <- sum(x == level, na.rm = TRUE)
+    percent <- round(100 * count / length(na.omit(x)), 1)
+    paste0(count, " (", percent, "%)")
+}
+
+# This is the updated `get_summary_for_variable()` function
 get_summary_for_variable <- function(variable, formatter, levels = NULL) {
+    # Apply over medication groups
     sapply(med_groups, function(filter) {
         group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
+
+        if (sum(filter) == 0) {
+            # If no patients in group, return "0 (0%)" for categorical, or "NA" for continuous
+            if (is.null(levels)) {
+                return("NA")  # continuous variables
+            } else {
+                return(paste(sapply(levels, function(level) paste0(level, ": 0 (0%)")), collapse = "; "))
+            }
+        }
+
+        # Process categorical variable (levels provided) or continuous variable (no levels)
         if (is.null(levels)) {
-            # Continuous variable (mean min-max)
-            formatter(group_data)
+            # Continuous variable - just return formatter applied to group data
+            return(formatter(group_data))
         } else {
-            # Categorical variable (count percent)
-            paste(sapply(levels, function(level) {
-                paste0(level, ": ", formatter(group_data, level))
-            }), collapse = "; ")
+            # Categorical variable - return level counts and percentages
+            return(paste(sapply(levels, function(level) paste0(level, ": ", formatter(group_data, level))), collapse = "; "))
         }
     })
 }
