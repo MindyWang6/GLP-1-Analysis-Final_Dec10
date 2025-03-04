@@ -166,7 +166,7 @@ table1 <- data.frame(
 
 # Total Patients
 table1[table1$variable == "Total Patients", ]<- sapply(med_groups, function(filter) sum(filter))
-print(table1)
+print(sapply(med_groups, function(filter) sum(filter)))
 return(NULL)
 
 # Sex
