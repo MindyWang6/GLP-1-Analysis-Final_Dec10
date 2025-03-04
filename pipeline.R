@@ -15,7 +15,7 @@ metformin_users <- sum(!is.na(Wide_main_dataset$earliest_metformin_date))
 sglt2_users <- sum(!is.na(Wide_main_dataset$earliest_SGLT_2_date))
 
 # Count people with more than 1 medication
-med_counts <- rowSums(!is.na(df[, c("earliest_tirzepatide_date", 
+med_counts <- rowSums(!is.na(Wide_main_dataset[, c("earliest_tirzepatide_date", 
                                      "earliest_semaglutide_date", 
                                      "earliest_metformin_date", 
                                      "earliest_SGLT_2_date")]))
