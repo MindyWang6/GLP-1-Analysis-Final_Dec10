@@ -101,10 +101,98 @@ return(final_summary)
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.7fdbea41-0827-4e41-b9c0-0d304938caf4"),
+    Output(rid="ri.foundry.main.dataset.5b858e9d-2e51-4675-ab94-8446dc3dedd9"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
-unnamed <- function(Wide_main_dataset) {
-    
+table1 <- function(Wide_main_dataset) {
+# Helper functions
+mean_min_max <- function(x) {
+    x <- na.omit(x)
+    if (length(x) == 0) return("NA")
+    paste0(round(mean(x), 1), " (", min(x), "-", max(x), ")")
+}
+count_percent <- function(x, level) {
+    if (all(is.na(x))) return("0 (0%)")
+    count <- sum(x == level, na.rm = TRUE)
+    percent <- round(100 * count / sum(!is.na(x)), 1)
+    paste0(count, " (", percent, "%)")
+}
+
+# List of medication groups
+med_columns <- c("earliest_tirzepatide_date", 
+                 "earliest_semaglutide_date", 
+                 "earliest_metformin_date", 
+                 "earliest_SGLT_2_date")
+
+med_groups <- list(
+    Tirzepatide = !is.na(Wide_main_dataset$earliest_tirzepatide_date),
+    Semaglutide = !is.na(Wide_main_dataset$earliest_semaglutide_date),
+    Metformin = !is.na(Wide_main_dataset$earliest_metformin_date),
+    SGLT2 = !is.na(Wide_main_dataset$earliest_SGLT_2_date)
+)
+
+# Binary COVID column (yes = 1, no = 0)
+Wide_main_dataset$had_COVID <- ifelse(is.na(Wide_main_dataset$COVID_first_poslab_or_diagnosis_date), 0, 1)
+
+# Function to calculate summary stats for one variable across all medication groups
+get_summary_for_variable <- function(variable, formatter, levels = NULL) {
+    sapply(med_groups, function(filter) {
+        group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
+        if (is.null(levels)) {
+            # Continuous variable (mean min-max)
+            formatter(group_data)
+        } else {
+            # Categorical variable (count percent)
+            paste(sapply(levels, function(level) {
+                paste0(level, ": ", formatter(group_data, level))
+            }), collapse = "; ")
+        }
+    })
+}
+
+# Build the table 1 structure
+table1 <- data.frame(
+    Variable = c(
+        "Total Patients",
+        "Sex",
+        "Current Age",
+        "Race/Ethnicity",
+        "Max BMI",
+        "Max CCI",
+        "HIV Positive",
+        "COVID Positive"
+    )
+)
+
+# Total Patients
+table1["Total Patients", -1] <- sapply(med_groups, function(filter) sum(filter))
+
+# Sex
+table1["Sex", -1] <- get_summary_for_variable("sex", count_percent, levels = c("Female", "Male"))
+
+# Age (mean min-max)
+table1["Current Age", -1] <- get_summary_for_variable("current_age", mean_min_max)
+
+# Race/Ethnicity
+table1["Race/Ethnicity", -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
+                                                          levels = unique(Wide_main_dataset$race_ethnicity))
+
+# BMI (mean min-max)
+table1["Max BMI", -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_min_max)
+
+# CCI (mean min-max)
+table1["Max CCI", -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
+
+# HIV Positive (count percent)
+table1["HIV Positive", -1] <- get_summary_for_variable("ANY_HIV", count_percent, levels = c(1))
+
+# COVID Positive (count percent)
+table1["COVID Positive", -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
+
+# Set column names
+colnames(table1)[-1] <- names(med_groups)
+
+return(table1)
+
 }
 
