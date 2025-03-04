@@ -6,7 +6,7 @@
 )
 Summary_statistics <- function(Wide_main_dataset) {
 # Total number of people
-total_people <- nrow(Wide_main_dataset)
+total_people <- nrow(data.frame(Wide_main_dataset))
 
 # Count for each medication
 tirzepatide_users <- sum(!is.na(Wide_main_dataset$earliest_tirzepatide_date))
