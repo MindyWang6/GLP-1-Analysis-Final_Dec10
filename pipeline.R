@@ -191,7 +191,7 @@ table1["COVID Positive", -1] <- get_summary_for_variable("had_COVID", count_perc
 
 colnames(table1)[-1] <- names(med_groups)
 
-print(table1)
+print(table1, row.names = FALSE)
 return(NULL)
 }
 
