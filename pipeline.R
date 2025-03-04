@@ -150,19 +150,32 @@ get_summary_for_variable <- function(variable, formatter, levels = NULL) {
     })
 }
 
-# Build the table 1 structure
-table1 <- data.frame(
-    Variable = c(
-        "Total Patients",
-        "Sex",
-        "Current Age",
-        "Race/Ethnicity",
-        "Max BMI",
-        "Max CCI",
-        "HIV Positive",
-        "COVID Positive"
-    )
+# Define the variables you want in the first column (rows)
+variables <- c(
+    "Total Patients",
+    "Sex - Female (%)",
+    "Sex - Male (%)",
+    "Mean Age (min-max)",
+    "Race/Ethnicity",
+    "Mean BMI (min-max)",
+    "Mean MAX CCI (min-max)",
+    "HIV Positive (%)",
+    "COVID Positive (%)"
 )
+
+# Define the medication groups you want as column names
+medication_groups <- c("Tirzepatide", "Semaglutide", "Metformin", "SGLT2")
+
+# Create an empty data frame with NA values (empty table)
+empty_table1 <- data.frame(
+    Variable = variables,
+    matrix(NA, nrow = length(variables), ncol = length(medication_groups))
+)
+
+# Assign column names to the medication groups
+colnames(empty_table1)[-1] <- medication_groups
+print(empty_table1)
+return(NULL)
 
 # Total Patients
 table1[table1$variable == "Total Patients", ]<- sapply(med_groups, function(filter) sum(filter))
