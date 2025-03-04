@@ -167,6 +167,9 @@ table1 <- data.frame(
 # Total Patients
 table1["Total Patients", -1] <- sapply(med_groups, function(filter) sum(filter))
 
+print(table1)
+return(NULL)
+
 # Sex
 table1["Sex", -1] <- get_summary_for_variable("sex", count_percent, levels = c("Female", "Male"))
 
