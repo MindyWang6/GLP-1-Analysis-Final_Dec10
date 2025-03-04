@@ -199,8 +199,6 @@ empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c
 # Age (mean min-max)
 empty_table1[3, -1] <- get_summary_for_variable("current_age", mean_min_max)
 
-return(empty_table1)
-
 # Race/Ethnicity
 empty_table1[4, -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
                                                           levels = unique(Wide_main_dataset$race_ethnicity))
@@ -217,9 +215,6 @@ empty_table1[7, -1] <- get_summary_for_variable("ANY_HIV", count_percent, levels
 # COVID Positive (count percent)
 empty_table1[8, -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
 
-#colnames(table1)[-1] <- names(med_groups)
-
-print(empty_table1)
-return(NULL)
+return(empty_table1)
 }
 
