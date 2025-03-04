@@ -194,26 +194,30 @@ colnames(empty_table1)[-1] <- medication_groups
 empty_table1 [1,-1]<- sapply(med_groups, function(filter) sum(filter))
 
 # Sex
-empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("Female", "Male"))
+# Assign Female to Row 2
+empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("Female"))
+
+# Assign Male to Row 3
+empty_table1[3, -1] <- get_summary_for_variable("sex", count_percent, levels = c("Male"))
 
 # Age (mean min-max)
-empty_table1[3, -1] <- get_summary_for_variable("current_age", mean_min_max)
+empty_table1[4, -1] <- get_summary_for_variable("current_age", mean_min_max)
 
 # Race/Ethnicity
-empty_table1[4, -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
+empty_table1[5, -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
                                                           levels = unique(Wide_main_dataset$race_ethnicity))
 
 # BMI (mean min-max)
-empty_table1[5, -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_min_max)
+empty_table1[6, -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_min_max)
 
 # CCI (mean min-max)
-empty_table1[6, -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
+empty_table1[7, -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
 
 # HIV Positive (count percent)
-empty_table1[7, -1] <- get_summary_for_variable("ANY_HIV", count_percent, levels = c(1))
+empty_table1[8, -1] <- get_summary_for_variable("ANY_HIV", count_percent, levels = c(1))
 
 # COVID Positive (count percent)
-empty_table1[8, -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
+empty_table1[9, -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
 
 return(empty_table1)
 }
