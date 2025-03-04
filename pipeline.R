@@ -189,10 +189,9 @@ table1["HIV Positive", -1] <- get_summary_for_variable("ANY_HIV", count_percent,
 # COVID Positive (count percent)
 table1["COVID Positive", -1] <- get_summary_for_variable("had_COVID", count_percent, levels = c(1))
 
-# Set column names
 colnames(table1)[-1] <- names(med_groups)
 
-return(table1)
-
+print(table1)
+return(NULL)
 }
 
