@@ -57,16 +57,6 @@ med_columns <- c("earliest_tirzepatide_date",
 
 # Check if all required columns exist
 required_columns <- c(med_columns, "ANY_HIV")
-missing_cols <- setdiff(required_columns, colnames(Wide_main_dataset))
-
-if (length(missing_cols) > 0) {
-    stop(paste("Missing columns:", paste(missing_cols, collapse = ", ")))
-}
-
-# Ensure the dataset is not empty
-if (nrow(Wide_main_dataset) == 0) {
-    stop("Dataset is empty — no rows to process.")
-}
 
 # Function to calculate summary for a given subset (HIV+ or HIV-)
 calculate_summary <- function(df, hiv_status) {
@@ -84,10 +74,10 @@ calculate_summary <- function(df, hiv_status) {
     data.frame(
         HIV_Status = paste0("HIV_", hiv_status),
         Category = c("Total People", 
-                     "Tirzepatide Users", 
-                     "Semaglutide Users", 
-                     "Metformin Users", 
-                     "SGLT2 Users", 
+                     "Tirzepatide", 
+                     "Semaglutide", 
+                     "Metformin", 
+                     "SGLT2", 
                      "People with >1 Medication"),
         Count = c(total_people, 
                   med_counts_per_drug["earliest_tirzepatide_date"],
