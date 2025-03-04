@@ -208,10 +208,10 @@ empty_table1 [1,-1]<- sapply(med_groups, function(filter) sum(filter))
 
 # Sex
 # Assign Female to Row 2
-empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("Female"))
+empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))
 
 # Assign Male to Row 3
-empty_table1[3, -1] <- get_summary_for_variable("sex", count_percent, levels = c("Male"))
+empty_table1[3, -1] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))
 
 # Age (mean min-max)
 empty_table1[4, -1] <- get_summary_for_variable("current_age", mean_min_max)
