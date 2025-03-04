@@ -37,6 +37,6 @@ summary_df <- data.frame(
             more_than_one_med)
 )
 
-print(summary_df)
+return(summary_df)
 }
 
