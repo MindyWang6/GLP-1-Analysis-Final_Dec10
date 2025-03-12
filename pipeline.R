@@ -26,7 +26,7 @@ check_weight_measurements <- function(df, drug_date_col) {
 }
 
 # Create empty columns in Wide_main_dataset
-wide_main_dataset <- wide_main_dataset %>%
+wide_main_dataset <- Wide_main_dataset %>%
   mutate(
     weight_before_tirzepatide = FALSE, weight_after_tirzepatide = FALSE,
     weight_before_semaglutide = FALSE, weight_after_semaglutide = FALSE,
