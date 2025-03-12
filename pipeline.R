@@ -1,6 +1,63 @@
 
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.35be6229-ebdd-4490-bcdf-124ffa0976ef"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_long) {
+    # Load necessary library
+library(dplyr)
+
+# Define the time window (in years, modify as needed)
+time_window <- 1
+
+# Convert years to days
+days_window <- time_window * 365
+
+# Function to check if a person has weight measurements before and after a drug initiation
+check_weight_measurements <- function(df, drug_date_col) {
+  df %>%
+    mutate(date_diff = as.numeric(difftime(date, !!sym(drug_date_col), units = "days"))) %>%
+    summarise(
+      weight_before = any(date_diff >= -days_window & date_diff < 0, na.rm = TRUE),
+      weight_after = any(date_diff > 0 & date_diff <= days_window, na.rm = TRUE)
+    )
+}
+
+# Create empty columns in Wide_main_dataset
+wide_main_dataset <- wide_main_dataset %>%
+  mutate(
+    weight_before_tirzepatide = FALSE, weight_after_tirzepatide = FALSE,
+    weight_before_semaglutide = FALSE, weight_after_semaglutide = FALSE,
+    weight_before_metformin = FALSE, weight_after_metformin = FALSE,
+    weight_before_SGLT2 = FALSE, weight_after_SGLT2 = FALSE
+  )
+
+# Loop through each person and check for weight measurements per drug
+for (person in unique(wide_main_dataset$person_id)) {
+  person_data <- height_weight_bmi_long %>% filter(person_id == person)
+
+  if (nrow(person_data) > 0) {
+    for (drug in c("tirzepatide", "semaglutide", "metformin", "SGLT_2")) {
+      drug_date_col <- paste0("earliest_", drug, "_date")
+      
+      if (!is.na(wide_main_dataset[[drug_date_col]][wide_main_dataset$person_id == person])) {
+        weight_check <- check_weight_measurements(person_data, drug_date_col)
+        
+        wide_main_dataset[wide_main_dataset$person_id == person, paste0("weight_before_", drug)] <- weight_check$weight_before
+        wide_main_dataset[wide_main_dataset$person_id == person, paste0("weight_after_", drug)] <- weight_check$weight_after
+      }
+    }
+  }
+}
+
+# View updated dataset
+return(wide_main_dataset)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.b41795db-7472-4b88-9932-3a8448827944"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
@@ -233,13 +290,5 @@ empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
 # COVID Positive (count percent)
 empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.0c4990a9-b073-4a9e-84b4-a5801eabe516"),
-    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
-)
-unnamed <- function(Wide_main_dataset) {
-    
 }
 
