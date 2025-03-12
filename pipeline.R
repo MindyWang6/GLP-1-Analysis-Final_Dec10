@@ -105,6 +105,7 @@ return(final_summary)
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
 table1 <- function(Wide_main_dataset) {
+
 # Helper functions
 mean_min_max <- function(x) {
     x <- na.omit(x)
@@ -232,5 +233,13 @@ empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
 # COVID Positive (count percent)
 empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
+}
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.0c4990a9-b073-4a9e-84b4-a5801eabe516"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+unnamed <- function(Wide_main_dataset) {
+    
 }
 
