@@ -39,10 +39,10 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
 
 # Compute weight measurement presence for each drug using Spark-compatible `left_join()`
 wide_main_dataset <- Wide_main_dataset %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
+  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
+  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
+  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
+  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
 
 # Replace NA values with 0 (since max() might return NA if no records were found)
 wide_main_dataset <- wide_main_dataset %>%
