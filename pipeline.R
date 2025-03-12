@@ -14,46 +14,12 @@ library(dplyr)
 time_window <- 1
 days_window <- time_window * 365
 
-# Function to check for weight measurements before and after drug initiation
-check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_dataset, drug) {
-  
-  drug_date_col <- paste0("earliest_", drug, "_date")
-  
-  height_weight_bmi_long %>%
-    dplyr::left_join(wide_main_dataset, by = "person_id") %>%
-    mutate(date_diff = datediff(col("date"), col(drug_date_col))) %>%
-    mutate(
-      weight_before = ifelse(date_diff >= -days_window & date_diff < 0, 1, 0),
-      weight_after  = ifelse(date_diff > 0 & date_diff <= days_window, 1, 0)
-    ) %>%
-    group_by(person_id) %>%
-    summarise(
-      weight_before = max(weight_before, na.rm = TRUE),
-      weight_after  = max(weight_after, na.rm = TRUE)
-    ) %>%
-    rename(
-      !!paste0("weight_before_", drug) := weight_before,
-      !!paste0("weight_after_", drug) := weight_after
-    )
-}
-
-# Compute weight measurement presence for each drug using Spark-compatible `left_join()`
-wide_main_dataset <- Wide_main_dataset %>%
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
-
-# Replace NA values with 0 (since max() might return NA if no records were found)
-wide_main_dataset <- wide_main_dataset %>%
-  mutate(across(starts_with("weight_"), ~ ifelse(is.na(.), 0, .)))
-
-# Convert numeric 0/1 to Boolean TRUE/FALSE
-wide_main_dataset <- wide_main_dataset %>%
-  mutate(across(starts_with("weight_"), as.logical))
+# Register Spark DataFrames as temporary tables
+sdf_register(height_weight_bmi_long, "height_weight_bmi_long")
+sdf_register(wide_main_dataset, "wide_main_dataset")
 
 # View updated dataset
-return(wide_main_dataset)
+return(NULL)
 
 }
 
