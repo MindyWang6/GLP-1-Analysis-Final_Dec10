@@ -36,7 +36,8 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
       !!paste0("weight_after_", drug) := weight_after
     )
 }
-
+print(class(Wide_main_dataset))
+print(class(Height_weight_bmi_long))
 # Perform Spark-compatible joins using dplyr::left_join()
 wide_main_dataset <- Wide_main_dataset %>%
   dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
