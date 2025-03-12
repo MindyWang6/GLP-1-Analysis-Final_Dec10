@@ -8,15 +8,14 @@
 Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_long) {
 # Load necessary libraries
 library(sparklyr)
-
+library(dplyr)
 library(SparkR)
 
 # Create a Spark DataFrame
-df_r <- as.DataFrame(Height_weight_bmi_long)
+df_r <-filter(Height_weight_bmi_long),person_id=='1000142943261049638')
 
 print(head(df_r))
 return(NULL)
-library(dplyr)
 
 # Define the time window (years to days)
 time_window <- 1
