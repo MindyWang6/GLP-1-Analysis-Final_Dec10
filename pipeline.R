@@ -7,14 +7,20 @@
 )
 Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_long) {
 # Load necessary libraries
-library(sparklyr)
+#library(sparklyr)
 library(dplyr)
 library(SparkR)
 
-# Create a Spark DataFrame
-df_r <-filter(Height_weight_bmi_long,Height_weight_bmi_long$person_id=='1000142943261049638')
+# Assume 'df_spark' is your Spark DataFrame
 
-print(head(df_r))
+# Register as a temporary SQL table
+createOrReplaceTempView(Height_weight_bmi_long, "temp_table")
+
+# Query the table using Spark SQL
+df_spark_sql <- sql("SELECT * FROM temp_table")
+
+# Convert Spark DataFrame to R DataFrame
+df_r <- collect(df_spark_sql)
 return(NULL)
 
 # Define the time window (years to days)
