@@ -12,7 +12,7 @@ library(dplyr)
 library(SparkR)
 
 # Create a Spark DataFrame
-df_r <-filter(Height_weight_bmi_long),person_id=='1000142943261049638')
+df_r <-filter(Height_weight_bmi_long),Height_weight_bmi_long$person_id=='1000142943261049638')
 
 print(head(df_r))
 return(NULL)
