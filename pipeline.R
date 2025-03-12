@@ -15,8 +15,8 @@ time_window <- 1
 days_window <- time_window * 365
 
 # Register Spark DataFrames as temporary tables
-sdf_register(height_weight_bmi_long, "height_weight_bmi_long")
-sdf_register(wide_main_dataset, "wide_main_dataset")
+sdf_register(Height_weight_bmi_long, "height_weight_bmi_long")
+sdf_register(Wide_main_dataset, "wide_main_dataset")
 
 # View updated dataset
 return(NULL)
