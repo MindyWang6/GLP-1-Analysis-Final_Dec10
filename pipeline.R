@@ -11,12 +11,8 @@ library(sparklyr)
 
 library(SparkR)
 
-# Initialize Spark Session
-sparkR.session()
-print(class(Height_weight_bmi_long))
-
 # Create a Spark DataFrame
-df_r <- collect(Height_weight_bmi_long)
+df_r <- as.DataFrame(Height_weight_bmi_long)
 
 print(head(df_r))
 return(NULL)
