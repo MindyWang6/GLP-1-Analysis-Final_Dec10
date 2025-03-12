@@ -16,8 +16,8 @@ library(glue)
 sc <- spark_connect(master = "local")
 
 # Register Spark DataFrames
-height_weight_bmi_long_tbl <- tbl(sc, "height_weight_bmi_long")
-wide_main_dataset_tbl <- tbl(sc, "wide_main_dataset")
+height_weight_bmi_long_tbl <- tbl(sc, "Height_weight_bmi_long")
+wide_main_dataset_tbl <- tbl(sc, "Wide_main_dataset")
 
 # View updated dataset
 return(NULL)
