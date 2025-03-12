@@ -16,7 +16,7 @@ library(SparkR)
 sparkR.session()
 
 # Create a Spark DataFrame
-df_r <- as.collect(Height_weight_bmi_long)
+df_r <- collect(Height_weight_bmi_long)
 
 print(head(df_r))
 return(NULL)
