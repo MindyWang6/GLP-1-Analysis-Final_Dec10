@@ -8,6 +8,8 @@
 Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_long) {
     # Load necessary library
 library(dplyr)
+library(sparklyr)
+return(NULL)
 
 # Define the time window (in years, modify as needed)
 time_window <- 1
