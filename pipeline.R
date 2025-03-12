@@ -9,14 +9,15 @@ Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_l
 # Load necessary libraries
 library(sparklyr)
 library(dplyr)
+library(DBI)
+library(glue)
 
-# Define the time window (years to days)
-time_window <- 1
-days_window <- time_window * 365
+# Establish Spark connection
+sc <- spark_connect(master = "local")
 
-# Register Spark DataFrames as temporary tables
-sdf_register(Height_weight_bmi_long, "height_weight_bmi_long")
-sdf_register(Wide_main_dataset, "wide_main_dataset")
+# Register Spark DataFrames
+height_weight_bmi_long_tbl <- tbl(sc, "height_weight_bmi_long")
+wide_main_dataset_tbl <- tbl(sc, "wide_main_dataset")
 
 # View updated dataset
 return(NULL)
