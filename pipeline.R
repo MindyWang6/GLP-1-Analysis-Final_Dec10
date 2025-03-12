@@ -10,7 +10,7 @@ Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_l
 library(sparklyr)
 library(dplyr)
 
-# Define the time window (in years, modify as needed)
+# Define the time window (years to days)
 time_window <- 1
 days_window <- time_window * 365
 
@@ -20,8 +20,8 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
   drug_date_col <- paste0("earliest_", drug, "_date")
   
   height_weight_bmi_long %>%
-    inner_join(wide_main_dataset, by = "person_id") %>%
-    mutate(date_diff = datediff(date, !!sym(drug_date_col))) %>%
+    sdf_inner_join(wide_main_dataset, by = "person_id") %>%
+    mutate(date_diff = datediff(col("date"), col(drug_date_col))) %>%
     mutate(
       weight_before = ifelse(date_diff >= -days_window & date_diff < 0, 1, 0),
       weight_after  = ifelse(date_diff > 0 & date_diff <= days_window, 1, 0)
@@ -37,12 +37,12 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
     )
 }
 
-# Compute weight measurement presence for each drug
+# Compute weight measurement presence for each drug using Spark join functions
 wide_main_dataset <- Wide_main_dataset %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
-  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
+  sdf_left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
+  sdf_left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
+  sdf_left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
+  sdf_left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
 
 # Replace NA values with 0 (since max() might return NA if no records were found)
 wide_main_dataset <- wide_main_dataset %>%
@@ -51,9 +51,6 @@ wide_main_dataset <- wide_main_dataset %>%
 # Convert numeric 0/1 to Boolean TRUE/FALSE
 wide_main_dataset <- wide_main_dataset %>%
   mutate(across(starts_with("weight_"), as.logical))
-
-# View updated dataset
-head(wide_main_dataset)
 
 # View updated dataset
 return(wide_main_dataset)
