@@ -20,7 +20,7 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
   drug_date_col <- paste0("earliest_", drug, "_date")
   
   height_weight_bmi_long %>%
-    left_join(wide_main_dataset, by = "person_id") %>%
+    dplyr::left_join(wide_main_dataset, by = "person_id") %>%
     mutate(date_diff = datediff(col("date"), col(drug_date_col))) %>%
     mutate(
       weight_before = ifelse(date_diff >= -days_window & date_diff < 0, 1, 0),
@@ -39,10 +39,10 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
 
 # Compute weight measurement presence for each drug using Spark-compatible `left_join()`
 wide_main_dataset <- Wide_main_dataset %>%
-  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
-  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
-  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
-  sparklyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
 
 # Replace NA values with 0 (since max() might return NA if no records were found)
 wide_main_dataset <- wide_main_dataset %>%
