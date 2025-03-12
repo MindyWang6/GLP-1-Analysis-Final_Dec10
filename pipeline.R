@@ -36,7 +36,7 @@ wide_main_dataset <- Wide_main_dataset %>%
 
 # Loop through each person and check for weight measurements per drug
 for (person in unique(wide_main_dataset$person_id)) {
-  person_data <- height_weight_bmi_long %>% filter(person_id == person)
+  person_data <- Height_weight_bmi_long %>% filter(person_id == person)
 
   if (nrow(person_data) > 0) {
     for (drug in c("tirzepatide", "semaglutide", "metformin", "SGLT_2")) {
