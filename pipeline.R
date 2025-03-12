@@ -10,51 +10,50 @@ Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_l
 library(sparklyr)
 library(dplyr)
 
-# Define the time window (years -> days)
+# Define the time window (in years, modify as needed)
 time_window <- 1
 days_window <- time_window * 365
 
-# Function to check for weight measurements in Spark DataFrame
-check_weight_measurements_spark <- function(person_data, drug_date_col) {
-  person_data %>%
+# Function to check for weight measurements before and after drug initiation
+check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_dataset, drug) {
+  
+  drug_date_col <- paste0("earliest_", drug, "_date")
+  
+  height_weight_bmi_long %>%
+    inner_join(wide_main_dataset, by = "person_id") %>%
     mutate(date_diff = datediff(date, !!sym(drug_date_col))) %>%
-    summarise(
-      weight_before = max(ifelse(date_diff >= -days_window & date_diff < 0, 1, 0), na.rm = TRUE),
-      weight_after = max(ifelse(date_diff > 0 & date_diff <= days_window, 1, 0), na.rm = TRUE)
+    mutate(
+      weight_before = ifelse(date_diff >= -days_window & date_diff < 0, 1, 0),
+      weight_after  = ifelse(date_diff > 0 & date_diff <= days_window, 1, 0)
     ) %>%
-    collect()
+    group_by(person_id) %>%
+    summarise(
+      weight_before = max(weight_before, na.rm = TRUE),
+      weight_after  = max(weight_after, na.rm = TRUE)
+    ) %>%
+    rename(
+      !!paste0("weight_before_", drug) := weight_before,
+      !!paste0("weight_after_", drug) := weight_after
+    )
 }
 
-# Initialize new columns in Wide_main_dataset
+# Compute weight measurement presence for each drug
 wide_main_dataset <- Wide_main_dataset %>%
-  mutate(
-    weight_before_tirzepatide = 0, weight_after_tirzepatide = 0,
-    weight_before_semaglutide = 0, weight_after_semaglutide = 0,
-    weight_before_metformin = 0, weight_after_metformin = 0,
-    weight_before_SGLT2 = 0, weight_after_SGLT2 = 0
-  )
+  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "tirzepatide"), by = "person_id") %>%
+  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "semaglutide"), by = "person_id") %>%
+  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "metformin"), by = "person_id") %>%
+  left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset, "SGLT_2"), by = "person_id")
 
-# Loop through each person and check for weight measurements in Spark
-for (person in unique(wide_main_dataset$person_id)) {
-  person_data <- Height_weight_bmi_long %>% filter(person_id == person)
-
-  if (nrow(person_data) > 0) {
-    for (drug in c("tirzepatide", "semaglutide", "metformin", "SGLT_2")) {
-      drug_date_col <- paste0("earliest_", drug, "_date")
-      
-      if (!is.na(wide_main_dataset[[drug_date_col]][wide_main_dataset$person_id == person])) {
-        weight_check <- check_weight_measurements_spark(person_data, drug_date_col)
-
-        wide_main_dataset[wide_main_dataset$person_id == person, paste0("weight_before_", drug)] <- weight_check$weight_before
-        wide_main_dataset[wide_main_dataset$person_id == person, paste0("weight_after_", drug)] <- weight_check$weight_after
-      }
-    }
-  }
-}
+# Replace NA values with 0 (since max() might return NA if no records were found)
+wide_main_dataset <- wide_main_dataset %>%
+  mutate(across(starts_with("weight_"), ~ ifelse(is.na(.), 0, .)))
 
 # Convert numeric 0/1 to Boolean TRUE/FALSE
 wide_main_dataset <- wide_main_dataset %>%
-  mutate(across(starts_with("weight_"), ~ as.logical(.)))
+  mutate(across(starts_with("weight_"), as.logical))
+
+# View updated dataset
+head(wide_main_dataset)
 
 # View updated dataset
 return(wide_main_dataset)
