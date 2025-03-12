@@ -17,6 +17,7 @@ sparkR.session()
 
 # Create a Spark DataFrame
 df_spark <- as.DataFrame(Height_weight_bmi_long)
+return(NULL)
 
 # Convert Spark DataFrame to R data.frame
 df_r <- collect(df_spark)
