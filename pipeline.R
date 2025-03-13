@@ -11,10 +11,6 @@ library(sparklyr)
 library(dplyr)
 library(SparkR)
 
-try<-Height_weight_bmi_long_df[1:10,]
-print(head(try))
-return(NULL)
-
 # Define the time window (years to days)
 time_window <- 1
 days_window <- time_window * 365
@@ -44,10 +40,10 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
 
 # Perform Spark-compatible joins using dplyr::left_join()
 wide_main_dataset <- Wide_main_dataset[1:10,] %>% 
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset[1:10,] , "tirzepatide"), by = "person_id") %>%
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset[1:10,] , "semaglutide"), by = "person_id") %>%
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset[1:10,] , "metformin"), by = "person_id") %>%
-  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long, Wide_main_dataset[1:10,] , "SGLT_2"), by = "person_id")
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long_df, Wide_main_dataset[1:10,] , "tirzepatide"), by = "person_id") %>%
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long_df, Wide_main_dataset[1:10,] , "semaglutide"), by = "person_id") %>%
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long_df, Wide_main_dataset[1:10,] , "metformin"), by = "person_id") %>%
+  dplyr::left_join(check_weight_measurements_spark(Height_weight_bmi_long_df, Wide_main_dataset[1:10,] , "SGLT_2"), by = "person_id")
 
 # Replace NA values with 0 (since max() might return NA if no records were found)
 wide_main_dataset <- wide_main_dataset %>%
