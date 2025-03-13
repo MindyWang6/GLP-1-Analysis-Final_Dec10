@@ -11,7 +11,7 @@ library(sparklyr)
 library(dplyr)
 library(SparkR)
 
-try<-Height_weight_bmi_long_df %>% filter(person_id == "1000142943261049638")
+try<-Height_weight_bmi_long_df[1:10,]
 print(head(try))
 return(NULL)
 
