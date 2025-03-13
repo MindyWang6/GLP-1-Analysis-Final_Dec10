@@ -7,13 +7,12 @@
 )
 Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_long) {
 # Load necessary libraries
-#library(sparklyr)
+library(sparklyr)
 library(dplyr)
 library(SparkR)
 
-try<-Height_weight_bmi_long %>% subset(person_id == 1000142943261049638)
-
-print(try)
+try<-Height_weight_bmi_long %>% collect()
+print(head(try))
 return(NULL)
 
 # Define the time window (years to days)
