@@ -22,7 +22,7 @@ check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_da
   
   height_weight_bmi_long %>%
     left_join(wide_main_dataset, by = "person_id") %>%
-    mutate(date_diff = as.numeric(col("date") - col(drug_date_col))) %>%
+    mutate(date_diff = as.numeric(date - col(drug_date_col))) %>%
     mutate(
       weight_before = ifelse(date_diff >= -days_window & date_diff < 0, 1, 0),
       weight_after  = ifelse(date_diff > 0 & date_diff <= days_window, 1, 0)
