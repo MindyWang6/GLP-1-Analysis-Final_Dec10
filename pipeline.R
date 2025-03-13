@@ -11,7 +11,8 @@ Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_l
 library(dplyr)
 library(SparkR)
 
-try<-filter(Height_weight_bmi_long,Height_weight_bmi_long$person_id == "1000142943261049638")
+try<-with(Height_weight_bmi_long, subset(person_id, person_id == 1000142943261049638))
+
 print(try)
 return(NULL)
 
