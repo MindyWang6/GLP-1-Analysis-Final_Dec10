@@ -78,17 +78,3 @@ WITH weight_flags AS (
     GROUP BY Height_weight_bmi_long.person_id
 )
 
--- Join the computed weight flags back to the main dataset
-SELECT 
-    Wide_main_dataset.*,
-    COALESCE(weight_flags.weight_before_tirzepatide, 0) AS weight_before_tirzepatide,
-    COALESCE(weight_flags.weight_after_tirzepatide, 0) AS weight_after_tirzepatide,
-    COALESCE(weight_flags.weight_before_semaglutide, 0) AS weight_before_semaglutide,
-    COALESCE(weight_flags.weight_after_semaglutide, 0) AS weight_after_semaglutide,
-    COALESCE(weight_flags.weight_before_metformin, 0) AS weight_before_metformin,
-    COALESCE(weight_flags.weight_after_metformin, 0) AS weight_after_metformin,
-    COALESCE(weight_flags.weight_before_SGLT_2, 0) AS weight_before_SGLT_2,
-    COALESCE(weight_flags.weight_after_SGLT_2, 0) AS weight_after_SGLT_2
-FROM Wide_main_dataset
-LEFT JOIN weight_flags ON Wide_main_dataset.person_id = weight_flags.person_id;
-
