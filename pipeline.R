@@ -6,6 +6,7 @@
 )
 Weight_covid_summary <- function(Weight_COVID) {
     library(dplyr)
+    library(tidyr)
     
 summarize_weight_data <- function(weight_df) {
   weight_summary <- weight_df %>%
