@@ -271,3 +271,11 @@ empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.d2b2922a-f116-4665-90ac-754b4c711314"),
+    Weight_COVID=Input(rid="ri.foundry.main.dataset.ddb37185-0fc9-4b40-8cfb-025d036dd2e0")
+)
+unnamed <- function(Weight_COVID) {
+    
+}
+
