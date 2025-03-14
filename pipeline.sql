@@ -8,74 +8,74 @@
 WITH weight_flags AS (
     -- Create flags for weight measurements before and after drug initiation for each drug
     SELECT 
-        Height_weight_bmi_long_df.person_id,
+        Height_weight_bmi_long.person_id,
         'tirzepatide' AS drug,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_tirzepatide_date - INTERVAL '365' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_tirzepatide_date - INTERVAL '365' DAY) 
                             AND (Wide_main_dataset.earliest_tirzepatide_date - INTERVAL '1' DAY) 
             THEN 1 ELSE 0 END) AS weight_before_tirzepatide,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_tirzepatide_date + INTERVAL '1' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_tirzepatide_date + INTERVAL '1' DAY) 
                             AND (Wide_main_dataset.earliest_tirzepatide_date + INTERVAL '365' DAY) 
             THEN 1 ELSE 0 END) AS weight_after_tirzepatide
-    FROM Height_weight_bmi_long_df
-    JOIN Wide_main_dataset ON Height_weight_bmi_long_df.person_id = Wide_main_dataset.person_id
+    FROM Height_weight_bmi_long
+    JOIN Wide_main_dataset ON Height_weight_bmi_long.person_id = Wide_main_dataset.person_id
     WHERE Wide_main_dataset.earliest_tirzepatide_date IS NOT NULL
-    GROUP BY Height_weight_bmi_long_df.person_id
+    GROUP BY Height_weight_bmi_long.person_id
 
     UNION ALL
 
     SELECT 
-        Height_weight_bmi_long_df.person_id,
+        Height_weight_bmi_long.person_id,
         'semaglutide' AS drug,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_semaglutide_date - INTERVAL '365' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_semaglutide_date - INTERVAL '365' DAY) 
                             AND (Wide_main_dataset.earliest_semaglutide_date - INTERVAL '1' DAY) 
             THEN 1 ELSE 0 END) AS weight_before_semaglutide,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_semaglutide_date + INTERVAL '1' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_semaglutide_date + INTERVAL '1' DAY) 
                             AND (Wide_main_dataset.earliest_semaglutide_date + INTERVAL '365' DAY) 
             THEN 1 ELSE 0 END) AS weight_after_semaglutide
-    FROM Height_weight_bmi_long_df
-    JOIN Wide_main_dataset ON Height_weight_bmi_long_df.person_id = Wide_main_dataset.person_id
+    FROM Height_weight_bmi_long
+    JOIN Wide_main_dataset ON Height_weight_bmi_long.person_id = Wide_main_dataset.person_id
     WHERE Wide_main_dataset.earliest_semaglutide_date IS NOT NULL
-    GROUP BY Height_weight_bmi_long_df.person_id
+    GROUP BY Height_weight_bmi_long.person_id
 
     UNION ALL
 
     SELECT 
-        Height_weight_bmi_long_df.person_id,
+        Height_weight_bmi_long.person_id,
         'metformin' AS drug,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_metformin_date - INTERVAL '365' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_metformin_date - INTERVAL '365' DAY) 
                             AND (Wide_main_dataset.earliest_metformin_date - INTERVAL '1' DAY) 
             THEN 1 ELSE 0 END) AS weight_before_metformin,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_metformin_date + INTERVAL '1' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_metformin_date + INTERVAL '1' DAY) 
                             AND (Wide_main_dataset.earliest_metformin_date + INTERVAL '365' DAY) 
             THEN 1 ELSE 0 END) AS weight_after_metformin
-    FROM Height_weight_bmi_long_df
-    JOIN Wide_main_dataset ON Height_weight_bmi_long_df.person_id = Wide_main_dataset.person_id
+    FROM Height_weight_bmi_long
+    JOIN Wide_main_dataset ON Height_weight_bmi_long.person_id = Wide_main_dataset.person_id
     WHERE Wide_main_dataset.earliest_metformin_date IS NOT NULL
-    GROUP BY Height_weight_bmi_long_df.person_id
+    GROUP BY Height_weight_bmi_long.person_id
 
     UNION ALL
 
     SELECT 
-        Height_weight_bmi_long_df.person_id,
+        Height_weight_bmi_long.person_id,
         'SGLT_2' AS drug,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_SGLT_2_date - INTERVAL '365' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_SGLT_2_date - INTERVAL '365' DAY) 
                             AND (Wide_main_dataset.earliest_SGLT_2_date - INTERVAL '1' DAY) 
             THEN 1 ELSE 0 END) AS weight_before_SGLT_2,
         MAX(CASE 
-            WHEN Height_weight_bmi_long_df.date BETWEEN (Wide_main_dataset.earliest_SGLT_2_date + INTERVAL '1' DAY) 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_SGLT_2_date + INTERVAL '1' DAY) 
                             AND (Wide_main_dataset.earliest_SGLT_2_date + INTERVAL '365' DAY) 
             THEN 1 ELSE 0 END) AS weight_after_SGLT_2
-    FROM Height_weight_bmi_long_df
-    JOIN Wide_main_dataset ON Height_weight_bmi_long_df.person_id = Wide_main_dataset.person_id
+    FROM Height_weight_bmi_long
+    JOIN Wide_main_dataset ON Height_weight_bmi_long.person_id = Wide_main_dataset.person_id
     WHERE Wide_main_dataset.earliest_SGLT_2_date IS NOT NULL
-    GROUP BY Height_weight_bmi_long_df.person_id
+    GROUP BY Height_weight_bmi_long.person_id
 )
 
 -- Join the computed weight flags back to the main dataset
