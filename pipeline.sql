@@ -6,7 +6,6 @@
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
 WITH weight_flags AS (
-    -- Create flags for weight measurements before and after drug initiation for each drug
     SELECT 
         Height_weight_bmi_long.person_id,
         MAX(CASE 
@@ -46,7 +45,6 @@ WITH weight_flags AS (
     GROUP BY Height_weight_bmi_long.person_id
 )
 
--- Save only person_id and new weight-related columns as a dataframe
 SELECT 
     person_id,
     COALESCE(weight_before_tirzepatide, 0) AS weight_before_tirzepatide,
@@ -65,7 +63,6 @@ FROM weight_flags;
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
 WITH weight_flags AS (
-    -- Create flags for weight measurements before and after drug initiation for each drug
     SELECT 
         Height_weight_bmi_long.person_id,
         MAX(CASE 
@@ -105,7 +102,6 @@ WITH weight_flags AS (
     GROUP BY Height_weight_bmi_long.person_id
 )
 
--- Determine whether drug initiation was before or after COVID date
 SELECT 
     wf.person_id,
     wf.weight_before_tirzepatide,

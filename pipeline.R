@@ -6,7 +6,7 @@
 )
 Weight_covid_summary <- function(Weight_COVID) {
     library(dplyr)
-
+    
 summarize_weight_data <- function(weight_df) {
   weight_summary <- weight_df %>%
     rowwise() %>%
@@ -51,10 +51,12 @@ summarize_weight_data <- function(weight_df) {
         semaglutide_vs_covid == "After" | 
         metformin_vs_covid == "After" | 
         SGLT_2_vs_covid == "After"), na.rm = TRUE)
-    )
+    ) %>%
+    pivot_longer(cols = everything(), names_to = "category", values_to = "count")
 
   return(weight_summary)
 }
+
 weight_covid_summary<-summarize_weight_data(Weight_COVID)
 }
 
