@@ -4,22 +4,29 @@
     Output(rid="ri.foundry.main.dataset.35be6229-ebdd-4490-bcdf-124ffa0976ef"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04")
 )
-Wide_main_dataset_with_weight <- function(Height_weight_wide) {
+Weight_summary <- function(Height_weight_wide) {
  library(dplyr)
 
  library(dplyr)
 
 summarize_weight_data <- function(weight_df) {
   weight_summary <- weight_df %>%
-    mutate(has_both = (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1) |
-                     (weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
-                     (weight_before_metformin == 1 & weight_after_metformin == 1) |
-                     (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)) %>%
+    rowwise() %>%
+    mutate(
+      num_drugs = sum(
+        weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1,
+        weight_before_semaglutide == 1 & weight_after_semaglutide == 1,
+        weight_before_metformin == 1 & weight_after_metformin == 1,
+        weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1
+      )
+    ) %>%
+    ungroup() %>%
     summarise(
       tirzepatide = sum(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, na.rm = TRUE),
       semaglutide = sum(weight_before_semaglutide == 1 & weight_after_semaglutide == 1, na.rm = TRUE),
       metformin = sum(weight_before_metformin == 1 & weight_after_metformin == 1, na.rm = TRUE),
-      SGLT_2 = sum(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1, na.rm = TRUE)
+      SGLT_2 = sum(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1, na.rm = TRUE),
+      multiple_drugs = sum(num_drugs > 1, na.rm = TRUE)  # Count patients with >1 drugs
     )
 
   return(weight_summary)
