@@ -9,7 +9,6 @@ WITH weight_flags AS (
     -- Create flags for weight measurements before and after drug initiation for each drug
     SELECT 
         Height_weight_bmi_long.person_id,
-        Wide_main_dataset.ANY_HIV,
         MAX(CASE 
             WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset.earliest_tirzepatide_date - INTERVAL '365' DAY) 
                             AND (Wide_main_dataset.earliest_tirzepatide_date - INTERVAL '1' DAY) 
@@ -49,7 +48,7 @@ WITH weight_flags AS (
 
 -- Save only person_id and new weight-related columns as a dataframe
 SELECT 
-    person_id,ANY_HIV,
+    person_id,
     COALESCE(weight_before_tirzepatide, 0) AS weight_before_tirzepatide,
     COALESCE(weight_after_tirzepatide, 0) AS weight_after_tirzepatide,
     COALESCE(weight_before_semaglutide, 0) AS weight_before_semaglutide,
