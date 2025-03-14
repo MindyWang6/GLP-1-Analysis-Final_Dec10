@@ -92,3 +92,11 @@ SELECT
 FROM Wide_main_dataset
 LEFT JOIN weight_flags ON Wide_main_dataset.person_id = weight_flags.person_id;
 
+-- Summary of the number of people who have weight data within 1 year before and after drug initiation
+SELECT 
+    drug,
+    COUNT(DISTINCT CASE WHEN weight_before = 1 THEN person_id END) AS people_with_weight_before,
+    COUNT(DISTINCT CASE WHEN weight_after = 1 THEN person_id END) AS people_with_weight_after
+FROM weight_flags
+GROUP BY drug;
+
