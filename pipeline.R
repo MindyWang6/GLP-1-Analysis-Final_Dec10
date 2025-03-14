@@ -2,11 +2,10 @@
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.35be6229-ebdd-4490-bcdf-124ffa0976ef"),
-    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Height_weight_bmi_long_df=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
-Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_long_df, Height_weight_bmi_long) {
+Wide_main_dataset_with_weight <- function(Wide_main_dataset, Height_weight_bmi_long_df) {
 # Load necessary libraries
 library(sparklyr)
 library(dplyr)
@@ -15,7 +14,7 @@ library(SparkR)
 # Define the time window (years to days)
 time_window <- 1
 days_window <- time_window * 365
-wide_short <- Wide_main_dataset[1:10,]
+wide_short <- Wide_main_dataset
 # Function to check for weight measurements before and after drug initiation
 check_weight_measurements_spark <- function(height_weight_bmi_long, wide_main_dataset, drug) {
   
