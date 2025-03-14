@@ -5,6 +5,8 @@
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
+CREATE TABLE new_dataset AS
+
 WITH weight_flags AS (
     -- Create flags for weight measurements before and after drug initiation for each drug
     SELECT 
@@ -91,12 +93,4 @@ SELECT
     COALESCE(weight_flags.weight_after_SGLT_2, 0) AS weight_after_SGLT_2
 FROM Wide_main_dataset
 LEFT JOIN weight_flags ON Wide_main_dataset.person_id = weight_flags.person_id;
-
--- Summary of the number of people who have weight data within 1 year before and after drug initiation
-SELECT 
-    drug,
-    COUNT(DISTINCT CASE WHEN weight_before = 1 THEN person_id END) AS people_with_weight_before,
-    COUNT(DISTINCT CASE WHEN weight_after = 1 THEN person_id END) AS people_with_weight_after
-FROM weight_flags
-GROUP BY drug;
 
