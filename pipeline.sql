@@ -59,3 +59,10 @@ SELECT
     COALESCE(weight_after_SGLT_2, 0) AS weight_after_SGLT_2
 FROM weight_flags;
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.38480fc9-0474-4a00-80dd-2e927c0e9742"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab")
+)
+SELECT *
+FROM Height_weight_bmi_long
+
