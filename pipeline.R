@@ -110,6 +110,7 @@ selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
         (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)) %>%
   mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0))
+return(selected_patients)
 
 df <- selected_patients %>%
   select(person_id) %>%
