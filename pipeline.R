@@ -105,6 +105,8 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 prop_score_tir_met <- function(Height_weight_wide, Wide_main_dataset) {
     library(dplyr)
     library(MatchIt)
+    library(cobalt)
+    library(tidyr)
 
 selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
