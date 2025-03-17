@@ -115,7 +115,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id")
 
-m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + Max_CCI,
+m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
 
 print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE))
