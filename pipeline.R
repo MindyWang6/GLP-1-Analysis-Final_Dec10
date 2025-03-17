@@ -108,12 +108,12 @@ prop_score_tir_met <- function(Height_weight_wide, Wide_main_dataset) {
 
 selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
-        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1))
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)) %>%
+  mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0))
 
 df <- selected_patients %>%
   select(person_id) %>%
-  left_join(Wide_main_dataset, by = "person_id") %>%
-  mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0))
+  left_join(Wide_main_dataset, by = "person_id")
 
 m.out <- matchit(med ~ age + race_ethnicity + BMI_max_observed_or_calculated + CCI_score,
                  data = df, method = "nearest", ratio = 1)
