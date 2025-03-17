@@ -98,6 +98,35 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+prop_score_tir_met <- function(Height_weight_wide, Wide_main_dataset) {
+    library(dplyr)
+    library(MatchIt)
+
+selected_patients <- Height_weight_wide %>%
+  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1))
+
+df <- selected_patients %>%
+  select(person_id) %>%
+  left_join(Wide_main_dataset, by = "person_id") %>%
+  mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0))
+
+m.out <- matchit(med ~ age + race_ethnicity + BMI_max_observed_or_calculated + CCI_score,
+                 data = df, method = "nearest", ratio = 1)
+
+print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE))
+
+match_data <- match.data(m.out)
+
+return(match_data)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.b41795db-7472-4b88-9932-3a8448827944"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
@@ -330,13 +359,5 @@ empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
 # COVID Positive (count percent)
 empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.c70b3094-89b1-455d-916b-1a83bb670878"),
-    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04")
-)
-unnamed <- function(Height_weight_wide) {
-    
 }
 
