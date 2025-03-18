@@ -622,8 +622,8 @@ print(summary)
 # Create relative time variable for both sglt and met groups
 data$relative_time <- with(data, ifelse(med == 1 & !is.na(earliest_tirzepatide_date),
                                         as.numeric((date - earliest_tirzepatide_date) / 30),
-                                 ifelse(med == 0 & !is.na(met_start_date),
-                                        as.numeric((date - earliest_tirzepatide_date) / 30), 
+                                 ifelse(med == 0 & !is.na(earliest_metformin_date),
+                                        as.numeric((date - earliest_metformin_date) / 30), 
                                         NA))) 
                                         
 
