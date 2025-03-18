@@ -371,7 +371,7 @@ sglt_effect_model <- function(prop_score_sglt_met_data) {
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_sema_met_data %>% filter(is.na(avg_weight)== F)
+data <- prop_score_sglt_met_data %>% filter(is.na(avg_weight)== F)
 
 summary <- data %>% 
 mutate(med = ifelse(med == 0,"met","Sglt"),
