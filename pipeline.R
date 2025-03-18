@@ -263,10 +263,10 @@ summary <- data %>%
 mutate(med = ifelse(med == 0,"met","sema")) %>% 
 group_by(med) %>% 
 summarize(
-    mean_weight = mean(person_body_weight),
-    median_weight = median(person_body_weight),
-    min_weight = min(person_body_weight),
-    max_weight = max(person_body_weight)
+    mean_weight = mean(avg_weight),
+    median_weight = median(avg_weight),
+    min_weight = min(avg_weight),
+    max_weight = max(avg_weight)
 )
 print(summary)
 
@@ -292,7 +292,7 @@ data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundar
 data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 
 # Mixed-effects model to assess changes in body weight after medicine started
-model <- lmer(person_body_weight ~ 
+model <- lmer(avg_weight ~ 
                 med * relative_time  +  # Interaction between med and relative time
                 spline_term_0 + 
                 spline_term_3 +  # Spline term for change at 3 months
@@ -352,7 +352,7 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_labe
   scale_color_manual(values = c("Sglt" = "blue", "Met" = "green"))
 
 # Print the exploratory picture
-#p <- ggplot(data, aes(visit_start_date, person_body_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "person_body_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
+#p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
 
 print(p)
 
