@@ -710,3 +710,11 @@ return(NULL)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.a0b66447-2ac4-4d42-aec8-35849554677a"),
+    prop_score_sglt_met_data=Input(rid="ri.foundry.main.dataset.48e625e1-26ac-4a86-9330-5095859ad6e2")
+)
+unnamed <- function(prop_score_sglt_met_data) {
+    
+}
+
