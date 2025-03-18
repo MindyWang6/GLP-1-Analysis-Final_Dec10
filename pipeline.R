@@ -606,8 +606,8 @@ tir_effect_model <- function(prop_score_tir_met_data) {
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_tir_met_data
-print(summary(prop_score_tir_met_data$avg_weight))
+data <- prop_score_tir_met_data %>% filter(is.na(avg_weight)== F)
+
 summary <- data %>% 
 mutate(med = ifelse(med == 0,"met","tir"),
 avg_weight = as.numeric(avg_weight)) %>% 
