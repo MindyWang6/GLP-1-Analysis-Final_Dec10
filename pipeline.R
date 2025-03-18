@@ -98,6 +98,59 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.e613c816-038c-4d3d-9f6f-f705d5c36846"),
+    prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
+    prop_score_sglt_met=Input(rid="ri.foundry.main.dataset.d524dcb1-12ab-4d22-a7da-c8071eb3a3cc"),
+    prop_score_tir_met=Input(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f")
+)
+dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_met) {
+
+    library (lubridate)
+
+        # Add prefixes to the 'subclass' column in each data frame
+    prop_score_tir_met$subclass <- paste0("A", prop_score_tir_met$subclass)
+    prop_score_tir_met$med_group <- "tir"
+    prop_score_sema_met$subclass <- paste0("B", prop_score_sema_met$subclass)
+    prop_score_sema_met$med_group <- "sema"
+    prop_score_sglt_met$subclass <- paste0("C", prop_score_sglt_met$subclass)
+    prop_score_sglt_met$med_group <- "sglt"
+
+    df1 = prop_score_tir_met
+    df2 = prop_score_sema_met 
+    df3 = prop_score_sglt_met
+
+    # Step 1: Find all unique column names across the datasets
+    all_columns <- union(union(colnames(df1), colnames(df2)), colnames(df3))
+
+# Step 2: Add missing columns to each dataset with NA values
+    df1[setdiff(all_columns, colnames(df1))] <- NA
+    df2[setdiff(all_columns, colnames(df2))] <- NA
+    df3[setdiff(all_columns, colnames(df3))] <- NA
+
+    # Step 3: Reorder columns to match across datasets
+    df1 <- df1[, all_columns]
+    df2 <- df2[, all_columns]
+    df3 <- df3[, all_columns]
+
+    df1$sglt_start_date = as.Date (df1$sglt_start_date)
+    df2$sglt_start_date = as.Date (df2$sglt_start_date)
+    df3$sglt_start_date = as.Date (df3$sglt_start_date)
+
+    df1$tir_start_date = as.Date (df1$tir_start_date)
+    df2$tir_start_date = as.Date (df2$tir_start_date)
+    df3$tir_start_date = as.Date (df3$tir_start_date)
+
+    df1$sema_start_date = as.Date (df1$sema_start_date)
+    df2$sema_start_date = as.Date (df2$sema_start_date)
+    df3$sema_start_date = as.Date (df3$sema_start_date)
+
+    df_male_full = rbind(df1, df2, df3)
+
+    return (df_male_full)
+    
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -426,13 +479,5 @@ empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
 # COVID Positive (count percent)
 empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.d9d09a5a-9d6c-4c8c-a82c-2f4812b891c8"),
-    prop_score_tir_met=Input(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f")
-)
-unnamed <- function(prop_score_tir_met) {
-    
 }
 
