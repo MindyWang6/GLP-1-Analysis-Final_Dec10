@@ -12,5 +12,5 @@ def final_data(dat_full, Height_weight_bmi_long):
     
     dat_full = dat_full.join(dat_visit_date, on="person_id", how="left")
 
-    return (dat_male_full)
+    return (dat_full)
 
