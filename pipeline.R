@@ -710,3 +710,11 @@ return(NULL)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.ec9b3a9d-939a-4de4-a85d-066e3860c47c"),
+    prop_score_sema_met_data=Input(rid="ri.foundry.main.dataset.f80da6bb-ef5f-43ff-b564-396e4aadc4ea")
+)
+unnamed <- function(prop_score_sema_met_data) {
+    
+}
+
