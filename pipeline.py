@@ -46,7 +46,7 @@ def prop_score_sglt_met_data( Height_weight_bmi_long, prop_score_sglt_met):
 
     selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass"]
 
-    prop_score_sema_met = prop_score_sema_met[selected_columns]
+    prop_score_sglt_met = prop_score_sglt_met[selected_columns]
 
     return (prop_score_sglt_met)
 
