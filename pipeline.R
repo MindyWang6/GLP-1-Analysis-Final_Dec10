@@ -609,7 +609,8 @@ tir_effect_model <- function(prop_score_tir_met_data) {
 data <- prop_score_tir_met_data
 
 summary <- data %>% 
-mutate(med = ifelse(med == 0,"met","tir")) %>% 
+mutate(med = ifelse(med == 0,"met","tir"),
+avg_weight = as.numeric(avg_weight)) %>% 
 group_by(med) %>% 
 summarize(
     mean_weight = mean(avg_weight),
