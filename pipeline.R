@@ -247,6 +247,120 @@ return(match_data)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.54d3b3bd-f6d4-4b8d-aa16-fc3173e6f6d7"),
+    final_data=Input(rid="ri.foundry.main.dataset.8c71f158-3b6f-4e39-b2ee-e5eed3ba9b86")
+)
+sema_effect_model <- function(final_data) {
+    library(dplyr)
+    library(ggplot2)
+    library(lme4)
+    library(splines2)
+
+# filter out sglt and met gropus
+data <- final_data %>% filter(med_group == "sema")
+
+summary <- data %>% 
+mutate(med = ifelse(med == 0,"met","sema")) %>% 
+group_by(med) %>% 
+summarize(
+    mean_weight = mean(person_body_weight),
+    median_weight = median(person_body_weight),
+    min_weight = min(person_body_weight),
+    max_weight = max(person_body_weight)
+)
+print(summary)
+
+# Create relative time variable for both sglt and met groups
+data$relative_time <- with(data, ifelse(med == 1 & !is.na(earliest_semaglutide_date),
+                                        as.numeric((date - earliest_semaglutide_date) / 30),
+                                 ifelse(med == 0 & !is.na(met_start_date),
+                                        as.numeric((date - earliest_semaglutide_date) / 30), 
+                                        NA))) 
+                                        
+
+# Select longitudinal data 12 months before the treatment started
+data <- data %>% filter(relative_time <=12 & relative_time >=-12) # goes back to max 12 months ago
+
+# Ensure  relative_time are correctly formatted
+data$relative_time <- as.numeric(data$relative_time)
+data$med <- as.factor(data$med)
+
+# Create spline terms to test for changes in effect over time
+# Capture changes at 3 and 6 months (3*30 and 6*30 days)
+data$spline_term_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
+data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
+data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
+
+# Mixed-effects model to assess changes in body weight after medicine started
+model <- lmer(person_body_weight ~ 
+                med * relative_time  +  # Interaction between med and relative time
+                spline_term_0 + 
+                spline_term_3 +  # Spline term for change at 3 months
+                spline_term_6 +  # Spline term for change at 6 months
+                (1 | person_id/subclass),  # Random effects for person_id and subclass
+              data = data)
+
+# Print the model summary
+print(summary(model))
+
+# Print fitted models
+# Step 1: Create a new dataset for predictions
+# Generate a sequence of relative times for plotting
+new_data <- expand.grid(
+  person_id = 1,  # Example: using one ID for illustration
+  subclass = unique(data$subclass)[1],
+  relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
+  med = c(0,1)             # Both meds
+) %>% 
+mutate(
+    person_id = ifelse(med ==0, person_id, 2)
+) %>% 
+mutate(
+    med= as.factor(med)
+)
+
+# Capture changes at 3 and 6 months (3*30 and 6*30 days)
+new_data$spline_term_0 <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
+new_data$spline_term_3 <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
+new_data$spline_term_6 <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
+
+# Step 2: Predict the fitted values from the model
+new_data$med = as.factor(new_data$med)
+new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+
+# Step 3: Add categorical labels for clarity
+new_data <- new_data %>%
+  mutate(
+    med_label = ifelse(med == "1", "Sglt", "Met")
+  )
+
+# Step 4: Plot the results
+p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
+  geom_line(size = 1) +
+  labs(
+    title = "Fitted Trends for Body Weight Over Time",
+    x = "Relative Time (Months since Treatment Start)",
+    y = "Fitted Body Weight",
+    color = "Med"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  ) +
+  scale_color_manual(values = c("Sglt" = "blue", "Met" = "green"))
+
+# Print the exploratory picture
+#p <- ggplot(data, aes(visit_start_date, person_body_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "person_body_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
+
+print(p)
+
+return(NULL)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.b41795db-7472-4b88-9932-3a8448827944"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
@@ -479,13 +593,5 @@ empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
 # COVID Positive (count percent)
 empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.8d427880-0994-4ce8-8435-17b800a7f3bb"),
-    final_data=Input(rid="ri.foundry.main.dataset.8c71f158-3b6f-4e39-b2ee-e5eed3ba9b86")
-)
-unnamed <- function(final_data) {
-    
 }
 
