@@ -15,9 +15,16 @@ def final_data(dat_full, Height_weight_bmi_long):
     return (dat_full)
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.aa1f4da5-c555-40f5-92af-78da13981ce5"),
+    Output(rid="ri.foundry.main.dataset.ce371779-d815-4a32-a4ae-bb168518f19f"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met=Input(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f")
 )
-def unnamed(prop_score_tir_met):
+def prop_score_tir_met_data( Height_weight_bmi_long, prop_score_tir_met):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
     
+    prop_score_tir_met = prop_score_tir_met.join(dat_visit_date, on="person_id", how="left")
+
+    return (prop_score_tir_met)
 
