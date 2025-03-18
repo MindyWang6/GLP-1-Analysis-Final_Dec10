@@ -14,3 +14,10 @@ def final_data(dat_full, Height_weight_bmi_long):
 
     return (dat_full)
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.aa1f4da5-c555-40f5-92af-78da13981ce5"),
+    prop_score_tir_met=Input(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f")
+)
+def unnamed(prop_score_tir_met):
+    
+
