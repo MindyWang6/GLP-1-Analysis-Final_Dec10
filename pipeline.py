@@ -28,3 +28,10 @@ def prop_score_tir_met_data( Height_weight_bmi_long, prop_score_tir_met):
 
     return (prop_score_tir_met)
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.c8f2013a-619f-44e4-a2fa-02432aae0b87"),
+    prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b")
+)
+def unnamed(prop_score_sema_met):
+    
+
