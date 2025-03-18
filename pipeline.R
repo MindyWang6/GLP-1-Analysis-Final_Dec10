@@ -595,3 +595,11 @@ empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
 return(empty_table1)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.8ce75796-6638-4c3b-8704-2d4fca11ecc9"),
+    prop_score_tir_met_data=Input(rid="ri.foundry.main.dataset.ce371779-d815-4a32-a4ae-bb168518f19f")
+)
+unnamed <- function(prop_score_tir_met_data) {
+    
+}
+
