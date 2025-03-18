@@ -15,6 +15,20 @@ def final_data(dat_full, Height_weight_bmi_long):
     return (dat_full)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.f80da6bb-ef5f-43ff-b564-396e4aadc4ea"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b")
+)
+def prop_score_sema_met_data( Height_weight_bmi_long, prop_score_sema_met):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sema_met = prop_score_sema_met.join(dat_visit_date, on="person_id", how="left")
+
+    return (prop_score_sema_met)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.ce371779-d815-4a32-a4ae-bb168518f19f"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met=Input(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f")
@@ -27,11 +41,4 @@ def prop_score_tir_met_data( Height_weight_bmi_long, prop_score_tir_met):
     prop_score_tir_met = prop_score_tir_met.join(dat_visit_date, on="person_id", how="left")
 
     return (prop_score_tir_met)
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.c8f2013a-619f-44e4-a2fa-02432aae0b87"),
-    prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b")
-)
-def unnamed(prop_score_sema_met):
-    
 
