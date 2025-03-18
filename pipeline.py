@@ -42,3 +42,10 @@ def prop_score_tir_met_data( Height_weight_bmi_long, prop_score_tir_met):
 
     return (prop_score_tir_met)
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.821d52ef-ace5-4e04-97d2-a10734d69fd3"),
+    prop_score_sglt_met=Input(rid="ri.foundry.main.dataset.d524dcb1-12ab-4d22-a7da-c8071eb3a3cc")
+)
+def unnamed(prop_score_sglt_met):
+    
+
