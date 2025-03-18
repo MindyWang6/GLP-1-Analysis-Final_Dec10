@@ -146,3 +146,10 @@ WHERE (wf.weight_before_tirzepatide = 1 OR wf.weight_after_tirzepatide = 1
     OR wf.weight_before_metformin = 1 OR wf.weight_after_metformin = 1
     OR wf.weight_before_SGLT_2 = 1 OR wf.weight_after_SGLT_2 = 1);
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.67642bc8-a455-4154-b305-8ee9a414ec8d"),
+    prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b")
+)
+SELECT *
+FROM prop_score_sema_met
+
