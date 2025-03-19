@@ -509,7 +509,7 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_labe
 
 print(p)
 
-return(NULL)
+return(coef_df)
 }
 
 @transform_pandas(
