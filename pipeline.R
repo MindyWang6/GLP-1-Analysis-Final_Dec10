@@ -774,7 +774,7 @@ print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
 # Calculate the 95% confidence intervals using confint()
-conf_intervals <- confint(model, level = 0.95,method = "boot")
+conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
