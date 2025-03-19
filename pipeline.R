@@ -773,10 +773,13 @@ coef_summary <- summary(model)$coefficients
 # Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 
+# Filter the fixed effects from both coef_summary and conf_intervals
+fixed_effects <- coef_summary[1:nrow(conf_intervals), ]
+
 # Combine coefficient estimates with their CI
 coef_df <- data.frame(
-  Coefficient = rownames(coef_summary),
-  Estimate = coef_summary[, 1],
+  Coefficient = rownames(fixed_effects),
+  Estimate = fixed_effects[, 1],
   `CI Lower` = conf_intervals[, 1],
   `CI Upper` = conf_intervals[, 2]
 )
