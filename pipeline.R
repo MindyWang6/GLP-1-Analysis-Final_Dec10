@@ -775,8 +775,8 @@ print(rownames(coef_summary))
 print(coef_summary[, 1])
 # Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
-print(coef_intervals[,1])
-print(coef_intervals[,2])
+print(conf_intervals[,1])
+print(conf_intervals[,2])
 
 # Combine coefficient estimates with their CI
 coef_df <- data.frame(
