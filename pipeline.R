@@ -767,6 +767,20 @@ model <- lmer(avg_weight ~
 # Print the model summary
 print(summary(model))
 
+# Extract coefficients and 95% CI
+coef_summary <- summary(model)$coefficients
+
+# Calculate the 95% confidence intervals using confint()
+conf_intervals <- confint(model, level = 0.95)
+
+# Combine coefficient estimates with their CI
+coef_df <- data.frame(
+  Coefficient = rownames(coef_summary),
+  Estimate = coef_summary[, 1],
+  `CI Lower` = conf_intervals[, 1],
+  `CI Upper` = conf_intervals[, 2]
+)
+
 # Print fitted models
 # Step 1: Create a new dataset for predictions
 # Generate a sequence of relative times for plotting
@@ -820,7 +834,7 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_labe
 
 print(p)
 
-return(NULL)
+return(coef_df)
 
 }
 
