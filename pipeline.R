@@ -183,11 +183,44 @@ return(match_data)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.6fd4f0ce-969a-4b41-b9ba-e3b1065e280e"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+prop_score_sema_met_male_hivN <- function(Height_weight_wide, Wide_main_dataset) {
+    library(dplyr)
+    library(MatchIt)
+    library(cobalt)
+    library(tidyr)
+
+selected_patients <- Height_weight_wide %>%
+  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+        (weight_before_semaglutide == 1 & weight_after_semaglutide == 1)) %>%
+  mutate(med = ifelse(weight_before_semaglutide == 1 & weight_after_semaglutide == 1, 1, 0)) %>% 
+  select(person_id, med)
+
+df <- selected_patients %>%
+  left_join(Wide_main_dataset, by = "person_id") %>% 
+  filter(ANY_HIV == 0 & sex == "MALE" & is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+
+m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
+                 data = df, method = "nearest", ratio = 1)
+
+print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE))
+
+match_data <- match.data(m.out)
+
+return(match_data)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.5aad3e8a-bdfa-47e3-a59f-86d54ebca600"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
-prop_score_sema_met_male_hivp <- function(Height_weight_wide, Wide_main_dataset) {
+prop_score_sema_met_male_hivP <- function(Height_weight_wide, Wide_main_dataset) {
     library(dplyr)
     library(MatchIt)
     library(cobalt)
@@ -1625,13 +1658,5 @@ print(p)
 
 return(coef_df)
 
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.875f574c-3514-4133-916b-493ebb808475"),
-    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04")
-)
-unnamed <- function(Height_weight_wide) {
-    
 }
 
