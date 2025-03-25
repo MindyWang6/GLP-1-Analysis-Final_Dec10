@@ -69,7 +69,7 @@ def prop_score_tir_met_data( Height_weight_bmi_long, prop_score_tir_met):
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met_male_hivP=Input(rid="ri.foundry.main.dataset.b524071d-0dbd-4cec-ab06-13bbafba1de7")
 )
-    def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met_male_hivP):
+def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met_male_hivP):
     dat_visit_date = Height_weight_bmi_long
 
     import pandas as pd
