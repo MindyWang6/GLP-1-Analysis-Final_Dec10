@@ -38,7 +38,7 @@ def prop_score_sema_met_data( Height_weight_bmi_long, prop_score_sema_met):
     prop_score_sema_met_female_hivN=Input(rid="ri.foundry.main.dataset.26dd51c1-4fc8-42a4-9fc1-f1a5d63fda2d")
 )
 def prop_score_sema_met_female_hivN_data(Height_weight_bmi_long, prop_score_sema_met_female_hivN):
-    dat_visit_date = prop_score_sema_met_female_hivN
+    dat_visit_date = Height_weight_bmi_long
 
     import pandas as pd
     
@@ -52,7 +52,7 @@ def prop_score_sema_met_female_hivN_data(Height_weight_bmi_long, prop_score_sema
     prop_score_sema_met_female_hivP=Input(rid="ri.foundry.main.dataset.8bca61ec-1729-4ca9-bad0-fae6f6536cb8")
 )
 def prop_score_sema_met_female_hivP_data(Height_weight_bmi_long, prop_score_sema_met_female_hivP):
-    dat_visit_date = prop_score_sema_met_female_hivP
+    dat_visit_date = Height_weight_bmi_long
 
     import pandas as pd
     
