@@ -654,7 +654,7 @@ sema_effect_model_male_hivP <- function(prop_score_sema_met_male_hivP_data) {
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_tir_met_male_hivP_data %>% filter(is.na(avg_weight)== F) %>% 
+data <- prop_score_sema_met_male_hivP_data %>% filter(is.na(avg_weight)== F) %>% 
 mutate(
     COVID_status = ifelse(
         med ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
@@ -666,7 +666,7 @@ mutate(
 )
 
 summary <- data %>% 
-mutate(med = ifelse(med == 0,"met","tir"),
+mutate(med = ifelse(med == 0,"met","sema"),
 avg_weight = as.numeric(avg_weight)) %>% 
 group_by(med) %>% 
 summarize(
@@ -760,7 +760,7 @@ new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 # Step 3: Add categorical labels for clarity
 new_data <- new_data %>%
   mutate(
-    med_label = ifelse(med == "1", "Tir", "Met")
+    med_label = ifelse(med == "1", "Sema", "Met")
   )
 
 # Step 4: Plot the results
@@ -778,7 +778,7 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_labe
     legend.title = element_text(size = 10),
     legend.text = element_text(size = 9)
   ) +
-  scale_color_manual(values = c("Tir" = "blue", "Met" = "green"))
+  scale_color_manual(values = c("Sema" = "blue", "Met" = "green"))
 
 # Print the exploratory picture
 #p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
