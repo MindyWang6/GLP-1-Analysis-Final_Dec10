@@ -2880,3 +2880,11 @@ return(coef_df)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.8730383b-6bde-4c9b-921b-a70e84a6b8ee"),
+    prop_score_sglt_met_female_hivP_data=Input(rid="ri.foundry.main.dataset.53d7bbfe-06b6-4177-aac4-de984c49cbfa")
+)
+unnamed <- function(prop_score_sglt_met_female_hivP_data) {
+    
+}
+
