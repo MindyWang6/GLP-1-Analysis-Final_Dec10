@@ -92,3 +92,10 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
 
     return (prop_score_tir_met_male_hivP)
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.5374f48b-ed18-419f-9675-a9573376f029"),
+    prop_score_tir_met_female_hivN=Input(rid="ri.foundry.main.dataset.f7bbff0b-a993-4e53-af99-115508ef18e9")
+)
+def unnamed(prop_score_tir_met_female_hivN):
+    
+
