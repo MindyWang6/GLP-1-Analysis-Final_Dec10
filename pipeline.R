@@ -1095,8 +1095,8 @@ print(conf_intervals[,2])
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:10, 1],
-  `CI Upper` = conf_intervals[4:10, 2]
+  `CI Lower` = conf_intervals[4:11, 1],
+  `CI Upper` = conf_intervals[4:11, 2]
 )
 
 # Print fitted models
