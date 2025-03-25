@@ -1147,3 +1147,11 @@ return(coef_df)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.c2ed8d12-7b0b-420c-958d-27e46facc1ee"),
+    prop_score_tir_met_male_hivN_data=Input(rid="ri.foundry.main.dataset.3b99dc79-6da7-4d96-a590-13b16bb07578")
+)
+unnamed <- function(prop_score_tir_met_male_hivN_data) {
+    
+}
+
