@@ -1164,6 +1164,9 @@ mutate(
         med_group ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
         ifelse(med_group ==1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid","before_covid")
     )
+) %>% 
+mutate(
+    COVID_status = factor(COVID_status, levels = c("before_covid","after_covid"))
 )
 
 summary <- data %>% 
@@ -1201,6 +1204,7 @@ data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundar
 
 # Mixed-effects model to assess changes in body weight after medicine started
 model <- lmer(avg_weight ~ 
+                COVID_status + 
                 med * relative_time  +  # Interaction between med and relative time
                 spline_term_0 + 
                 spline_term_3 +  # Spline term for change at 3 months
