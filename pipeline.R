@@ -644,6 +644,152 @@ return(coef_df)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.47c56231-7632-4cd7-934c-c4516c969476"),
+    prop_score_sema_met_male_hivN_data=Input(rid="ri.foundry.main.dataset.4da9605a-2784-47f6-aa45-9ac6b823d1bb")
+)
+sema_effect_model_male_hivN <- function(prop_score_sema_met_male_hivN_data) {
+    library(dplyr)
+    library(ggplot2)
+    library(lme4)
+    library(splines2)
+
+# filter out sglt and met gropus
+data <- prop_score_sema_met_male_hivN_data %>% filter(is.na(avg_weight)== F) %>% 
+mutate(
+    COVID_status = ifelse(
+        med ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
+        ifelse(med ==1 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid","before_covid")
+    )
+) %>% 
+mutate(
+    COVID_status = factor(COVID_status, levels = c("before_covid","after_covid"))
+)
+
+summary <- data %>% 
+mutate(med = ifelse(med == 0,"met","sema"),
+avg_weight = as.numeric(avg_weight)) %>% 
+group_by(med) %>% 
+summarize(
+    mean_weight = mean(avg_weight),
+    median_weight = median(avg_weight),
+    min_weight = min(avg_weight),
+    max_weight = max(avg_weight)
+)
+print(summary)
+
+# Create relative time variable for both sglt and met groups
+data$relative_time <- with(data, ifelse(med == 1 & !is.na(earliest_semaglutide_date),
+                                        as.numeric((date - earliest_semaglutide_date) / 30),
+                                 ifelse(med == 0 & !is.na(earliest_metformin_date),
+                                        as.numeric((date - earliest_metformin_date) / 30), 
+                                        NA))) 
+                                        
+
+# Select longitudinal data 12 months before the treatment started
+data <- data %>% filter(relative_time <=12 & relative_time >=-12) # goes back to max 12 months ago
+
+# Ensure  relative_time are correctly formatted
+data$relative_time <- as.numeric(data$relative_time)
+data$med <- as.factor(data$med)
+
+# Create spline terms to test for changes in effect over time
+# Capture changes at 3 and 6 months (3*30 and 6*30 days)
+data$spline_term_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
+data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
+data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
+
+# Mixed-effects model to assess changes in body weight after medicine started
+model <- lmer(avg_weight ~ 
+                COVID_status + 
+                med * relative_time  +  # Interaction between med and relative time
+                spline_term_0 + 
+                spline_term_3 +  # Spline term for change at 3 months
+                spline_term_6 +  # Spline term for change at 6 months
+                (1 | person_id/subclass),  # Random effects for person_id and subclass
+              data = data)
+
+# Print the model summary
+print(summary(model))
+
+# Extract coefficients and 95% CI
+coef_summary <- summary(model)$coefficients
+
+print(coef_summary)
+print(rownames(coef_summary))
+print(coef_summary[, 1])
+# Calculate the 95% confidence intervals using confint()
+conf_intervals <- confint(model, level = 0.95,method = "Wald")
+print(conf_intervals[,1])
+print(conf_intervals[,2])
+
+# Combine coefficient estimates with their CI
+coef_df <- data.frame(
+  Coefficient = rownames(coef_summary),
+  Estimate = coef_summary[, 1],
+  `CI Lower` = conf_intervals[4:11, 1],
+  `CI Upper` = conf_intervals[4:11, 2]
+)
+
+# Print fitted models
+# Step 1: Create a new dataset for predictions
+# Generate a sequence of relative times for plotting
+new_data <- expand.grid(
+  person_id = 1,  # Example: using one ID for illustration
+  subclass = unique(data$subclass)[1],
+  relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
+  med = c(0,1),             # Both meds
+  COVID_status = c("before_covid","after_covid")
+) %>% 
+mutate(
+    person_id = ifelse(med ==0, person_id, 2)
+) %>% 
+mutate(
+    med= as.factor(med),
+    COVID_status = as.factor(COVID_status)
+)
+
+# Capture changes at 3 and 6 months (3*30 and 6*30 days)
+new_data$spline_term_0 <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
+new_data$spline_term_3 <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
+new_data$spline_term_6 <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
+
+# Step 2: Predict the fitted values from the model
+new_data$med = as.factor(new_data$med)
+new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+
+# Step 3: Add categorical labels for clarity
+new_data <- new_data %>%
+  mutate(
+    med_label = ifelse(med == "1", "Sema", "Met")
+  )
+
+# Step 4: Plot the results
+p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
+  geom_line(size = 1) +
+  labs(
+    title = "Fitted Trends for Body Weight Over Time (male * HIV-)",
+    x = "Relative Time (Months since Treatment Start)",
+    y = "Fitted Body Weight",
+    color = "Med"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "top",
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9)
+  ) +
+  scale_color_manual(values = c("Sema" = "blue", "Met" = "green"))
+
+# Print the exploratory picture
+#p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
+
+print(p)
+
+return(coef_df)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.8809a194-d6f1-45f4-b138-15f1ac0f5b53"),
     prop_score_sema_met_male_hivP_data=Input(rid="ri.foundry.main.dataset.12d44a1d-5e1d-499c-856a-c208de4a30db")
 )
@@ -1870,13 +2016,5 @@ print(p)
 
 return(coef_df)
 
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.ae46f09f-3631-4082-8304-e8f5de0b241d"),
-    prop_score_sema_met_male_hivN_data=Input(rid="ri.foundry.main.dataset.4da9605a-2784-47f6-aa45-9ac6b823d1bb")
-)
-unnamed <- function(prop_score_sema_met_male_hivN_data) {
-    
 }
 
