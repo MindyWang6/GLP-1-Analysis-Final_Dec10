@@ -187,7 +187,7 @@ return(match_data)
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
-prop_score_sema_met_male_hivP <- function(Height_weight_wide, Wide_main_dataset) {
+prop_score_sema_met_male_hivp <- function(Height_weight_wide, Wide_main_dataset) {
     library(dplyr)
     library(MatchIt)
     library(cobalt)
