@@ -2018,3 +2018,11 @@ return(coef_df)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.39539388-acd1-435e-9d22-83babf11de5c"),
+    prop_score_sema_met_female_hivN_data=Input(rid="ri.foundry.main.dataset.b2feedc7-35db-4b6c-9f7c-d0e028034d72")
+)
+unnamed <- function(prop_score_sema_met_female_hivN_data) {
+    
+}
+
