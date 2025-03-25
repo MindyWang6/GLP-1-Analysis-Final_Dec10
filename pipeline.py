@@ -121,6 +121,20 @@ def prop_score_sglt_met_female_hivN_data(Height_weight_bmi_long, prop_score_sglt
     return (prop_score_sglt_met_female_hivN)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.53d7bbfe-06b6-4177-aac4-de984c49cbfa"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sglt_met_female_hivP=Input(rid="ri.foundry.main.dataset.8d7b7739-e9ba-4bf9-8f81-3204a7f9c7b4")
+)
+def prop_score_sglt_met_female_hivP_data(Height_weight_bmi_long, prop_score_sglt_met_female_hivP):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sglt_met_female_hivP = prop_score_sglt_met_female_hivP.join(dat_visit_date, on="person_id", how="left")
+
+    return (prop_score_sglt_met_female_hivP)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.152ae389-c52c-4e6c-a194-0693fc845220"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sglt_met_male_hivN=Input(rid="ri.foundry.main.dataset.091d0a48-706f-41a3-8232-b9e99c317286")
@@ -217,11 +231,4 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     prop_score_tir_met_male_hivP = prop_score_tir_met_male_hivP.join(dat_visit_date, on="person_id", how="left")
 
     return (prop_score_tir_met_male_hivP)
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.96479340-63f7-4a10-92e8-79b09090f915"),
-    prop_score_sglt_met_female_hivP=Input(rid="ri.foundry.main.dataset.8d7b7739-e9ba-4bf9-8f81-3204a7f9c7b4")
-)
-def unnamed(prop_score_sglt_met_female_hivP):
-    
 
