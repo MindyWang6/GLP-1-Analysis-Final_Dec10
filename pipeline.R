@@ -1070,6 +1070,7 @@ data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundar
 
 # Mixed-effects model to assess changes in body weight after medicine started
 model <- lmer(avg_weight ~ 
+                COVID_status + 
                 med * relative_time  +  # Interaction between med and relative time
                 spline_term_0 + 
                 spline_term_3 +  # Spline term for change at 3 months
@@ -1106,7 +1107,8 @@ new_data <- expand.grid(
   person_id = 1,  # Example: using one ID for illustration
   subclass = unique(data$subclass)[1],
   relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
-  med = c(0,1)             # Both meds
+  med = c(0,1),             # Both meds
+  COVID_status = c("before_covid","after_covid")
 ) %>% 
 mutate(
     person_id = ifelse(med ==0, person_id, 2)
@@ -1250,7 +1252,8 @@ new_data <- expand.grid(
   person_id = 1,  # Example: using one ID for illustration
   subclass = unique(data$subclass)[1],
   relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
-  med = c(0,1)             # Both meds
+  med = c(0,1),             # Both meds
+  COVID_status = c("before_covid","after_covid")
 ) %>% 
 mutate(
     person_id = ifelse(med ==0, person_id, 2)
