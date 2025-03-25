@@ -364,7 +364,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
-  filter(ANY_HIV == 1 & sex == "MALE") %>% 
+  filter(ANY_HIV == 1 & sex == "MALE" & is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
@@ -1158,7 +1158,13 @@ tir_effect_model_male_hivP <- function(prop_score_tir_met_male_hivP_data) {
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_tir_met_male_hivP_data %>% filter(is.na(avg_weight)== F)
+data <- prop_score_tir_met_male_hivP_data %>% filter(is.na(avg_weight)== F) %>% 
+mutate(
+    COVID_status = ifelse(
+        med_group ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "before_covid",
+        ifelse(med_group ==1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "before_covid","after_covid")
+    )
+)
 
 summary <- data %>% 
 mutate(med = ifelse(med == 0,"met","tir"),
