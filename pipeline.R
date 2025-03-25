@@ -1726,3 +1726,11 @@ return(coef_df)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.ab55b1d3-2001-4175-8242-12a97bb86bbb"),
+    prop_score_sema_met_male_hivP_data=Input(rid="ri.foundry.main.dataset.12d44a1d-5e1d-499c-856a-c208de4a30db")
+)
+unnamed <- function(prop_score_sema_met_male_hivP_data) {
+    
+}
+
