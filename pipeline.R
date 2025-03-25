@@ -1230,8 +1230,8 @@ print(conf_intervals[,2])
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:10, 1],
-  `CI Upper` = conf_intervals[4:10, 2]
+  `CI Lower` = conf_intervals[4:11, 1],
+  `CI Upper` = conf_intervals[4:11, 2]
 )
 
 # Print fitted models
@@ -1241,13 +1241,15 @@ new_data <- expand.grid(
   person_id = 1,  # Example: using one ID for illustration
   subclass = unique(data$subclass)[1],
   relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
-  med = c(0,1)             # Both meds
+  med = c(0,1),             # Both meds
+  COVID_status = c("before_covid","after_covid")
 ) %>% 
 mutate(
     person_id = ifelse(med ==0, person_id, 2)
 ) %>% 
 mutate(
-    med= as.factor(med)
+    med= as.factor(med),
+    COVID_status = as.factor(COVID_status)
 )
 
 # Capture changes at 3 and 6 months (3*30 and 6*30 days)
