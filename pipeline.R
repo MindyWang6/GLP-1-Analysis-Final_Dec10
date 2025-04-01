@@ -822,7 +822,7 @@ mutate(
 ) %>% 
 mutate(
     COVID_status = factor(COVID_status, levels = c("before_covid","after_covid"))
-
+    
 summary <- data %>% 
 mutate(med = ifelse(med == 0,"met","sema"),
 avg_weight = as.numeric(avg_weight)) %>% 
