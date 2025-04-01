@@ -3489,3 +3489,11 @@ return(coef_df)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.72bbdfa2-287f-45e1-85ca-4e371fa68f33"),
+    prop_score_sglt_met_data=Input(rid="ri.foundry.main.dataset.48e625e1-26ac-4a86-9330-5095859ad6e2")
+)
+unnamed <- function(prop_score_sglt_met_data) {
+    
+}
+
