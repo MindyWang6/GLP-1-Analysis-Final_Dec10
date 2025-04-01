@@ -488,6 +488,7 @@ prop_score_tir_met <- function(Height_weight_wide, Wide_main_dataset) {
     library(MatchIt)
     library(cobalt)
     library(tidyr)
+    library(ggplot2)
 
 selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
@@ -502,7 +503,9 @@ df <- selected_patients %>%
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
 
-print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE))
+print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE)+ 
+ggplot2::theme(axis.text.x = ggplot2::element_text(size = 14),
+                   axis.text.y = ggplot2::element_text(size = 14)))
 
 match_data <- match.data(m.out)
 
@@ -2940,8 +2943,8 @@ model <- lmer(avg_weight ~
                 COVID_status + 
                 med * relative_time  +  # Interaction between med and relative time
                 spline_term_0 + 
-                spline_term_3 +  # Spline term for change at 3 months
-                spline_term_6 +  # Spline term for change at 6 months
+                spline_term_3 +  
+                spline_term_6 + 
                 (1 | person_id/subclass),  # Random effects for person_id and subclass
               data = data)
 
