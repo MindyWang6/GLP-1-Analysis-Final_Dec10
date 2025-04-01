@@ -26,7 +26,7 @@ def prop_score_sema_met_data( Height_weight_bmi_long, prop_score_sema_met):
     
     prop_score_sema_met = prop_score_sema_met.join(dat_visit_date, on="person_id", how="left")
 
-    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass"]
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
 
     prop_score_sema_met = prop_score_sema_met[selected_columns]
 
