@@ -2591,7 +2591,7 @@ new_data <- new_data %>%
   mutate(
     med_label = ifelse(med == "1", "Tir", "Met")
   )
-
+return(new_data)
 # Step 4: Plot the results
 p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
   geom_line(size = 1) +
