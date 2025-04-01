@@ -932,16 +932,16 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.48e53806-d02e-46fd-bd23-bda7ff7d8d41"),
-    prop_score_sema_met_data=Input(rid="ri.foundry.main.dataset.f80da6bb-ef5f-43ff-b564-396e4aadc4ea")
+    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
 )
-sema_effect_model_controlled_covid <- function(prop_score_sema_met_data) {
+sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_covid_data) {
       library(dplyr)
     library(ggplot2)
     library(lme4)
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_sema_met_data %>% filter(is.na(avg_weight)== F) %>% 
+data <- prop_score_sema_met_controlled_covid_data %>% filter(is.na(avg_weight)== F) %>% 
 mutate(
     COVID_status = ifelse(
         med ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
@@ -1937,16 +1937,16 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.02801728-133b-4a72-a33c-b9d3ceb4c2bf"),
-    prop_score_sglt_met_data=Input(rid="ri.foundry.main.dataset.48e625e1-26ac-4a86-9330-5095859ad6e2")
+    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc")
 )
-sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_data) {
+sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_covid_data) {
       library(dplyr)
     library(ggplot2)
     library(lme4)
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_sglt_met_data %>% filter(is.na(avg_weight)== F) %>% 
+data <- prop_score_sglt_met_controlled_covid_data %>% filter(is.na(avg_weight)== F) %>% 
 mutate(
     COVID_status = ifelse(
         med ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
