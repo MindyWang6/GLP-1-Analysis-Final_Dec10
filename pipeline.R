@@ -817,7 +817,7 @@ data <- prop_score_sema_met_data %>% filter(is.na(avg_weight)== F) %>%
 mutate(
     COVID_status = ifelse(
         med ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
-        ifelse(med ==1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid","before_covid")
+        ifelse(med ==1 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid","before_covid")
     )) %>% 
     mutate(
     COVID_status = factor(COVID_status, levels = c("before_covid","after_covid")))
