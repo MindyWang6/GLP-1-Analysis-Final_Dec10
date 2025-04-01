@@ -3201,3 +3201,11 @@ return(coef_df)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.2de5d42c-99e3-4d8f-a960-62a7851ad536"),
+    prop_score_sema_met_data=Input(rid="ri.foundry.main.dataset.f80da6bb-ef5f-43ff-b564-396e4aadc4ea")
+)
+unnamed <- function(prop_score_sema_met_data) {
+    
+}
+
