@@ -160,6 +160,7 @@ prop_score_sema_met <- function(Height_weight_wide, Wide_main_dataset) {
     library(MatchIt)
     library(cobalt)
     library(tidyr)
+    library(ggplot2)
 
 selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
