@@ -3035,16 +3035,16 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.a880873e-8877-452a-8574-5185ce839414"),
-    prop_score_tir_met_data=Input(rid="ri.foundry.main.dataset.ce371779-d815-4a32-a4ae-bb168518f19f")
+    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
- tir_effect_model_controlled_covid <- function(prop_score_tir_met_data) {
+ tir_effect_model_controlled_covid <- function( prop_score_tir_met_controlled_covid_data) {
     library(dplyr)
     library(ggplot2)
     library(lme4)
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_tir_met_data %>% filter(is.na(avg_weight)== F) %>% 
+data <- prop_score_tir_met_controlled_covid_data %>% filter(is.na(avg_weight)== F) %>% 
 mutate(
     COVID_status = ifelse(
         med ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
@@ -3131,7 +3131,7 @@ new_data <- expand.grid(
   COVID_status = c("before_covid","after_covid")
 ) %>% 
 mutate(
-    person_id = ifelse(med ==0 & COVID_status == 'before_covid', person_id, ifelse(med ==0 & COVID_status == 'after_covid',2,ifelse(med ==1 & COVID_status == 'before_covid',3,4)))
+    person_id = ifelse(med ==0, person_id, 2)
 ) %>% 
 mutate(
     med= as.factor(med),
@@ -3152,9 +3152,7 @@ new_data <- new_data %>%
   mutate(
     med_label = ifelse(med == "1", "Tir", "Met")
   )
-
-print(new_data)
-
+return(new_data)
 # Step 4: Plot the results
 p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
   geom_line(size = 1) +
