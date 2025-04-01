@@ -3053,3 +3053,11 @@ return(coef_df)
 
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.60d6c991-b873-45cd-b0af-8d54b905280d"),
+    prop_score_tir_met_data=Input(rid="ri.foundry.main.dataset.ce371779-d815-4a32-a4ae-bb168518f19f")
+)
+unnamed <- function(prop_score_tir_met_data) {
+    
+}
+
