@@ -2059,12 +2059,16 @@ new_data <- new_data %>%
   mutate(
     med_label = ifelse(med == "1", "Sglt", "Met")
   )
+# Smooth out the jagged lines by summarizing fitted values
+new_data_summary <- new_data %>%
+  group_by(relative_time, med_label) %>%
+  summarize(mean_fitted = mean(fitted_values, na.rm = TRUE), .groups = 'drop')
 
 # Step 4: Plot the results
-p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
-  geom_line(size = 1) +
+p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label)) +
+  geom_line(size = 1.2) +
   labs(
-    title = "Fitted Trends for Body Weight Over Time",
+    title = "Smoothed Fitted Trends for Body Weight Over Time",
     x = "Relative Time (Months since Treatment Start)",
     y = "Fitted Body Weight",
     color = "Med"
@@ -3155,7 +3159,7 @@ new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 # Step 3: Add categorical labels for clarity
 new_data <- new_data %>%
   mutate(
-    med_label = ifelse(med == "1", "Tir", "Met")
+    med_label = ifelse(med == "1", "tir", "Met")
   )
 
 # Smooth out the jagged lines by summarizing fitted values
@@ -3178,7 +3182,7 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
     legend.title = element_text(size = 10),
     legend.text = element_text(size = 9)
   ) +
-  scale_color_manual(values = c("sema" = "blue", "Met" = "green"))
+  scale_color_manual(values = c("tir" = "blue", "Met" = "green"))
 
 # Print the exploratory picture
 #p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
