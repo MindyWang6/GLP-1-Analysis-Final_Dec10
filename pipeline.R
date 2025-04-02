@@ -3016,11 +3016,16 @@ new_data <- new_data %>%
     med_label = ifelse(med == "1", "Tir", "Met")
   )
 
+# Smooth out the jagged lines by summarizing fitted values
+new_data_summary <- new_data %>%
+  group_by(relative_time, med_label) %>%
+  summarize(mean_fitted = mean(fitted_values, na.rm = TRUE), .groups = 'drop')
+
 # Step 4: Plot the results
-p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
-  geom_line(size = 1) +
+p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label)) +
+  geom_line(size = 1.2) +
   labs(
-    title = "Fitted Trends for Body Weight Over Time",
+    title = "Smoothed Fitted Trends for Body Weight Over Time",
     x = "Relative Time (Months since Treatment Start)",
     y = "Fitted Body Weight",
     color = "Med"
@@ -3031,7 +3036,7 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_labe
     legend.title = element_text(size = 10),
     legend.text = element_text(size = 9)
   ) +
-  scale_color_manual(values = c("Tir" = "blue", "Met" = "green"))
+  scale_color_manual(values = c("tir" = "blue", "Met" = "green"))
 
 # Print the exploratory picture
 #p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
@@ -3771,5 +3776,13 @@ print(p)
 
 return(coef_df)
 
+}
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.711d2be9-7ede-4741-a7b1-1c01e480ecb4"),
+    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+)
+unnamed <- function(prop_score_tir_met_controlled_covid_data) {
+    
 }
 
