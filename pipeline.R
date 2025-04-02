@@ -3042,6 +3042,7 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   library(ggplot2)
   library(lme4)
   library(splines)
+  library(ggeffects)
 
   # Filter out sglt and met groups
   data <- prop_score_tir_met_controlled_covid_data %>% 
@@ -3077,14 +3078,10 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   data$med <- as.factor(data$med)
 
   # Create spline term with knots at 3 and 6 months
-  spline_basis <- ns(data$relative_time, knots = c(3, 6), Boundary.knots = c(-12, 12))
-  colnames(spline_basis) <- paste0("spline_time", seq_len(ncol(spline_basis)))
-  data <- cbind(data, spline_basis)
+  data$spline_time <- ns(data$relative_time, knots = c(3, 6), Boundary.knots = c(-12, 12))
 
   # Fit mixed-effects model
-  spline_terms <- paste0("spline_time", seq_len(ncol(spline_basis)), collapse = "+")
-  formula_str <- paste("avg_weight ~ COVID_status + med * (", spline_terms, ") + (1 | person_id/subclass)")
-  model <- lmer(as.formula(formula_str), data = data)
+  model <- lmer(avg_weight ~ COVID_status + med * spline_time + (1 | person_id/subclass), data = data)
 
   print(summary(model))
 
@@ -3099,41 +3096,19 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
     `CI Upper` = conf_intervals[4:(3 + nrow(coef_summary)), 2]
   )
 
-  # Prediction data
-  new_data <- expand.grid(
-    person_id = 1,
-    subclass = unique(data$subclass)[1],
-    relative_time = seq(-12, 12, by = 1),
-    med = c(0, 1),
-    COVID_status = c("before_covid", "after_covid")
-  ) %>% 
-    mutate(
-      person_id = case_when(
-        med == 0 & COVID_status == "before_covid" ~ 1,
-        med == 0 & COVID_status == "after_covid" ~ 2,
-        med == 1 & COVID_status == "before_covid" ~ 3,
-        TRUE ~ 4
-      ),
-      med = as.factor(med),
-      COVID_status = as.factor(COVID_status)
-    )
-
-  spline_basis_new <- predict(spline_basis, newdata = data.frame(relative_time = new_data$relative_time))
-  colnames(spline_basis_new) <- paste0("spline_time", seq_len(ncol(spline_basis_new)))
-  new_data <- cbind(new_data, spline_basis_new)
-
-  # Predict fitted values
-  new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
-  new_data <- new_data %>% mutate(med_label = ifelse(med == "1", "Tir", "Met"))
+  # Generate predicted values using ggpredict
+  pred <- ggpredict(model, terms = c("relative_time [-12:12 by=1]", "med"))
 
   # Plot
-  p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
+  p <- ggplot(pred, aes(x = x, y = predicted, color = group)) +
     geom_line(size = 1) +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high, fill = group), alpha = 0.2, color = NA) +
     labs(
       title = "Fitted Trends for Body Weight Over Time",
       x = "Relative Time (Months since Treatment Start)",
       y = "Fitted Body Weight",
-      color = "Med"
+      color = "Med",
+      fill = "Med"
     ) +
     theme_minimal() +
     theme(
@@ -3141,7 +3116,8 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
       legend.title = element_text(size = 10),
       legend.text = element_text(size = 9)
     ) +
-    scale_color_manual(values = c("Tir" = "blue", "Met" = "green"))
+    scale_color_manual(values = c("1" = "blue", "0" = "green")) +
+    scale_fill_manual(values = c("1" = "blue", "0" = "green"))
 
   print(p)
   return(coef_df)
