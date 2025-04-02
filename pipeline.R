@@ -184,17 +184,17 @@ dat_full_covid <- function( prop_score_tir_met_controlled_covid_data, prop_score
     df2 <- df2[, all_columns]
     df3 <- df3[, all_columns]
 
-    df1$sglt_start_date = as.Date (df1$sglt_start_date)
-    df2$sglt_start_date = as.Date (df2$sglt_start_date)
-    df3$sglt_start_date = as.Date (df3$sglt_start_date)
+    df1$earliest_SGLT_2_date = as.Date (df1$earliest_SGLT_2_date)
+    df2$earliest_SGLT_2_date = as.Date (df2$earliest_SGLT_2_date)
+    df3$earliest_SGLT_2_date = as.Date (df3$earliest_SGLT_2_date)
 
-    df1$tir_start_date = as.Date (df1$tir_start_date)
-    df2$tir_start_date = as.Date (df2$tir_start_date)
-    df3$tir_start_date = as.Date (df3$tir_start_date)
+    df1$earliest_tirzepatide_date = as.Date (df1$earliest_tirzepatide_date)
+    df2$earliest_tirzepatide_date = as.Date (df2$earliest_tirzepatide_date)
+    df3$earliest_tirzepatide_date = as.Date (df3$earliest_tirzepatide_date)
 
-    df1$sema_start_date = as.Date (df1$sema_start_date)
-    df2$sema_start_date = as.Date (df2$sema_start_date)
-    df3$sema_start_date = as.Date (df3$sema_start_date)
+    df1$earliest_semaglutide_date = as.Date (df1$earliest_semaglutide_date)
+    df2$earliest_semaglutide_date = as.Date (df2$earliest_semaglutide_date)
+    df3$earliest_semaglutide_date = as.Date (df3$earliest_semaglutide_date)
 
     df_male_full = rbind(df1, df2, df3)
 
