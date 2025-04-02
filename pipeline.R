@@ -3924,3 +3924,11 @@ print(p)
 return(coef_df)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.4def371a-dc48-4f97-8003-0b6f58865a05"),
+    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+)
+unnamed <- function(prop_score_tir_met_controlled_covid_data) {
+    
+}
+
