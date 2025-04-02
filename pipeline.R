@@ -1050,11 +1050,16 @@ new_data <- new_data %>%
     med_label = ifelse(med == "1", "sema", "Met")
   )
 
+# Smooth out the jagged lines by summarizing fitted values
+new_data_summary <- new_data %>%
+  group_by(relative_time, med_label) %>%
+  summarize(mean_fitted = mean(fitted_values, na.rm = TRUE), .groups = 'drop')
+
 # Step 4: Plot the results
-p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
-  geom_line(size = 1) +
+p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label)) +
+  geom_line(size = 1.2) +
   labs(
-    title = "Fitted Trends for Body Weight Over Time",
+    title = "Smoothed Fitted Trends for Body Weight Over Time",
     x = "Relative Time (Months since Treatment Start)",
     y = "Fitted Body Weight",
     color = "Med"
