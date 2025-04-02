@@ -3042,6 +3042,7 @@ return(coef_df)
     library(ggplot2)
     library(lme4)
     library(splines2)
+    library(splines)
 
 # filter out sglt and met gropus
 data <- prop_score_tir_met_controlled_covid_data %>% filter(is.na(avg_weight)== F) %>% 
@@ -3089,13 +3090,19 @@ data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundar
 data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 
 # Mixed-effects model to assess changes in body weight after medicine started
+#model <- lmer(avg_weight ~ 
+#                COVID_status + 
+#                med * relative_time  +  # Interaction between med and relative time
+#                spline_term_0 + 
+#                spline_term_3 +  # Spline term for change at 3 months
+#                spline_term_6 +  # Spline term for change at 6 months
+#                (1 | person_id/subclass),  # Random effects for person_id and subclass
+#              data = data)
+data$spline_time <- ns(data$relative_time, knots = c(3, 6), Boundary.knots = c(-12, 12))
 model <- lmer(avg_weight ~ 
                 COVID_status + 
-                med * relative_time  +  # Interaction between med and relative time
-                spline_term_0 + 
-                spline_term_3 +  # Spline term for change at 3 months
-                spline_term_6 +  # Spline term for change at 6 months
-                (1 | person_id/subclass),  # Random effects for person_id and subclass
+                med * spline_time + 
+                (1 | person_id/subclass), 
               data = data)
 
 # Print the model summary
@@ -3142,6 +3149,17 @@ mutate(
 #new_data$spline_term_0 <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 #new_data$spline_term_3 <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 #new_data$spline_term_6 <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
+
+new_data$spline_time <- predict(ns(data$relative_time, knots = c(3, 6), Boundary.knots = c(-12, 12)), 
+                                newx = new_data$relative_time)
+# Save spline basis function
+spline_basis <- ns(data$relative_time, knots = c(3, 6), Boundary.knots = c(-12, 12))
+
+# Convert new_data$relative_time to the same basis
+new_data_spline_matrix <- predict(spline_basis, newdata = data.frame(relative_time = new_data$relative_time))
+
+# Combine back into new_data
+new_data <- cbind(new_data, new_data_spline_matrix)
 
 # Step 2: Predict the fitted values from the model
 new_data$med = as.factor(new_data$med)
