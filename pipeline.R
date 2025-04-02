@@ -941,7 +941,7 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
     library(splines2)
 
 # filter out sglt and met gropus
-data <- prop_score_sema_met_controlled_covid_data[1:10000,] %>% filter(is.na(avg_weight)== F) %>% 
+data <- prop_score_sema_met_controlled_covid_data %>% filter(is.na(avg_weight)== F) %>% 
 mutate(
     COVID_status = ifelse(
         med ==0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
