@@ -1023,7 +1023,7 @@ coef_df <- data.frame(
 new_data <- expand.grid(
   person_id = 1,  # Example: using one ID for illustration
   subclass = unique(data$subclass)[1],
-  relative_time = seq(-12, 12, by = 0.1), # From -12 months to +12 months
+  relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
   med = c(0,1),             # Both meds
   COVID_status = c("before_covid","after_covid")
 ) %>% 
