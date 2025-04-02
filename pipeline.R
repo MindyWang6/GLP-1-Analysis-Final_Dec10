@@ -2033,7 +2033,7 @@ new_data <- expand.grid(
   COVID_status = c("before_covid","after_covid")
 ) %>% 
 mutate(
-    person_id = ifelse(med ==0, person_id, 2)
+    person_id = ifelse(med ==0 & COVID_status == 'before_covid', person_id, ifelse(med ==0 & COVID_status == 'after_covid',2,ifelse(med ==1 & COVID_status == 'before_covid',3,4)))
 ) %>% 
 mutate(
     med= as.factor(med),
