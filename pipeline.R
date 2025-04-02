@@ -2260,27 +2260,52 @@ new_data <- new_data %>%
   mutate(
     med_label = ifelse(med == "1", "Sglt", "Met")
   )
+
 # Smooth out the jagged lines by summarizing fitted values
 new_data_summary <- new_data %>%
   group_by(relative_time, med_label) %>%
   summarize(mean_fitted = mean(fitted_values, na.rm = TRUE), .groups = 'drop')
 
-# Step 4: Plot the results
-p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label)) +
-  geom_line(size = 1.2) +
+# Bootstrap predictions
+set.seed(123)  # For reproducibility
+boot_results <- bootMer(
+  model,
+  FUN = function(x) predict(x, newdata = new_data, re.form = NA),
+  nsim = 1000  # Number of bootstrap samples
+)
+
+# Extract confidence intervals
+new_data$conf_low <- apply(boot_results$t, 2, quantile, probs = 0.025)
+new_data$conf_high <- apply(boot_results$t, 2, quantile, probs = 0.975)
+
+p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group)) +
+  geom_line(size = 1) +  # Fitted values
+  geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group), alpha = 0.2) +  # CI
   labs(
-    title = "Smoothed Fitted Trends for Body Weight Over Time",
-    x = "Relative Time (Months since Treatment Start)",
-    y = "Fitted Body Weight",
-    color = "Med"
+    x = "Relative Time",
+    y = "Predicted Body Weight",
+    color = "Medication Group",
+    fill = "Medication Group",
+    title = "Fitted Values with 95% Confidence Intervals"
   ) +
-  theme_minimal() +
-  theme(
-    legend.position = "top",
-    legend.title = element_text(size = 10),
-    legend.text = element_text(size = 9)
-  ) +
-  scale_color_manual(values = c("Sglt" = "blue", "Met" = "green"))
+  theme_minimal()
+
+# Step 4: Plot the results
+#p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label)) +
+#  geom_line(size = 1.2) +
+#  labs(
+#    title = "Smoothed Fitted Trends for Body Weight Over Time",
+#    x = "Relative Time (Months since Treatment Start)",
+#    y = "Fitted Body Weight",
+#    color = "Med"
+#  ) +
+#  theme_minimal() +
+#  theme(
+#    legend.position = "top",
+#    legend.title = element_text(size = 10),
+#    legend.text = element_text(size = 9)
+#  ) +
+#  scale_color_manual(values = c("Sglt" = "blue", "Met" = "green"))
 
 # Print the exploratory picture
 #p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
