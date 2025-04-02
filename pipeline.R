@@ -3120,12 +3120,19 @@ print(conf_intervals[,1])
 print(conf_intervals[,2])
 
 # Combine coefficient estimates with their CI
-coef_df <- data.frame(
-  Coefficient = rownames(coef_summary),
-  Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:11, 1],
-  `CI Upper` = conf_intervals[4:11, 2]
-)
+#coef_df <- data.frame(
+#  Coefficient = rownames(coef_summary),
+#  Estimate = coef_summary[, 1],
+#  `CI Lower` = conf_intervals[4:11, 1],
+#  `CI Upper` = conf_intervals[4:11, 2]
+#)
+
+  coef_df <- data.frame(
+    Coefficient = rownames(coef_summary),
+    Estimate = coef_summary[, 1],
+    `CI Lower` = conf_intervals[4:(3 + nrow(coef_summary)), 1],
+    `CI Upper` = conf_intervals[4:(3 + nrow(coef_summary)), 2]
+  )
 
 # Print fitted models
 # Step 1: Create a new dataset for predictions
