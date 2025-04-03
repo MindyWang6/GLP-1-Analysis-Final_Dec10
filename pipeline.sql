@@ -160,6 +160,8 @@ SELECT
     person_id,
     avg_weight,
     CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
@@ -173,7 +175,9 @@ SELECT
     'tir' AS med_group,
     person_id,
     avg_weight,
+    NULL AS earliest_semaglutide_date,
     CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
@@ -187,6 +191,8 @@ SELECT
     'sglt' AS med_group,
     person_id,
     avg_weight,
+    NULL AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
     CAST(earliest_SGLT_2_date AS DATE) AS earliest_SGLT_2_date,
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
