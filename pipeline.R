@@ -453,7 +453,7 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   boot_results <- bootMer(
     model,
     FUN = function(x) predict(x, newdata = new_data, re.form = NA),
-    nsim = 1000
+    nsim = 100
   )
 
   new_data$conf_low <- apply(boot_results$t, 2, quantile, probs = 0.025)
