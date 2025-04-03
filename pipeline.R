@@ -151,6 +151,135 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.b02f49ab-87cb-4f43-91fb-c6a394ade2d9"),
+    data_full_sql=Input(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f")
+)
+model_controlled_covid_multi_med <- function(data_full_sql) {
+  library(dplyr)
+  library(ggplot2)
+  library(lme4)
+  library(splines2)
+
+  # Prepare data
+  data <- data_full_sql %>%
+    filter(!is.na(avg_weight)) %>%
+    mutate(
+      med = factor(med, levels = c("met", "tir", "sema", "sglt")),
+      COVID_status = case_when(
+        med == "met" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid", "before_covid"),
+        med == "tir" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid"),
+        med == "sema" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid", "before_covid"),
+        med == "sglt" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_sglt2_date, "after_covid", "before_covid"),
+        TRUE ~ NA_character_
+      ),
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    )
+
+  # Relative time
+  data <- data %>%
+    mutate(
+      relative_time = case_when(
+        med == "tir" & !is.na(earliest_tirzepatide_date) ~ as.numeric((date - earliest_tirzepatide_date) / 30),
+        med == "met" & !is.na(earliest_metformin_date) ~ as.numeric((date - earliest_metformin_date) / 30),
+        med == "sema" & !is.na(earliest_semaglutide_date) ~ as.numeric((date - earliest_semaglutide_date) / 30),
+        med == "sglt" & !is.na(earliest_sglt2_date) ~ as.numeric((date - earliest_sglt2_date) / 30),
+        TRUE ~ NA_real_
+      )
+    ) %>%
+    filter(relative_time >= -12 & relative_time <= 12)
+
+  # Generate spline terms
+  spline_terms <- function(x, knot) {
+    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
+    colnames(s) <- paste0("spline_term_", knot, "_", seq_len(ncol(s)))
+    return(s)
+  }
+
+  spline_0 <- spline_terms(data$relative_time, 0)
+  spline_3 <- spline_terms(data$relative_time, 3)
+  spline_6 <- spline_terms(data$relative_time, 6)
+
+  data <- cbind(data, spline_0, spline_3, spline_6)
+
+  # Fit the model
+  model <- lmer(avg_weight ~ COVID_status + med * relative_time +
+                  spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
+                  (1 | person_id / subclass),
+                data = data)
+  print(summary(model))
+
+  # Prediction data
+  new_data <- expand.grid(
+    person_id = 1,
+    subclass = unique(data$subclass)[1],
+    relative_time = seq(-12, 12, by = 1),
+    med = levels(data$med),
+    COVID_status = c("before_covid", "after_covid")
+  ) %>%
+    mutate(
+      person_id = as.integer(factor(paste(med, COVID_status))),
+      med = factor(med, levels = c("met", "tir", "sema", "sglt")),
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    )
+
+  # Add spline terms
+  spline_0_new <- spline_terms(new_data$relative_time, 0)
+  spline_3_new <- spline_terms(new_data$relative_time, 3)
+  spline_6_new <- spline_terms(new_data$relative_time, 6)
+  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
+
+  # Build model matrix and predict
+  fixed_formula <- as.formula(
+    paste("~ COVID_status + med * relative_time +",
+          paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
+  )
+  X <- model.matrix(fixed_formula, data = new_data)
+  betas <- fixef(model)
+  vcov_matrix <- as.matrix(vcov(model))
+
+  # Ensure all model coefficients exist in X
+  missing_cols <- setdiff(names(betas), colnames(X))
+  if (length(missing_cols) > 0) {
+    X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
+                         dimnames = list(NULL, missing_cols)))
+  }
+  X <- X[, names(betas), drop = FALSE]
+
+  # Compute predicted values and 95% CI
+  new_data$fitted_values <- as.numeric(X %*% betas)
+  XV <- X %*% vcov_matrix
+  pred_se <- sqrt(rowSums(XV * X))
+  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+
+  # Plot
+  new_data_summary <- new_data %>%
+    group_by(relative_time, med) %>%
+    summarize(
+      mean_fitted = mean(fitted_values, na.rm = TRUE),
+      mean_conf_low = mean(conf_low, na.rm = TRUE),
+      mean_conf_high = mean(conf_high, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med, fill = med)) +
+    geom_line(size = 1.2) +
+    geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
+    labs(
+      title = "Predicted Body Weight Trends by Medication (with 95% CI)",
+      x = "Relative Time (Months since Treatment Start)",
+      y = "Fitted Body Weight",
+      color = "Medication",
+      fill = "Medication"
+    ) +
+    theme_minimal() +
+    theme(legend.position = "top")
+
+  print(p)
+  return(new_data_summary)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -4546,13 +4675,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.1375917a-fe51-438b-8ff7-cf3fc7a746ad"),
-    data_full_sql=Input(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f")
-)
-unnamed <- function(data_full_sql) {
-    
 }
 
