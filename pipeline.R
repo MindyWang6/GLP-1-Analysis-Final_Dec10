@@ -2259,7 +2259,8 @@ sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_co
     scale_fill_manual(values = c("sema" = "blue", "Met" = "green"))
 
   print(p)
-  return(coef_df)
+  print(coef_df)
+  return(new_data_summary)
 }
 
 @transform_pandas(
