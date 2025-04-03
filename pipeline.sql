@@ -148,9 +148,33 @@ WHERE (wf.weight_before_tirzepatide = 1 OR wf.weight_after_tirzepatide = 1
     OR wf.weight_before_SGLT_2 = 1 OR wf.weight_after_SGLT_2 = 1);
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.0aae26b4-ea63-4627-b137-e595dd3373e5"),
+    Output(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f"),
+    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
+    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
     prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
-SELECT *
+-- SEMAGLUTIDE
+SELECT 
+    'A' || CAST(subclass AS STRING) AS subclass,
+    'sema' AS med_group,
+    *
+FROM prop_score_sema_met_controlled_covid_data
+
+UNION ALL
+
+-- TIRZEPATIDE
+SELECT 
+    'B' || CAST(subclass AS STRING) AS subclass,
+    'tir' AS med_group,
+    *
 FROM prop_score_tir_met_controlled_covid_data
+
+UNION ALL
+
+-- SGLT2
+SELECT 
+    'C' || CAST(subclass AS STRING) AS subclass,
+    'sglt' AS med_group,
+    *
+FROM prop_score_sglt_met_controlled_covid_data;
 
