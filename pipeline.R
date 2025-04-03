@@ -3969,7 +3969,8 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
     scale_fill_manual(values = c("tir" = "blue", "Met" = "green"))
 
   print(p)
-  return(coef_df)
+  print(coef_df)
+  return(new_data_summary)
 }
 
 @transform_pandas(
