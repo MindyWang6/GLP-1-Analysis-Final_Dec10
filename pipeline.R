@@ -2152,7 +2152,7 @@ sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_co
   library(splines2)
 
   # Filter data and define COVID status
-  data <- prop_score_sglt_met_controlled_covid_data %>% 
+  data <- prop_score_sglt_met_controlled_covid_data[1:10000,] %>% 
     filter(!is.na(avg_weight)) %>%
     mutate(
       COVID_status = ifelse(
