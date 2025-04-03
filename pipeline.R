@@ -357,7 +357,7 @@ print(unique(new_data$med_group_final))
 
   # Plot
   new_data_summary <- new_data %>%
-    group_by(relative_time, med_group_final) %>%
+    group_by(relative_time, med_group_final, COVID_status) %>%
     summarize(
       mean_fitted = mean(fitted_values, na.rm = TRUE),
       mean_conf_low = mean(conf_low, na.rm = TRUE),
@@ -376,7 +376,8 @@ print(unique(new_data$med_group_final))
       fill = "Medication"
     ) +
     theme_minimal() +
-    theme(legend.position = "top")
+    theme(legend.position = "top")+
+    facet_warp(COVID_status)
 
   print(p)
   return(new_data_summary)
