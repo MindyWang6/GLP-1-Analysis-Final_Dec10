@@ -3644,21 +3644,30 @@ coef_df <- data.frame(
 
   # Predict with 95% CI using fixed effects
   # Manually build the fixed-effect formula used in the model
-  fixed_formula <- as.formula(
+ # Step 1: Build fixed-effects formula manually
+fixed_formula <- as.formula(
   paste("~ COVID_status + med * relative_time +",
-        paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + ")))
+        paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
+)
 
-  # Construct model matrix for predictions
-  X <- model.matrix(fixed_formula, data = new_data)
+# Step 2: Build model matrix
+X <- model.matrix(fixed_formula, data = new_data)
 
-  betas <- fixef(model)
-  vcov_matrix <- vcov(model)
-  X <- X[, names(betas), drop = FALSE]
+# Step 3: Align X with fixed effects (fill missing columns with 0s)
+betas <- fixef(model)
+missing_cols <- setdiff(names(betas), colnames(X))
+if (length(missing_cols) > 0) {
+  X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
+                       dimnames = list(NULL, missing_cols)))
+}
+X <- X[, names(betas), drop = FALSE]  # Ensure column order matches
 
-  new_data$fitted_values <- as.numeric(X %*% betas)
-  pred_se <- sqrt(diag(X %*% vcov_matrix %*% t(X)))
-  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+# Step 4: Predictions and 95% CI
+vcov_matrix <- vcov(model)
+new_data$fitted_values <- as.numeric(X %*% betas)
+pred_se <- sqrt(diag(X %*% vcov_matrix %*% t(X)))
+new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
   # Label meds
   new_data <- new_data %>%
