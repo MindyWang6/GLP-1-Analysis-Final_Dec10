@@ -3643,7 +3643,8 @@ coef_df <- data.frame(
   new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
 
   # Predict with 95% CI using fixed effects
-  X <- model.matrix(formula(model), data = new_data)
+fixed_formula <- reformulate(attr(terms(model), "term.labels"))
+X <- model.matrix(fixed_formula, new_data)
   betas <- fixef(model)
   vcov_matrix <- vcov(model)
   X <- X[, names(betas), drop = FALSE]
