@@ -384,6 +384,91 @@ print(unique(new_data$med_group_final))
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.1766c021-fa7e-4667-b63d-5e7b0bfccd5a"),
+    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
+)
+model_controlled_covid_multi_med_try <- function(processed_data) {
+  library(dplyr)
+  library(ggplot2)
+  library(lme4)
+  library(splines2)
+
+  data<-processed_data
+  
+  # Generate spline terms
+  spline_terms <- function(x, knot) {
+    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
+    colnames(s) <- paste0("spline_term_", knot, "_", seq_len(ncol(s)))
+    return(s)
+  }
+
+  spline_0 <- spline_terms(data$relative_time, 0)
+  spline_3 <- spline_terms(data$relative_time, 3)
+  spline_6 <- spline_terms(data$relative_time, 6)
+
+  data <- cbind(data, spline_0, spline_3, spline_6)
+
+  # Fit the model
+  model <- lmer(avg_weight ~ COVID_status + med_group_final * relative_time +
+                  spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
+                  (1 | person_id / subclass),
+                data = data)
+  print(summary(model))
+
+  # Prediction data
+  new_data <- expand.grid(
+    person_id = 1,
+    subclass = unique(data$subclass)[1],
+    relative_time = seq(-12, 12, by = 1),
+    med_group_final = c("met", "tir", "sema", "sglt"),
+    COVID_status = c("before_covid", "after_covid")
+  ) %>%
+    mutate(
+      person_id = as.integer(factor(paste(med_group_final, COVID_status))),
+      med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    )
+print(unique(new_data$med_group_final))
+  # Add spline terms
+  spline_0_new <- spline_terms(new_data$relative_time, 0)
+  spline_3_new <- spline_terms(new_data$relative_time, 3)
+  spline_6_new <- spline_terms(new_data$relative_time, 6)
+  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
+
+  
+new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+print("1")
+# Bootstrap predictions
+set.seed(123)  # For reproducibility
+boot_results <- bootMer(
+  model,
+  FUN = function(x) predict(x, newdata = new_data, re.form = NA),
+  nsim = 1000  # Number of bootstrap samples
+)
+print("2")
+
+# Extract confidence intervals
+new_data$conf_low <- apply(boot_results$t, 2, quantile, probs = 0.025)
+new_data$conf_high <- apply(boot_results$t, 2, quantile, probs = 0.975)
+
+p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
+  geom_line(size = 1) +  # Fitted values
+  geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2) +  # CI
+  labs(
+    x = "Relative Time",
+    y = "Predicted Body Weight",
+    color = "Medication Group",
+    fill = "Medication Group",
+    title = "Fitted Values with 95% Confidence Intervals"
+  ) +
+  facet_wrap(~COVID_status) + 
+  theme_minimal()
+  
+  print(p)
+  return(new_data)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -4779,13 +4864,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.931be5ff-fd09-494c-94a8-684303429b97"),
-    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
-)
-unnamed <- function(processed_data) {
-    
 }
 
