@@ -4548,3 +4548,11 @@ print(p)
 return(coef_df)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.1375917a-fe51-438b-8ff7-cf3fc7a746ad"),
+    data_full_sql=Input(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f")
+)
+unnamed <- function(data_full_sql) {
+    
+}
+
