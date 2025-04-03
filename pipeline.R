@@ -402,22 +402,21 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
     return(s)
   }
 
-  spline_0 <- spline_terms(data$relative_time, 0)
-  spline_3 <- spline_terms(data$relative_time, 3)
-  spline_6 <- spline_terms(data$relative_time, 6)
+    # Add splines to data
+  s0 <- spline_terms(data$relative_time, 0)
+  s3 <- spline_terms(data$relative_time, 3)
+  s6 <- spline_terms(data$relative_time, 6)
+  data <- cbind(data, s0, s3, s6)
+  spline_names <- colnames(s0) %>% c(colnames(s3), colnames(s6))
 
-  data <- cbind(data, spline_0, spline_3, spline_6)
-  spline_names <- colnames(spline_0)[1:2] %>%
-  c(colnames(spline_3)[1:2], colnames(spline_6)[1:2])
-
-model_formula <- as.formula(paste(
-  "avg_weight ~ COVID_status + med_group_final * relative_time +",
-  paste(spline_names, collapse = " + "),
-  "+ (1 | person_id / subclass)"
-))
-
-model <- lmer(model_formula, data = data)
-
+  # Fit the model
+  model_formula <- as.formula(paste(
+    "avg_weight ~ COVID_status + med_group_final * relative_time +",
+    paste(spline_names, collapse = " + "),
+    "+ (1 | person_id / subclass)"
+  ))
+  model <- lmer(model_formula, data = data)
+  
   print(summary(model))
 
   # Prediction data
