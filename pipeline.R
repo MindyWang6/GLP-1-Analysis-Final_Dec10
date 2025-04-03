@@ -3587,35 +3587,37 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   data$med <- as.factor(data$med)
 
   # Spline terms
-  data$spline_term_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
-  data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
-  data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
+  spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
+  spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
+  spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
 
-  colnames(data$spline_term_0) <- paste0("spline_term_0_", seq_len(ncol(data$spline_term_0)))
-  colnames(data$spline_term_3) <- paste0("spline_term_3_", seq_len(ncol(data$spline_term_3)))
-  colnames(data$spline_term_6) <- paste0("spline_term_6_", seq_len(ncol(data$spline_term_6)))
+  colnames(spline_0) <- paste0("spline_term_0_", seq_len(ncol(spline_0)))
+  colnames(spline_3) <- paste0("spline_term_3_", seq_len(ncol(spline_3)))
+  colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
 
-  data <- cbind(data, data$spline_term_0, data$spline_term_3, data$spline_term_6)
+  data <- cbind(data, spline_0, spline_3, spline_6)
 
   # Fit model
-  model <- lmer(avg_weight ~ COVID_status + med * relative_time + . + (1 | person_id/subclass), data = data)
+  model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
+                  spline_term_0_1 + spline_term_0_2 +
+                  spline_term_3_1 + spline_term_3_2 +
+                  spline_term_6_1 + spline_term_6_2 +
+                  (1 | person_id/subclass), 
+                data = data)
   print(summary(model))
 
- # Extract coefficients and confidence intervals
-coef_summary <- summary(model)$coefficients
-conf_intervals <- confint(model, level = 0.95, method = "Wald")
+  # Coefficient table with CIs
+  coef_summary <- summary(model)$coefficients
+  conf_intervals <- confint(model, level = 0.95, method = "Wald")
+  matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
+  coef_df <- data.frame(
+    Coefficient = matching_rows,
+    Estimate = coef_summary[matching_rows, 1],
+    `CI Lower` = conf_intervals[matching_rows, 1],
+    `CI Upper` = conf_intervals[matching_rows, 2]
+  )
 
-# Filter CI rows that match coefficient names
-matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
-
-# Combine matched coefficients and their CIs
-coef_df <- data.frame(
-  Coefficient = matching_rows,
-  Estimate = coef_summary[matching_rows, 1],
-  `CI Lower` = conf_intervals[matching_rows, 1],
-  `CI Upper` = conf_intervals[matching_rows, 2]
-)
-  # Generate prediction data
+  # Prediction data
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -3631,7 +3633,7 @@ coef_df <- data.frame(
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Spline terms for new_data
+  # Add spline terms to new_data
   spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
   spline_3_new <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time))
   spline_6_new <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time))
@@ -3642,37 +3644,36 @@ coef_df <- data.frame(
 
   new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
 
-  # Predict with 95% CI using fixed effects
-  # Manually build the fixed-effect formula used in the model
- # Step 1: Build fixed-effects formula manually
-fixed_formula <- as.formula(
-  paste("~ COVID_status + med * relative_time +",
-        paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
-)
+  # Build model matrix manually for predictions
+  fixed_formula <- as.formula(
+    paste("~ COVID_status + med * relative_time +",
+          paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
+  )
 
-# Step 2: Build model matrix
-X <- model.matrix(fixed_formula, data = new_data)
+  X <- model.matrix(fixed_formula, data = new_data)
+  betas <- fixef(model)
+  vcov_matrix <- as.matrix(vcov(model))
 
-# Step 3: Align X with fixed effects (fill missing columns with 0s)
-betas <- fixef(model)
-missing_cols <- setdiff(names(betas), colnames(X))
-if (length(missing_cols) > 0) {
-  X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
-                       dimnames = list(NULL, missing_cols)))
-}
-X <- X[, names(betas), drop = FALSE]
+  # Ensure all model coefficients exist in X
+  missing_cols <- setdiff(names(betas), colnames(X))
+  if (length(missing_cols) > 0) {
+    X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
+                         dimnames = list(NULL, missing_cols)))
+  }
+  X <- X[, names(betas), drop = FALSE]
 
-vcov_matrix <- vcov(model)
-new_data$fitted_values <- as.numeric(X %*% betas)
-pred_se <- sqrt(rowSums((X %*% vcov_matrix) * X))  # Efficient 95% CI
-new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+  # Compute predicted values and 95% CI
+  new_data$fitted_values <- as.numeric(X %*% betas)
+  XV <- X %*% vcov_matrix
+  pred_se <- sqrt(rowSums(XV * X))
+  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
-  # Label meds
+  # Label for plotting
   new_data <- new_data %>%
     mutate(med_label = ifelse(med == "1", "tir", "Met"))
 
-  # Plot with confidence ribbon
+  # Plot
   p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label, fill = med_label)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high), alpha = 0.2, color = NA) +
