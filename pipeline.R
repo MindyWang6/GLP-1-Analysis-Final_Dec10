@@ -161,14 +161,14 @@ data_full <- function(prop_score_tir_met_controlled_covid_data, prop_score_sema_
     library (lubridate)
 
         # Add prefixes to the 'subclass' column in each data frame
-    prop_score_tir_met_controlled_covid_data$subclass <- paste0("A", prop_score_tir_met_controlled_covid_data$subclass)
-    prop_score_tir_met_controlled_covid_data$med_group <- "sema"
+    prop_score_sema_met_controlled_covid_data$subclass <- paste0("A", prop_score_sema_met_controlled_covid_data$subclass)
+    prop_score_sema_met_controlled_covid_data$med_group <- "sema"
     prop_score_tir_met_controlled_covid_data$subclass <- paste0("B", prop_score_tir_met_controlled_covid_data$subclass)
     prop_score_tir_met_controlled_covid_data$med_group <- "tir"
     prop_score_sglt_met_controlled_covid_data$subclass <- paste0("C", prop_score_sglt_met_controlled_covid_data$subclass)
     prop_score_sglt_met_controlled_covid_data$med_group <- "sglt"
 
-    df1 = prop_score_tir_met_controlled_covid_data
+    df1 = prop_score_sema_met_controlled_covid_data
     df2 = prop_score_tir_met_controlled_covid_data 
     df3 = prop_score_sglt_met_controlled_covid_data
 
