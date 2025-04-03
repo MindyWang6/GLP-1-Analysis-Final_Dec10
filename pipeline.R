@@ -305,7 +305,7 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
   data <- cbind(data, spline_0, spline_3, spline_6)
 
   # Fit the model
-  model <- lmer(avg_weight ~ COVID_status + med_group * relative_time +
+  model <- lmer(avg_weight ~ COVID_status + med_group_final * relative_time +
                   spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
                   (1 | person_id / subclass),
                 data = data)
@@ -316,12 +316,12 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med_group = levels(data$med_group),
+    med_group_final = levels(data$med_group_final),
     COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
-      person_id = as.integer(factor(paste(med_group, COVID_status))),
-      med_group = factor(med_group, levels = c("met", "tir", "sema", "sglt")),
+      person_id = as.integer(factor(paste(med_group_final, COVID_status))),
+      med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
@@ -333,7 +333,7 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
 
   # Build model matrix and predict
   fixed_formula <- as.formula(
-    paste("~ COVID_status + med_group * relative_time +",
+    paste("~ COVID_status + med_group_final * relative_time +",
           paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
   )
   X <- model.matrix(fixed_formula, data = new_data)
@@ -357,7 +357,7 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
 
   # Plot
   new_data_summary <- new_data %>%
-    group_by(relative_time, med_group) %>%
+    group_by(relative_time, med_group_final) %>%
     summarize(
       mean_fitted = mean(fitted_values, na.rm = TRUE),
       mean_conf_low = mean(conf_low, na.rm = TRUE),
@@ -365,7 +365,7 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
       .groups = "drop"
     )
 
-  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_group, fill = med_group)) +
+  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_group_final, fill = med_group_final)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
     labs(
