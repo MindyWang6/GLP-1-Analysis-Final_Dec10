@@ -199,3 +199,46 @@ SELECT
     date
 FROM prop_score_sglt_met_controlled_covid_data
 
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86"),
+    data_full_sql=Input(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f")
+)
+-- Assuming `data_full_sql` contains all the merged data from previous UNIONs
+WITH base_data AS (
+  SELECT *
+  FROM data_full_sql
+  WHERE avg_weight IS NOT NULL
+),
+
+with_covid_status AS (
+  SELECT *,
+    CASE
+      WHEN med_group = 'met' AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
+      WHEN med_group = 'met' AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
+      WHEN med_group = 'tir' AND COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date THEN 'after_covid'
+      WHEN med_group = 'tir' AND COVID_first_poslab_or_diagnosis_date > earliest_tirzepatide_date THEN 'before_covid'
+      WHEN med_group = 'sema' AND COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date THEN 'after_covid'
+      WHEN med_group = 'sema' AND COVID_first_poslab_or_diagnosis_date > earliest_semaglutide_date THEN 'before_covid'
+      WHEN med_group = 'sglt' AND COVID_first_poslab_or_diagnosis_date <= earliest_sglt_2_date THEN 'after_covid'
+      WHEN med_group = 'sglt' AND COVID_first_poslab_or_diagnosis_date > earliest_sglt_2_date THEN 'before_covid'
+      ELSE NULL
+    END AS COVID_status
+  FROM base_data
+),
+
+with_relative_time AS (
+  SELECT *,
+    CASE
+      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL THEN DATE_DIFF(date, earliest_tirzepatide_date, DAY) / 30.0
+      WHEN med_group = 'met' AND earliest_metformin_date IS NOT NULL THEN DATE_DIFF(date, earliest_metformin_date, DAY) / 30.0
+      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL THEN DATE_DIFF(date, earliest_semaglutide_date, DAY) / 30.0
+      WHEN med_group = 'sglt' AND earliest_sglt_2_date IS NOT NULL THEN DATE_DIFF(date, earliest_sglt_2_date, DAY) / 30.0
+      ELSE NULL
+    END AS relative_time
+  FROM with_covid_status
+)
+
+SELECT *
+FROM with_relative_time
+WHERE relative_time BETWEEN -12 AND 12
+
