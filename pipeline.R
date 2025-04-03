@@ -419,7 +419,7 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   print(summary(model))
 
   # Define clean med groups
-  med_groups <- levels(droplevels(data$med_group_final))
+  med_groups <- levels(droplevels(factor(data$med_group_final)))
   med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
 
   # Prediction data
