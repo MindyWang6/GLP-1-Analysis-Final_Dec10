@@ -3643,8 +3643,14 @@ coef_df <- data.frame(
   new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
 
   # Predict with 95% CI using fixed effects
-fixed_formula <- reformulate(attr(terms(model), "term.labels"))
-X <- model.matrix(fixed_formula, new_data)
+  # Manually build the fixed-effect formula used in the model
+  fixed_formula <- as.formula(
+  paste("~ COVID_status + med * relative_time +",
+        paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + ")))
+
+  # Construct model matrix for predictions
+  X <- model.matrix(fixed_formula, data = new_data)
+
   betas <- fixef(model)
   vcov_matrix <- vcov(model)
   X <- X[, names(betas), drop = FALSE]
