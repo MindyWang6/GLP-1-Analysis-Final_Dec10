@@ -236,7 +236,9 @@ with_relative_time AS (
   SELECT *,
     CASE
       WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL THEN DATEDIFF(date, earliest_tirzepatide_date) / 30.0
-      WHEN med_group = 'met' AND earliest_metformin_date IS NOT NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'tir' AND earliest_metformin_date IS NOT NULL AND earliest_tirzepatide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sema' AND earliest_metformin_date IS NOT NULL AND earliest_semaglutide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sglt' AND earliest_metformin_date IS NOT NULL AND earliest_SGLT_2_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
       WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL THEN DATEDIFF(date, earliest_semaglutide_date) / 30.0
       WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL THEN DATEDIFF(date, earliest_SGLT_2_date) / 30.0
       ELSE NULL
