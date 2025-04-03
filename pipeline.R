@@ -393,7 +393,7 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   library(lme4)
   library(splines2)
 
-  data<-processed_data
+  data<-processed_data[1:10000,]
   
   # Generate spline terms
   spline_terms <- function(x, knot) {
@@ -407,12 +407,17 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   spline_6 <- spline_terms(data$relative_time, 6)
 
   data <- cbind(data, spline_0, spline_3, spline_6)
+  spline_names <- colnames(spline_0)[1:2] %>%
+  c(colnames(spline_3)[1:2], colnames(spline_6)[1:2])
 
-  # Fit the model
-  model <- lmer(avg_weight ~ COVID_status + med_group_final * relative_time +
-                  spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
-                  (1 | person_id / subclass),
-                data = data)
+model_formula <- as.formula(paste(
+  "avg_weight ~ COVID_status + med_group_final * relative_time +",
+  paste(spline_names, collapse = " + "),
+  "+ (1 | person_id / subclass)"
+))
+
+model <- lmer(model_formula, data = data)
+
   print(summary(model))
 
   # Prediction data
@@ -429,6 +434,7 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 print(unique(new_data$med_group_final))
+
   # Add spline terms
   spline_0_new <- spline_terms(new_data$relative_time, 0)
   spline_3_new <- spline_terms(new_data$relative_time, 3)
@@ -437,6 +443,7 @@ print(unique(new_data$med_group_final))
 
   
 new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+
 print("1")
 # Bootstrap predictions
 set.seed(123)  # For reproducibility
