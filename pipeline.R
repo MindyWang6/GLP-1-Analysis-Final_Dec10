@@ -151,58 +151,6 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
 }
 
 @transform_pandas(
-    Output(rid="ri.foundry.main.dataset.ea5a8f68-a261-49e5-9246-65d5ade7806c"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
-    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
-    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
-)
-dat_full_covid <- function( prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data) {
-    library (lubridate)
-
-        # Add prefixes to the 'subclass' column in each data frame
-    prop_score_sema_met_controlled_covid_data$subclass <- paste0("A", prop_score_sema_met_controlled_covid_data$subclass)
-    prop_score_sema_met_controlled_covid_data$med_group <- "sema"
-    prop_score_tir_met_controlled_covid_data$subclass <- paste0("B", prop_score_tir_met_controlled_covid_data$subclass)
-    prop_score_tir_met_controlled_covid_data$med_group <- "tir"
-    prop_score_sglt_met_controlled_covid_data$subclass <- paste0("C", prop_score_sglt_met_controlled_covid_data$subclass)
-    prop_score_sglt_met_controlled_covid_data$med_group <- "sglt"
-
-    df1 = prop_score_sema_met_controlled_covid_data
-    df2 = prop_score_tir_met_controlled_covid_data 
-    df3 = prop_score_sglt_met_controlled_covid_data
-
-    # Step 1: Find all unique column names across the datasets
-    all_columns <- union(union(colnames(df1), colnames(df2)), colnames(df3))
-
-# Step 2: Add missing columns to each dataset with NA values
-    df1[setdiff(all_columns, colnames(df1))] <- NA
-    df2[setdiff(all_columns, colnames(df2))] <- NA
-    df3[setdiff(all_columns, colnames(df3))] <- NA
-
-    # Step 3: Reorder columns to match across datasets
-    df1 <- df1[, all_columns]
-    df2 <- df2[, all_columns]
-    df3 <- df3[, all_columns]
-
-    df1$earliest_SGLT_2_date = as.Date (df1$earliest_SGLT_2_date)
-    df2$earliest_SGLT_2_date = as.Date (df2$earliest_SGLT_2_date)
-    df3$earliest_SGLT_2_date = as.Date (df3$earliest_SGLT_2_date)
-
-    df1$earliest_tirzepatide_date = as.Date (df1$earliest_tirzepatide_date)
-    df2$earliest_tirzepatide_date = as.Date (df2$earliest_tirzepatide_date)
-    df3$earliest_tirzepatide_date = as.Date (df3$earliest_tirzepatide_date)
-
-    df1$earliest_semaglutide_date = as.Date (df1$earliest_semaglutide_date)
-    df2$earliest_semaglutide_date = as.Date (df2$earliest_semaglutide_date)
-    df3$earliest_semaglutide_date = as.Date (df3$earliest_semaglutide_date)
-
-    df_male_full = rbind(df1, df2, df3)
-
-    return (df_male_full)
-    
-}
-
-@transform_pandas(
     Output(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
