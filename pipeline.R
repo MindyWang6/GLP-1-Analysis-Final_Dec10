@@ -98,56 +98,6 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.4c947fda-5423-4bc8-9633-29afcd65f611")
-)
-dat_female_full <- function(df_female_1, df_female_2, df_female_3) {
-
-    library (lubridate)
-
-        # Add prefixes to the 'subclass' column in each data frame
-    df_female_1$subclass <- paste0("A", df_female_1$subclass)
-    df_female_1$med_group <- "sema"
-    df_female_2$subclass <- paste0("B", df_female_2$subclass)
-    df_female_2$med_group <- "tir"
-    df_female_3$subclass <- paste0("C", df_female_3$subclass)
-    df_female_3$med_group <- "sglt"
-
-    df1 = df_female_1
-    df2 = df_female_2 
-    df3 = df_female_3
-
-    # Step 1: Find all unique column names across the datasets
-    all_columns <- union(union(colnames(df1), colnames(df2)), colnames(df3))
-
-# Step 2: Add missing columns to each dataset with NA values
-    df1[setdiff(all_columns, colnames(df1))] <- NA
-    df2[setdiff(all_columns, colnames(df2))] <- NA
-    df3[setdiff(all_columns, colnames(df3))] <- NA
-
-    # Step 3: Reorder columns to match across datasets
-    df1 <- df1[, all_columns]
-    df2 <- df2[, all_columns]
-    df3 <- df3[, all_columns]
-
-    df1$sglt_start_date = as.Date (df1$sglt_start_date)
-    df2$sglt_start_date = as.Date (df2$sglt_start_date)
-    df3$sglt_start_date = as.Date (df3$sglt_start_date)
-
-    df1$tir_start_date = as.Date (df1$tir_start_date)
-    df2$tir_start_date = as.Date (df2$tir_start_date)
-    df3$tir_start_date = as.Date (df3$tir_start_date)
-
-    df1$sema_start_date = as.Date (df1$sema_start_date)
-    df2$sema_start_date = as.Date (df2$sema_start_date)
-    df3$sema_start_date = as.Date (df3$sema_start_date)
-
-    df_male_full = rbind(df1, df2, df3)
-
-    return (df_male_full)
-    
-}
-
-@transform_pandas(
     Output(rid="ri.foundry.main.dataset.e613c816-038c-4d3d-9f6f-f705d5c36846"),
     prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     prop_score_sglt_met=Input(rid="ri.foundry.main.dataset.d524dcb1-12ab-4d22-a7da-c8071eb3a3cc"),
@@ -193,6 +143,59 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
     df1$earliest_semaglutide_date = as.Date (df1$earliest_semaglutide_date)
     df2$earliest_semaglutide_date = as.Date (df2$earliest_semaglutide_date)
     df3$earliest_semaglutide_date = as.Date (df3$earliest_semaglutide_date)
+
+    df_male_full = rbind(df1, df2, df3)
+
+    return (df_male_full)
+    
+}
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.c85d4e80-e4b2-4857-a02e-c7d774311e8b"),
+    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
+    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
+    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+)
+data_full <- function(prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data) {
+
+    library (lubridate)
+
+        # Add prefixes to the 'subclass' column in each data frame
+    prop_score_tir_met_controlled_covid_data$subclass <- paste0("A", prop_score_tir_met_controlled_covid_data$subclass)
+    prop_score_tir_met_controlled_covid_data$med_group <- "sema"
+    prop_score_tir_met_controlled_covid_data$subclass <- paste0("B", prop_score_tir_met_controlled_covid_data$subclass)
+    prop_score_tir_met_controlled_covid_data$med_group <- "tir"
+    prop_score_sglt_met_controlled_covid_data$subclass <- paste0("C", prop_score_sglt_met_controlled_covid_data$subclass)
+    prop_score_sglt_met_controlled_covid_data$med_group <- "sglt"
+
+    df1 = prop_score_tir_met_controlled_covid_data
+    df2 = prop_score_tir_met_controlled_covid_data 
+    df3 = prop_score_sglt_met_controlled_covid_data
+
+    # Step 1: Find all unique column names across the datasets
+    all_columns <- union(union(colnames(df1), colnames(df2)), colnames(df3))
+
+# Step 2: Add missing columns to each dataset with NA values
+    df1[setdiff(all_columns, colnames(df1))] <- NA
+    df2[setdiff(all_columns, colnames(df2))] <- NA
+    df3[setdiff(all_columns, colnames(df3))] <- NA
+
+    # Step 3: Reorder columns to match across datasets
+    df1 <- df1[, all_columns]
+    df2 <- df2[, all_columns]
+    df3 <- df3[, all_columns]
+
+    df1$sglt_start_date = as.Date (df1$sglt_start_date)
+    df2$sglt_start_date = as.Date (df2$sglt_start_date)
+    df3$sglt_start_date = as.Date (df3$sglt_start_date)
+
+    df1$tir_start_date = as.Date (df1$tir_start_date)
+    df2$tir_start_date = as.Date (df2$tir_start_date)
+    df3$tir_start_date = as.Date (df3$tir_start_date)
+
+    df1$sema_start_date = as.Date (df1$sema_start_date)
+    df2$sema_start_date = as.Date (df2$sema_start_date)
+    df3$sema_start_date = as.Date (df3$sema_start_date)
 
     df_male_full = rbind(df1, df2, df3)
 
