@@ -3679,7 +3679,7 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   summarize(mean_fitted = mean(fitted_values, na.rm = TRUE),mean_conf_low = mean(conf_low, na.rm=T),mean_conf_high = mean(conf_high, na.rm=T), .groups = 'drop')
 
   # Plot
-  p <- ggplot(new_data_summary, aes(x = relative_time, y = fitted_values, color = med_label, fill = med_label)) +
+  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label, fill = med_label)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
     labs(
