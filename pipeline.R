@@ -4736,3 +4736,11 @@ print(p)
 return(coef_df)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.43c86852-94a7-4ace-a158-b3e3114aff2d"),
+    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc")
+)
+unnamed <- function(prop_score_sglt_met_controlled_covid_data) {
+    
+}
+
