@@ -164,12 +164,12 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
   data <- data_full_sql %>%
     filter(!is.na(avg_weight)) %>%
     mutate(
-      med = factor(med, levels = c("met", "tir", "sema", "sglt")),
+      med_group = factor(med_group, levels = c("met", "tir", "sema", "sglt")),
       COVID_status = case_when(
-        med == "met" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid", "before_covid"),
-        med == "tir" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid"),
-        med == "sema" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid", "before_covid"),
-        med == "sglt" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_sglt2_date, "after_covid", "before_covid"),
+        med_group == "met" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid", "before_covid"),
+        med_group == "tir" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid"),
+        med_group == "sema" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid", "before_covid"),
+        med_group == "sglt" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_sglt2_date, "after_covid", "before_covid"),
         TRUE ~ NA_character_
       ),
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
@@ -179,10 +179,10 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
   data <- data %>%
     mutate(
       relative_time = case_when(
-        med == "tir" & !is.na(earliest_tirzepatide_date) ~ as.numeric((date - earliest_tirzepatide_date) / 30),
-        med == "met" & !is.na(earliest_metformin_date) ~ as.numeric((date - earliest_metformin_date) / 30),
-        med == "sema" & !is.na(earliest_semaglutide_date) ~ as.numeric((date - earliest_semaglutide_date) / 30),
-        med == "sglt" & !is.na(earliest_sglt2_date) ~ as.numeric((date - earliest_sglt2_date) / 30),
+        med_group == "tir" & !is.na(earliest_tirzepatide_date) ~ as.numeric((date - earliest_tirzepatide_date) / 30),
+        med_group == "met" & !is.na(earliest_metformin_date) ~ as.numeric((date - earliest_metformin_date) / 30),
+        med_group == "sema" & !is.na(earliest_semaglutide_date) ~ as.numeric((date - earliest_semaglutide_date) / 30),
+        med_group == "sglt" & !is.na(earliest_sglt2_date) ~ as.numeric((date - earliest_sglt2_date) / 30),
         TRUE ~ NA_real_
       )
     ) %>%
@@ -202,7 +202,7 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
   data <- cbind(data, spline_0, spline_3, spline_6)
 
   # Fit the model
-  model <- lmer(avg_weight ~ COVID_status + med * relative_time +
+  model <- lmer(avg_weight ~ COVID_status + med_group * relative_time +
                   spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
                   (1 | person_id / subclass),
                 data = data)
@@ -213,12 +213,12 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med = levels(data$med),
+    med_group = levels(data$med_group),
     COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
-      person_id = as.integer(factor(paste(med, COVID_status))),
-      med = factor(med, levels = c("met", "tir", "sema", "sglt")),
+      person_id = as.integer(factor(paste(med_group, COVID_status))),
+      med_group = factor(med_group, levels = c("met", "tir", "sema", "sglt")),
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
@@ -230,7 +230,7 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
 
   # Build model matrix and predict
   fixed_formula <- as.formula(
-    paste("~ COVID_status + med * relative_time +",
+    paste("~ COVID_status + med_group * relative_time +",
           paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
   )
   X <- model.matrix(fixed_formula, data = new_data)
@@ -254,7 +254,7 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
 
   # Plot
   new_data_summary <- new_data %>%
-    group_by(relative_time, med) %>%
+    group_by(relative_time, med_group) %>%
     summarize(
       mean_fitted = mean(fitted_values, na.rm = TRUE),
       mean_conf_low = mean(conf_low, na.rm = TRUE),
@@ -262,7 +262,7 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
       .groups = "drop"
     )
 
-  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med, fill = med)) +
+  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_group, fill = med_group)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
     labs(
