@@ -393,16 +393,16 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   library(lme4)
   library(splines2)
 
-  data<-processed_data[1:10000,]
-  
-  # Generate spline terms
+  data <- processed_data
+
+  # Spline generator
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
-    colnames(s) <- paste0("spline_term_", knot, "_", seq_len(ncol(s)))
-    return(s)
+    colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
+    return(s[, 1:2])  # Only use first two terms
   }
 
-    # Add splines to data
+  # Add splines to data
   s0 <- spline_terms(data$relative_time, 0)
   s3 <- spline_terms(data$relative_time, 3)
   s6 <- spline_terms(data$relative_time, 6)
@@ -416,15 +416,18 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
     "+ (1 | person_id / subclass)"
   ))
   model <- lmer(model_formula, data = data)
-  
   print(summary(model))
+
+  # Define clean med groups
+  med_groups <- levels(droplevels(data$med_group_final))
+  med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
 
   # Prediction data
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med_group_final = c("met", "tir", "sema", "sglt"),
+    med_group_final = med_groups,
     COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
@@ -432,44 +435,45 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
       med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
-print(unique(new_data$med_group_final))
 
-  # Add spline terms
-  spline_0_new <- spline_terms(new_data$relative_time, 0)
-  spline_3_new <- spline_terms(new_data$relative_time, 3)
-  spline_6_new <- spline_terms(new_data$relative_time, 6)
-  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
+  # Add spline terms to new_data with same names
+  s0_new <- spline_terms(new_data$relative_time, 0)
+  s3_new <- spline_terms(new_data$relative_time, 3)
+  s6_new <- spline_terms(new_data$relative_time, 6)
+  colnames(s0_new) <- colnames(s0)
+  colnames(s3_new) <- colnames(s3)
+  colnames(s6_new) <- colnames(s6)
+  new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  
-new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+  # Predict
+  new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-print("1")
-# Bootstrap predictions
-set.seed(123)  # For reproducibility
-boot_results <- bootMer(
-  model,
-  FUN = function(x) predict(x, newdata = new_data, re.form = NA),
-  nsim = 1000  # Number of bootstrap samples
-)
-print("2")
+  # Bootstrap for CI
+  set.seed(123)
+  boot_results <- bootMer(
+    model,
+    FUN = function(x) predict(x, newdata = new_data, re.form = NA),
+    nsim = 1000
+  )
 
-# Extract confidence intervals
-new_data$conf_low <- apply(boot_results$t, 2, quantile, probs = 0.025)
-new_data$conf_high <- apply(boot_results$t, 2, quantile, probs = 0.975)
+  new_data$conf_low <- apply(boot_results$t, 2, quantile, probs = 0.025)
+  new_data$conf_high <- apply(boot_results$t, 2, quantile, probs = 0.975)
 
-p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
-  geom_line(size = 1) +  # Fitted values
-  geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2) +  # CI
-  labs(
-    x = "Relative Time",
-    y = "Predicted Body Weight",
-    color = "Medication Group",
-    fill = "Medication Group",
-    title = "Fitted Values with 95% Confidence Intervals"
-  ) +
-  facet_wrap(~COVID_status) + 
-  theme_minimal()
-  
+  # Plot
+  p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
+    geom_line(size = 1) +
+    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2) +
+    labs(
+      x = "Relative Time (Months)",
+      y = "Predicted Body Weight",
+      color = "Medication Group",
+      fill = "Medication Group",
+      title = "Predicted Body Weight Over Time by Medication and COVID Status"
+    ) +
+    facet_wrap(~COVID_status) +
+    theme_minimal() +
+    theme(legend.position = "top")
+
   print(p)
   return(new_data)
 }
