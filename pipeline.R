@@ -316,7 +316,7 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med_group_final = levels(data$med_group_final),
+    med_group_final = c("met", "tir", "sema", "sglt"),
     COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
@@ -324,7 +324,7 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
       med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
-
+print(unique(new_data$med_group_final))
   # Add spline terms
   spline_0_new <- spline_terms(new_data$relative_time, 0)
   spline_3_new <- spline_terms(new_data$relative_time, 3)
