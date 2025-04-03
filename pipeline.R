@@ -3676,12 +3676,12 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   # Smooth out the jagged lines by summarizing fitted values
   new_data_summary <- new_data %>%
   group_by(relative_time, med_label) %>%
-  summarize(mean_fitted = mean(fitted_values, na.rm = TRUE), .groups = 'drop')
+  summarize(mean_fitted = mean(fitted_values, na.rm = TRUE),mean_conf_low = mean(conf_low, na.rm=T),mean_conf_high = mean(conf_high, na.rm=T), .groups = 'drop')
 
   # Plot
-  p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label, fill = med_label)) +
+  p <- ggplot(new_data_summary, aes(x = relative_time, y = fitted_values, color = med_label, fill = med_label)) +
     geom_line(size = 1.2) +
-    geom_ribbon(aes(ymin = conf_low, ymax = conf_high), alpha = 0.2, color = NA) +
+    geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
     labs(
       title = "Predicted Body Weight with 95% CI",
       x = "Relative Time (Months since Treatment Start)",
