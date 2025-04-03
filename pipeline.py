@@ -1,6 +1,50 @@
 
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.57658885-ed60-47c8-bf1e-789172d53ba7"),
+    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
+    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
+    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+)
+import pandas as pd
+
+def data_full_p(prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data):
+    # Add subclass prefixes and med_group labels
+    prop_score_sema_met_controlled_covid_data = prop_score_sema_met_controlled_covid_data.copy()
+    prop_score_sema_met_controlled_covid_data['subclass'] = 'A' + prop_score_sema_met_controlled_covid_data['subclass'].astype(str)
+    prop_score_sema_met_controlled_covid_data['med_group'] = 'sema'
+
+    prop_score_tir_met_controlled_covid_data = prop_score_tir_met_controlled_covid_data.copy()
+    prop_score_tir_met_controlled_covid_data['subclass'] = 'B' + prop_score_tir_met_controlled_covid_data['subclass'].astype(str)
+    prop_score_tir_met_controlled_covid_data['med_group'] = 'tir'
+
+    prop_score_sglt_met_controlled_covid_data = prop_score_sglt_met_controlled_covid_data.copy()
+    prop_score_sglt_met_controlled_covid_data['subclass'] = 'C' + prop_score_sglt_met_controlled_covid_data['subclass'].astype(str)
+    prop_score_sglt_met_controlled_covid_data['med_group'] = 'sglt'
+
+    # Get the union of all column names
+    all_columns = set(prop_score_tir_met_controlled_covid_data.columns) | set(prop_score_sema_met_controlled_covid_data.columns) | set(prop_score_sglt_met_controlled_covid_data.columns)
+
+    # Add missing columns as NA to each dataframe
+    for df in [prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data]:
+        for col in all_columns:
+            if col not in df.columns:
+                df[col] = pd.NA
+        df = df[list(all_columns)]  # reorder columns
+
+    # Convert date columns (if they exist)
+    date_cols = ['earliest_semaglutide_date', 'earliest_tirzepatide_date']
+    for df in [prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data]:
+        for date_col in date_cols:
+            if date_col in df.columns:
+                df[date_col] = pd.to_datetime(df[date_col], errors='coerce')
+
+    # Concatenate all data
+    df_male_full = pd.concat([prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data], ignore_index=True)
+
+    return df_male_full
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.8c71f158-3b6f-4e39-b2ee-e5eed3ba9b86"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     dat_full=Input(rid="ri.foundry.main.dataset.e613c816-038c-4d3d-9f6f-f705d5c36846")
@@ -285,11 +329,4 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     prop_score_tir_met_male_hivP = prop_score_tir_met_male_hivP.join(dat_visit_date, on="person_id", how="left")
 
     return (prop_score_tir_met_male_hivP)
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.6ebd251b-fb90-4685-913e-432ab7bb220a"),
-    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
-)
-def unnamed(prop_score_tir_met_controlled_covid_data):
-    
 
