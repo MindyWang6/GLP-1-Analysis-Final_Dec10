@@ -280,7 +280,7 @@ model_controlled_covid_multi_med <- function(data_full_sql) {
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.d39b6add-f4f3-49e4-9e7c-495cfe7d488b"),
+    Output(rid="ri.foundry.main.dataset.fb2263f2-451c-4c18-b592-6d8e06ea5a85"),
     processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
 )
 model_controlled_covid_multi_med_new <- function(processed_data) {
@@ -289,34 +289,8 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
   library(lme4)
   library(splines2)
 
-  # Prepare data
-  data <- data_full_sql %>%
-    filter(!is.na(avg_weight)) %>%
-    mutate(
-      med_group = factor(med_group, levels = c("met", "tir", "sema", "sglt")),
-      COVID_status = case_when(
-        med_group == "met" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid", "before_covid"),
-        med_group == "tir" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid"),
-        med_group == "sema" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid", "before_covid"),
-        med_group == "sglt" ~ ifelse(COVID_first_poslab_or_diagnosis_date <= earliest_sglt2_date, "after_covid", "before_covid"),
-        TRUE ~ NA_character_
-      ),
-      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
-    )
-
-  # Relative time
-  data <- data %>%
-    mutate(
-      relative_time = case_when(
-        med_group == "tir" & !is.na(earliest_tirzepatide_date) ~ as.numeric((date - earliest_tirzepatide_date) / 30),
-        med_group == "met" & !is.na(earliest_metformin_date) ~ as.numeric((date - earliest_metformin_date) / 30),
-        med_group == "sema" & !is.na(earliest_semaglutide_date) ~ as.numeric((date - earliest_semaglutide_date) / 30),
-        med_group == "sglt" & !is.na(earliest_sglt2_date) ~ as.numeric((date - earliest_sglt2_date) / 30),
-        TRUE ~ NA_real_
-      )
-    ) %>%
-    filter(relative_time >= -12 & relative_time <= 12)
-
+  data<-processed_data
+  
   # Generate spline terms
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
