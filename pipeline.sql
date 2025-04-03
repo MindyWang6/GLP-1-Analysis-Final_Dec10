@@ -157,7 +157,7 @@ WHERE (wf.weight_before_tirzepatide = 1 OR wf.weight_after_tirzepatide = 1
 SELECT 
     CONCAT('A', CAST(subclass AS STRING)) AS subclass,
     'sema' AS med_group,
-    patient_id,
+    person_id,
     avg_weight,
     CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
     CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
@@ -171,7 +171,7 @@ UNION ALL
 SELECT 
     CONCAT('B', CAST(subclass AS STRING)) AS subclass,
     'tir' AS med_group,
-    patient_id,
+    person_id,
     avg_weight,
     CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
     CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
@@ -185,7 +185,7 @@ UNION ALL
 SELECT 
     CONCAT('C', CAST(subclass AS STRING)) AS subclass,
     'sglt' AS med_group,
-    patient_id,
+    person_id,
     avg_weight,
     CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
     CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
