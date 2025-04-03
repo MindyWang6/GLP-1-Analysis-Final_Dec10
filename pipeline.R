@@ -2151,7 +2151,7 @@ sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_co
   library(lme4)
   library(splines2)
 
-  # filter out sglt and met groups
+  # Filter data and define COVID status
   data <- prop_score_sglt_met_controlled_covid_data %>% 
     filter(!is.na(avg_weight)) %>%
     mutate(
@@ -2162,6 +2162,7 @@ sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_co
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
+  # Summary
   summary <- data %>% 
     mutate(med = ifelse(med == 0, "met", "Sglt"), avg_weight = as.numeric(avg_weight)) %>%
     group_by(med) %>%
@@ -2186,25 +2187,29 @@ sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_co
   data$relative_time <- as.numeric(data$relative_time)
   data$med <- as.factor(data$med)
 
-  # Spline terms
-  data$spline_term_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time, na.rm = TRUE))
-  data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time, na.rm = TRUE))
-  data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time, na.rm = TRUE))
+  # Spline terms for data
+  spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
+  spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
+  spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
+
+  colnames(spline_0) <- paste0("spline_term_0_", seq_len(ncol(spline_0)))
+  colnames(spline_3) <- paste0("spline_term_3_", seq_len(ncol(spline_3)))
+  colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
+
+  data <- cbind(data, spline_0, spline_3, spline_6)
 
   # Mixed-effects model
   model <- lmer(avg_weight ~ 
                   COVID_status + 
                   med * relative_time + 
-                  spline_term_0 + 
-                  spline_term_3 + 
-                  spline_term_6 + 
+                  . + 
                   (1 | person_id/subclass), 
                 data = data)
   print(summary(model))
 
+  # Coefficient summary
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
-
   coef_df <- data.frame(
     Coefficient = rownames(coef_summary),
     Estimate = coef_summary[, 1],
@@ -2225,26 +2230,35 @@ sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_co
                          ifelse(med == 0 & COVID_status == 'after_covid', 2,
                                 ifelse(med == 1 & COVID_status == 'before_covid', 3, 4))),
       med = as.factor(med),
-      COVID_status = as.factor(COVID_status)
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Spline terms for new_data
-  new_data$spline_term_0 <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time, na.rm = TRUE))
-  new_data$spline_term_3 <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time, na.rm = TRUE))
-  new_data$spline_term_6 <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time, na.rm = TRUE))
+  # Spline terms for new data
+  spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
+  spline_3_new <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time))
+  spline_6_new <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time))
 
-  # Predict fitted values (fixed effects only)
-  X <- model.matrix(~ COVID_status + med * relative_time + spline_term_0 + spline_term_3 + spline_term_6, data = new_data)
+  colnames(spline_0_new) <- paste0("spline_term_0_", seq_len(ncol(spline_0_new)))
+  colnames(spline_3_new) <- paste0("spline_term_3_", seq_len(ncol(spline_3_new)))
+  colnames(spline_6_new) <- paste0("spline_term_6_", seq_len(ncol(spline_6_new)))
+
+  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
+
+  # Model matrix for fixed effects
+  X <- model.matrix(formula(model), data = new_data)
   betas <- fixef(model)
   vcov_matrix <- vcov(model)
 
+  # Match columns in X to coefficients
+  X <- X[, names(betas), drop = FALSE]
+
+  # Predict fitted values and 95% CI
   new_data$fitted_values <- as.numeric(X %*% betas)
   prediction_se <- sqrt(diag(X %*% vcov_matrix %*% t(X)))
-
   new_data$conf_low <- new_data$fitted_values - 1.96 * prediction_se
   new_data$conf_high <- new_data$fitted_values + 1.96 * prediction_se
 
-  # Labeling
+  # Add med label
   new_data <- new_data %>%
     mutate(med_label = ifelse(med == "1", "Sglt", "Met"))
 
