@@ -3601,15 +3601,20 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   model <- lmer(avg_weight ~ COVID_status + med * relative_time + . + (1 | person_id/subclass), data = data)
   print(summary(model))
 
-  coef_summary <- summary(model)$coefficients
-  conf_intervals <- confint(model, level = 0.95, method = "Wald")
-  coef_df <- data.frame(
-    Coefficient = rownames(coef_summary),
-    Estimate = coef_summary[, 1],
-    `CI Lower` = conf_intervals[4:11, 1],
-    `CI Upper` = conf_intervals[4:11, 2]
-  )
+ # Extract coefficients and confidence intervals
+coef_summary <- summary(model)$coefficients
+conf_intervals <- confint(model, level = 0.95, method = "Wald")
 
+# Filter CI rows that match coefficient names
+matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
+
+# Combine matched coefficients and their CIs
+coef_df <- data.frame(
+  Coefficient = matching_rows,
+  Estimate = coef_summary[matching_rows, 1],
+  `CI Lower` = conf_intervals[matching_rows, 1],
+  `CI Upper` = conf_intervals[matching_rows, 2]
+)
   # Generate prediction data
   new_data <- expand.grid(
     person_id = 1,
