@@ -157,7 +157,10 @@ WHERE (wf.weight_before_tirzepatide = 1 OR wf.weight_after_tirzepatide = 1
 SELECT 
     'A' || CAST(subclass AS STRING) AS subclass,
     'sema' AS med_group,
-    *
+    patient_id,
+    covid_status,
+    weight,
+    
 FROM prop_score_sema_met_controlled_covid_data
 
 UNION ALL
@@ -166,7 +169,10 @@ UNION ALL
 SELECT 
     'B' || CAST(subclass AS STRING) AS subclass,
     'tir' AS med_group,
-    *
+    patient_id,
+    covid_status,
+    weight,
+    some_date
 FROM prop_score_tir_met_controlled_covid_data
 
 UNION ALL
@@ -175,6 +181,9 @@ UNION ALL
 SELECT 
     'C' || CAST(subclass AS STRING) AS subclass,
     'sglt' AS med_group,
-    *
-FROM prop_score_sglt_met_controlled_covid_data;
+    patient_id,
+    covid_status,
+    weight,
+    some_date
+FROM prop_score_sglt_met_controlled_covid_data
 
