@@ -934,7 +934,7 @@ return(coef_df)
     Output(rid="ri.foundry.main.dataset.ae23a6f2-833c-4b48-a81f-34b5a419d081"),
     prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
 )
-sema_effect_model_controlled_covid_new <- function(prop_score_sema_met_controlled_covid_data) {
+sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_covid_data) {
   library(dplyr)
   library(ggplot2)
   library(lme4)
@@ -1088,7 +1088,8 @@ sema_effect_model_controlled_covid_new <- function(prop_score_sema_met_controlle
     scale_fill_manual(values = c("sema" = "blue", "Met" = "green"))
 
   print(p)
-  return(coef_df)
+  print(coef_df)
+  return(new_data_summary)
 }
 
 @transform_pandas(
@@ -2104,7 +2105,7 @@ return(coef_df)
     Output(rid="ri.foundry.main.dataset.10d64a3d-82e2-4769-8c66-c0c1a5ac9c45"),
     prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc")
 )
-sglt_effect_model_controlled_covid_new <- function(prop_score_sglt_met_controlled_covid_data) {
+sglt_effect_model_controlled_covid <- function(prop_score_sglt_met_controlled_covid_data) {
   library(dplyr)
   library(ggplot2)
   library(lme4)
