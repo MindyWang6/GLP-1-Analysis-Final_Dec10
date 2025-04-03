@@ -98,6 +98,56 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 }
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.4c947fda-5423-4bc8-9633-29afcd65f611")
+)
+dat_female_full <- function(df_female_1, df_female_2, df_female_3) {
+
+    library (lubridate)
+
+        # Add prefixes to the 'subclass' column in each data frame
+    df_female_1$subclass <- paste0("A", df_female_1$subclass)
+    df_female_1$med_group <- "sema"
+    df_female_2$subclass <- paste0("B", df_female_2$subclass)
+    df_female_2$med_group <- "tir"
+    df_female_3$subclass <- paste0("C", df_female_3$subclass)
+    df_female_3$med_group <- "sglt"
+
+    df1 = df_female_1
+    df2 = df_female_2 
+    df3 = df_female_3
+
+    # Step 1: Find all unique column names across the datasets
+    all_columns <- union(union(colnames(df1), colnames(df2)), colnames(df3))
+
+# Step 2: Add missing columns to each dataset with NA values
+    df1[setdiff(all_columns, colnames(df1))] <- NA
+    df2[setdiff(all_columns, colnames(df2))] <- NA
+    df3[setdiff(all_columns, colnames(df3))] <- NA
+
+    # Step 3: Reorder columns to match across datasets
+    df1 <- df1[, all_columns]
+    df2 <- df2[, all_columns]
+    df3 <- df3[, all_columns]
+
+    df1$sglt_start_date = as.Date (df1$sglt_start_date)
+    df2$sglt_start_date = as.Date (df2$sglt_start_date)
+    df3$sglt_start_date = as.Date (df3$sglt_start_date)
+
+    df1$tir_start_date = as.Date (df1$tir_start_date)
+    df2$tir_start_date = as.Date (df2$tir_start_date)
+    df3$tir_start_date = as.Date (df3$tir_start_date)
+
+    df1$sema_start_date = as.Date (df1$sema_start_date)
+    df2$sema_start_date = as.Date (df2$sema_start_date)
+    df3$sema_start_date = as.Date (df3$sema_start_date)
+
+    df_male_full = rbind(df1, df2, df3)
+
+    return (df_male_full)
+    
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.e613c816-038c-4d3d-9f6f-f705d5c36846"),
     prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     prop_score_sglt_met=Input(rid="ri.foundry.main.dataset.d524dcb1-12ab-4d22-a7da-c8071eb3a3cc"),
@@ -4546,13 +4596,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.4c947fda-5423-4bc8-9633-29afcd65f611"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
-)
-unnamed <- function(prop_score_sema_met_controlled_covid_data) {
-    
 }
 
