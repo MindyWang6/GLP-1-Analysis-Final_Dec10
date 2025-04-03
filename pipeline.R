@@ -1133,6 +1133,167 @@ return(coef_df)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.ae23a6f2-833c-4b48-a81f-34b5a419d081"),
+    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
+)
+sema_effect_model_controlled_covid_new <- function(prop_score_sema_met_controlled_covid_data) {
+  library(dplyr)
+  library(ggplot2)
+  library(lme4)
+  library(splines2)
+
+  # Prepare data
+  data <- prop_score_sema_met_controlled_covid_data %>% 
+    filter(!is.na(avg_weight)) %>% 
+    mutate(
+      COVID_status = ifelse(
+        med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date, "after_covid",
+        ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid", "before_covid")
+      ),
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    )
+
+  summary <- data %>% 
+    mutate(med = ifelse(med == 0, "met", "sema"), avg_weight = as.numeric(avg_weight)) %>%
+    group_by(med) %>%
+    summarize(
+      mean_weight = mean(avg_weight),
+      median_weight = median(avg_weight),
+      min_weight = min(avg_weight),
+      max_weight = max(avg_weight)
+    )
+  print(summary)
+
+  # Relative time
+  data$relative_time <- with(data, ifelse(
+    med == 1 & !is.na(earliest_semaglutide_date),
+    as.numeric((date - earliest_semaglutide_date) / 30),
+    ifelse(med == 0 & !is.na(earliest_metformin_date),
+           as.numeric((date - earliest_metformin_date) / 30), 
+           NA)
+  ))
+
+  data <- data %>% filter(relative_time <= 12 & relative_time >= -12)
+  data$relative_time <- as.numeric(data$relative_time)
+  data$med <- as.factor(data$med)
+
+  # Spline terms
+  spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
+  spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
+  spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
+
+  colnames(spline_0) <- paste0("spline_term_0_", seq_len(ncol(spline_0)))
+  colnames(spline_3) <- paste0("spline_term_3_", seq_len(ncol(spline_3)))
+  colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
+
+  data <- cbind(data, spline_0, spline_3, spline_6)
+
+  # Fit model
+  model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
+                  spline_term_0_1 + spline_term_0_2 +
+                  spline_term_3_1 + spline_term_3_2 +
+                  spline_term_6_1 + spline_term_6_2 +
+                  (1 | person_id/subclass), 
+                data = data)
+  print(summary(model))
+
+  # Coefficient table with CIs
+  coef_summary <- summary(model)$coefficients
+  conf_intervals <- confint(model, level = 0.95, method = "Wald")
+  matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
+  coef_df <- data.frame(
+    Coefficient = matching_rows,
+    Estimate = coef_summary[matching_rows, 1],
+    `CI Lower` = conf_intervals[matching_rows, 1],
+    `CI Upper` = conf_intervals[matching_rows, 2]
+  )
+
+  # Prediction data
+  new_data <- expand.grid(
+    person_id = 1,
+    subclass = unique(data$subclass)[1],
+    relative_time = seq(-12, 12, by = 1),
+    med = c(0, 1),
+    COVID_status = c("before_covid", "after_covid")
+  ) %>%
+    mutate(
+      person_id = ifelse(med == 0 & COVID_status == "before_covid", person_id,
+                         ifelse(med == 0 & COVID_status == "after_covid", 2,
+                                ifelse(med == 1 & COVID_status == "before_covid", 3, 4))),
+      med = as.factor(med),
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    )
+
+  # Add spline terms to new_data
+  spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
+  spline_3_new <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time))
+  spline_6_new <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time))
+
+  colnames(spline_0_new) <- paste0("spline_term_0_", seq_len(ncol(spline_0_new)))
+  colnames(spline_3_new) <- paste0("spline_term_3_", seq_len(ncol(spline_3_new)))
+  colnames(spline_6_new) <- paste0("spline_term_6_", seq_len(ncol(spline_6_new)))
+
+  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
+
+  # Build model matrix manually for predictions
+  fixed_formula <- as.formula(
+    paste("~ COVID_status + med * relative_time +",
+          paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
+  )
+
+  X <- model.matrix(fixed_formula, data = new_data)
+  betas <- fixef(model)
+  vcov_matrix <- as.matrix(vcov(model))
+
+  # Ensure all model coefficients exist in X
+  missing_cols <- setdiff(names(betas), colnames(X))
+  if (length(missing_cols) > 0) {
+    X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
+                         dimnames = list(NULL, missing_cols)))
+  }
+  X <- X[, names(betas), drop = FALSE]
+
+  # Compute predicted values and 95% CI
+  new_data$fitted_values <- as.numeric(X %*% betas)
+  XV <- X %*% vcov_matrix
+  pred_se <- sqrt(rowSums(XV * X))
+  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+
+  # Label for plotting
+  new_data <- new_data %>%
+    mutate(med_label = ifelse(med == "1", "sema", "Met"))
+  
+  # Smooth out the jagged lines by summarizing fitted values
+  new_data_summary <- new_data %>%
+  group_by(relative_time, med_label) %>%
+  summarize(mean_fitted = mean(fitted_values, na.rm = TRUE),mean_conf_low = mean(conf_low, na.rm=T),mean_conf_high = mean(conf_high, na.rm=T), .groups = 'drop')
+
+  # Plot
+  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label, fill = med_label)) +
+    geom_line(size = 1.2) +
+    geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
+    labs(
+      title = "Predicted Body Weight with 95% CI",
+      x = "Relative Time (Months since Treatment Start)",
+      y = "Fitted Body Weight",
+      color = "Medication",
+      fill = "Medication"
+    ) +
+    theme_minimal() +
+    theme(
+      legend.position = "top",
+      legend.title = element_text(size = 10),
+      legend.text = element_text(size = 9)
+    ) +
+    scale_color_manual(values = c("sema" = "blue", "Met" = "green")) +
+    scale_fill_manual(values = c("sema" = "blue", "Met" = "green"))
+
+  print(p)
+  return(coef_df)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.cca4ed05-78f0-45c1-848c-7b3263ca10d1"),
     prop_score_sema_met_female_hivN_data=Input(rid="ri.foundry.main.dataset.b2feedc7-35db-4b6c-9f7c-d0e028034d72")
 )
@@ -4573,13 +4734,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.01fe3e53-b334-4d90-b449-8bcb6a321af9"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
-)
-unnamed <- function(prop_score_sema_met_controlled_covid_data) {
-    
 }
 
