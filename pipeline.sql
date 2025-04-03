@@ -153,37 +153,43 @@ WHERE (wf.weight_before_tirzepatide = 1 OR wf.weight_after_tirzepatide = 1
     prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
     prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
--- SEMAGLUTIDE
+-- UNION of sema
 SELECT 
-    'A' || CAST(subclass AS STRING) AS subclass,
+    CONCAT('A', CAST(subclass AS STRING)) AS subclass,
     'sema' AS med_group,
     patient_id,
-    covid_status,
-    weight,
-    
+    avg_weight,
+    CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
+    CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
 FROM prop_score_sema_met_controlled_covid_data
 
 UNION ALL
 
--- TIRZEPATIDE
+-- UNION of tir
 SELECT 
-    'B' || CAST(subclass AS STRING) AS subclass,
+    CONCAT('B', CAST(subclass AS STRING)) AS subclass,
     'tir' AS med_group,
     patient_id,
-    covid_status,
-    weight,
-    some_date
+    avg_weight,
+    CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
+    CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
 FROM prop_score_tir_met_controlled_covid_data
 
 UNION ALL
 
--- SGLT2
+-- UNION of sglt
 SELECT 
-    'C' || CAST(subclass AS STRING) AS subclass,
+    CONCAT('C', CAST(subclass AS STRING)) AS subclass,
     'sglt' AS med_group,
     patient_id,
-    covid_status,
-    weight,
-    some_date
-FROM prop_score_sglt_met_controlled_covid_data
+    avg_weight,
+    CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
+    CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_sglt_met_controlled_covid_data;
 
