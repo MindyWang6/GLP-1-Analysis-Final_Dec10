@@ -1,48 +1,65 @@
 
 
 @transform_pandas(
-    Output(rid="ri.foundry.main.dataset.57658885-ed60-47c8-bf1e-789172d53ba7"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
-    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
-    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+    Output(rid="ri.foundry.main.dataset.57658885-ed60-47c8-bf1e-789172d53ba7")
 )
-import pandas as pd
+from pyspark.sql.functions import col, lit, concat
+from pyspark.sql import DataFrame
 
-def data_full_p(prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data):
+def data_full_p(
+    prop_score_tir_met_controlled_covid_data: DataFrame,
+    prop_score_sema_met_controlled_covid_data: DataFrame,
+    prop_score_sglt_met_controlled_covid_data: DataFrame
+) -> DataFrame:
+
     # Add subclass prefixes and med_group labels
-    prop_score_sema_met_controlled_covid_data = prop_score_sema_met_controlled_covid_data.copy()
-    prop_score_sema_met_controlled_covid_data['subclass'] = 'A' + prop_score_sema_met_controlled_covid_data['subclass'].astype(str)
-    prop_score_sema_met_controlled_covid_data['med_group'] = 'sema'
+    prop_score_sema_met_controlled_covid_data = prop_score_sema_met_controlled_covid_data.withColumn(
+        "subclass", concat(lit("A"), col("subclass").cast("string"))
+    ).withColumn("med_group", lit("sema"))
 
-    prop_score_tir_met_controlled_covid_data = prop_score_tir_met_controlled_covid_data.copy()
-    prop_score_tir_met_controlled_covid_data['subclass'] = 'B' + prop_score_tir_met_controlled_covid_data['subclass'].astype(str)
-    prop_score_tir_met_controlled_covid_data['med_group'] = 'tir'
+    prop_score_tir_met_controlled_covid_data = prop_score_tir_met_controlled_covid_data.withColumn(
+        "subclass", concat(lit("B"), col("subclass").cast("string"))
+    ).withColumn("med_group", lit("tir"))
 
-    prop_score_sglt_met_controlled_covid_data = prop_score_sglt_met_controlled_covid_data.copy()
-    prop_score_sglt_met_controlled_covid_data['subclass'] = 'C' + prop_score_sglt_met_controlled_covid_data['subclass'].astype(str)
-    prop_score_sglt_met_controlled_covid_data['med_group'] = 'sglt'
+    prop_score_sglt_met_controlled_covid_data = prop_score_sglt_met_controlled_covid_data.withColumn(
+        "subclass", concat(lit("C"), col("subclass").cast("string"))
+    ).withColumn("med_group", lit("sglt"))
 
-    # Get the union of all column names
-    all_columns = set(prop_score_tir_met_controlled_covid_data.columns) | set(prop_score_sema_met_controlled_covid_data.columns) | set(prop_score_sglt_met_controlled_covid_data.columns)
+    # Get all unique column names
+    all_columns = set(
+        prop_score_sema_met_controlled_covid_data.columns
+    ) | set(
+        prop_score_tir_met_controlled_covid_data.columns
+    ) | set(
+        prop_score_sglt_met_controlled_covid_data.columns
+    )
 
-    # Add missing columns as NA to each dataframe
-    for df in [prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data]:
-        for col in all_columns:
-            if col not in df.columns:
-                df[col] = pd.NA
-        df = df[list(all_columns)]  # reorder columns
+    # Function to add missing columns
+    def add_missing_cols(df, all_cols):
+        for col_name in all_cols:
+            if col_name not in df.columns:
+                df = df.withColumn(col_name, lit(None))
+        return df.select(*all_cols)  # Reorder columns consistently
 
-    # Convert date columns (if they exist)
-    date_cols = ['earliest_semaglutide_date', 'earliest_tirzepatide_date']
-    for df in [prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data]:
-        for date_col in date_cols:
-            if date_col in df.columns:
-                df[date_col] = pd.to_datetime(df[date_col], errors='coerce')
+    # Harmonize columns
+    prop_score_sema_met_controlled_covid_data = add_missing_cols(
+        prop_score_sema_met_controlled_covid_data, all_columns
+    )
+    prop_score_tir_met_controlled_covid_data = add_missing_cols(
+        prop_score_tir_met_controlled_covid_data, all_columns
+    )
+    prop_score_sglt_met_controlled_covid_data = add_missing_cols(
+        prop_score_sglt_met_controlled_covid_data, all_columns
+    )
 
-    # Concatenate all data
-    df_male_full = pd.concat([prop_score_tir_met_controlled_covid_data, prop_score_sema_met_controlled_covid_data, prop_score_sglt_met_controlled_covid_data], ignore_index=True)
+    # Union the DataFrames
+    df_full = prop_score_sema_met_controlled_covid_data.unionByName(
+        prop_score_tir_met_controlled_covid_data
+    ).unionByName(
+        prop_score_sglt_met_controlled_covid_data
+    )
 
-    return df_male_full
+    return df_full
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.8c71f158-3b6f-4e39-b2ee-e5eed3ba9b86"),
