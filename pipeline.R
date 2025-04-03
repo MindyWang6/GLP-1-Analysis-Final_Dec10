@@ -3660,12 +3660,11 @@ if (length(missing_cols) > 0) {
   X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
                        dimnames = list(NULL, missing_cols)))
 }
-X <- X[, names(betas), drop = FALSE]  # Ensure column order matches
+X <- X[, names(betas), drop = FALSE]
 
-# Step 4: Predictions and 95% CI
 vcov_matrix <- vcov(model)
 new_data$fitted_values <- as.numeric(X %*% betas)
-pred_se <- sqrt(diag(X %*% vcov_matrix %*% t(X)))
+pred_se <- sqrt(rowSums((X %*% vcov_matrix) * X))  # Efficient 95% CI
 new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
 new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
