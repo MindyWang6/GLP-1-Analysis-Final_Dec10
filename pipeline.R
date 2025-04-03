@@ -377,7 +377,7 @@ print(unique(new_data$med_group_final))
     ) +
     theme_minimal() +
     theme(legend.position = "top")+
-    facet_warp(COVID_status)
+    facet_wrap(COVID_status)
 
   print(p)
   return(new_data_summary)
