@@ -191,5 +191,5 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sglt_met_controlled_covid_data;
+FROM prop_score_sglt_met_controlled_covid_data
 
