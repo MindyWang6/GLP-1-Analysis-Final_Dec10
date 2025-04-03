@@ -393,7 +393,7 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   library(lme4)
   library(splines2)
 
-  data <- processed_data[1:100000,]
+  data <- processed_data
 
   # Spline generator
   spline_terms <- function(x, knot) {
