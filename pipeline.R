@@ -3672,6 +3672,11 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   # Label for plotting
   new_data <- new_data %>%
     mutate(med_label = ifelse(med == "1", "tir", "Met"))
+  
+  # Smooth out the jagged lines by summarizing fitted values
+  new_data_summary <- new_data %>%
+  group_by(relative_time, med_label) %>%
+  summarize(mean_fitted = mean(fitted_values, na.rm = TRUE), .groups = 'drop')
 
   # Plot
   p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label, fill = med_label)) +
