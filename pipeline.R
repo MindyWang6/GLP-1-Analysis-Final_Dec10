@@ -392,37 +392,37 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   library(ggplot2)
   library(lme4)
   library(splines2)
-
+  
   data <- processed_data
 
-  # Spline generator
+  # Generate spline basis function
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
     return(s[, 1:2])  # Only use first two terms
   }
 
-  # Add splines to data
+  # Add spline terms
   s0 <- spline_terms(data$relative_time, 0)
   s3 <- spline_terms(data$relative_time, 3)
   s6 <- spline_terms(data$relative_time, 6)
   data <- cbind(data, s0, s3, s6)
   spline_names <- colnames(s0) %>% c(colnames(s3), colnames(s6))
 
-  # Fit the model
+  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
     "+ (1 | person_id / subclass)"
   ))
+
   model <- lmer(model_formula, data = data)
   print(summary(model))
 
-  # Define clean med groups
+  # Prepare new data
   med_groups <- levels(droplevels(factor(data$med_group_final)))
   med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
 
-  # Prediction data
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -436,7 +436,7 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Add spline terms to new_data with same names
+  # Add splines to new_data
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
@@ -445,24 +445,17 @@ model_controlled_covid_multi_med_try <- function(processed_data) {
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict
-  new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+  # Predict with standard error
+  pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
 
-  # Bootstrap for CI
-  set.seed(123)
-  boot_results <- bootMer(
-    model,
-    FUN = function(x) predict(x, newdata = new_data, re.form = NA),
-    nsim = 100
-  )
-
-  new_data$conf_low <- apply(boot_results$t, 2, quantile, probs = 0.025)
-  new_data$conf_high <- apply(boot_results$t, 2, quantile, probs = 0.975)
+  new_data$fitted_values <- pred$fit
+  new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
+  new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
   # Plot
   p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1) +
-    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2) +
+    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Relative Time (Months)",
       y = "Predicted Body Weight",
