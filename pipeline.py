@@ -26,7 +26,7 @@ def prop_score_sema_met_controlled_covid_data( Height_weight_bmi_long, prop_scor
     
     prop_score_sema_met_controlled_covid = prop_score_sema_met_controlled_covid.join(dat_visit_date, on="person_id", how="left")
     
-    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date","sex","ANY_HIV"]
 
     prop_score_sema_met_controlled_covid = prop_score_sema_met_controlled_covid[selected_columns]
 
@@ -118,7 +118,7 @@ def prop_score_sglt_met_controlled_covid_data( Height_weight_bmi_long, prop_scor
     
     prop_score_sglt_met_controlled_covid = prop_score_sglt_met_controlled_covid.join(dat_visit_date, on="person_id", how="left")
 
-    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_SGLT_2_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_SGLT_2_date","subclass","COVID_first_poslab_or_diagnosis_date","sex","ANY_HIV"]
 
     prop_score_sglt_met_controlled_covid = prop_score_sglt_met_controlled_covid[selected_columns]
 
@@ -210,7 +210,7 @@ def prop_score_tir_met_controlled_covid_data( Height_weight_bmi_long, prop_score
     
     prop_score_tir_met_controlled_covid = prop_score_tir_met_controlled_covid.join(dat_visit_date, on="person_id", how="left")
 
-    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_tirzepatide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_tirzepatide_date","subclass","COVID_first_poslab_or_diagnosis_date","sex","ANY_HIV"]
     
     prop_score_tir_met_controlled_covid = prop_score_tir_met_controlled_covid[selected_columns]
 
