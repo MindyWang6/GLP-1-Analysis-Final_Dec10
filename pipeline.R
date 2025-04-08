@@ -330,8 +330,8 @@ print(conf_intervals[,2])
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:14, 1],
-  `CI Upper` = conf_intervals[4:14, 2]
+  `CI Lower` = conf_intervals[4:15, 1],
+  `CI Upper` = conf_intervals[4:15, 2]
 )
 
   # Prepare new data
