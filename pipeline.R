@@ -314,6 +314,25 @@ model_controlled_covid_multi_med_HIV_female <- function(processed_data) {
 
   model <- lmer(model_formula, data = data)
   print(summary(model))
+# Extract coefficients and 95% CI
+ coef_summary <- summary(model)$coefficients
+
+print(coef_summary)
+print(rownames(coef_summary))
+print(coef_summary[, 1])
+
+# Calculate the 95% confidence intervals using confint()
+conf_intervals <- confint(model, level = 0.95,method = "Wald")
+print(conf_intervals[,1])
+print(conf_intervals[,2])
+
+# Combine coefficient estimates with their CI
+coef_df <- data.frame(
+  Coefficient = rownames(coef_summary),
+  Estimate = coef_summary[, 1],
+  `CI Lower` = conf_intervals[4:10, 1],
+  `CI Upper` = conf_intervals[4:10, 2]
+)
 
   # Prepare new data
   med_groups <- levels(droplevels(factor(data$med_group_final)))
@@ -364,7 +383,7 @@ model_controlled_covid_multi_med_HIV_female <- function(processed_data) {
     theme(legend.position = "top")
 
   print(p)
-  return(new_data)
+  return(coef_df)
 }
 
 @transform_pandas(
