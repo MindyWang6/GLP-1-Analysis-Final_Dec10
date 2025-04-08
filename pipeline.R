@@ -289,7 +289,7 @@ model_controlled_covid_multi_med_HIV_female <- function(processed_data) {
   library(lme4)
   library(splines2)
   
-  data <- processed_data %>% filter()
+  data <- processed_data %>% filter(sex == "FEMALE" & ANY_HIV==1)
 
   # Generate spline basis function
   spline_terms <- function(x, knot) {
