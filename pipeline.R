@@ -524,77 +524,27 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
                   (1 | person_id / subclass),
                 data = data)
   print(summary(model))
+# Extract coefficients and 95% CI
+ coef_summary <- summary(model)$coefficients
 
-  # Prediction data
-  new_data <- expand.grid(
-    person_id = 1,
-    subclass = unique(data$subclass)[1],
-    relative_time = seq(-12, 12, by = 1),
-    med_group_final = c("met", "tir", "sema", "sglt"),
-    COVID_status = c("before_covid", "after_covid")
-  ) %>%
-    mutate(
-      person_id = as.integer(factor(paste(med_group_final, COVID_status))),
-      med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
-      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
-    )
-print(unique(new_data$med_group_final))
-  # Add spline terms
-  spline_0_new <- spline_terms(new_data$relative_time, 0)
-  spline_3_new <- spline_terms(new_data$relative_time, 3)
-  spline_6_new <- spline_terms(new_data$relative_time, 6)
-  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
+print(coef_summary)
+print(rownames(coef_summary))
+print(coef_summary[, 1])
 
-  # Build model matrix and predict
-  fixed_formula <- as.formula(
-    paste("~ COVID_status + med_group_final * relative_time +",
-          paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
-  )
-  X <- model.matrix(fixed_formula, data = new_data)
-  betas <- fixef(model)
-  vcov_matrix <- as.matrix(vcov(model))
+# Calculate the 95% confidence intervals using confint()
+conf_intervals <- confint(model, level = 0.95,method = "Wald")
+print(conf_intervals[,1])
+print(conf_intervals[,2])
 
-  # Ensure all model coefficients exist in X
-  missing_cols <- setdiff(names(betas), colnames(X))
-  if (length(missing_cols) > 0) {
-    X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
-                         dimnames = list(NULL, missing_cols)))
-  }
-  X <- X[, names(betas), drop = FALSE]
-
-  # Compute predicted values and 95% CI
-  new_data$fitted_values <- as.numeric(X %*% betas)
-  XV <- X %*% vcov_matrix
-  pred_se <- sqrt(rowSums(XV * X))
-  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
-
-  # Plot
-  new_data_summary <- new_data %>%
-    group_by(relative_time, med_group_final, COVID_status) %>%
-    summarize(
-      mean_fitted = mean(fitted_values, na.rm = TRUE),
-      mean_conf_low = mean(conf_low, na.rm = TRUE),
-      mean_conf_high = mean(conf_high, na.rm = TRUE),
-      .groups = "drop"
-    )
-
-  p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_group_final, fill = med_group_final)) +
-    geom_line(size = 1.2) +
-    geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
-    labs(
-      title = "Predicted Body Weight Trends by Medication (with 95% CI)",
-      x = "Relative Time (Months since Treatment Start)",
-      y = "Fitted Body Weight",
-      color = "Medication",
-      fill = "Medication"
-    ) +
-    theme_minimal() +
-    theme(legend.position = "top")+
-    facet_wrap(~COVID_status)
-
+# Combine coefficient estimates with their CI
+coef_df <- data.frame(
+  Coefficient = rownames(coef_summary),
+  Estimate = coef_summary[, 1],
+  `CI Lower` = conf_intervals[4:10, 1],
+  `CI Upper` = conf_intervals[4:10, 2]
+)
   print(p)
-  return(new_data_summary)
+  return(coef_summary)
 }
 
 @transform_pandas(
@@ -1255,7 +1205,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
-  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==1) %>% 
+  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==0) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
