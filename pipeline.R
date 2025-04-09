@@ -5293,3 +5293,11 @@ print(p)
 return(coef_df)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.15300ff2-f6b6-42b8-8ffc-6850f510a507"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04")
+)
+unnamed <- function(Height_weight_wide) {
+    
+}
+
