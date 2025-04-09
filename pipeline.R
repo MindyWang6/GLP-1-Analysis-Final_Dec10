@@ -601,70 +601,16 @@ coef_df <- data.frame(
 }
 
 @transform_pandas(
-    Output(rid="ri.foundry.main.dataset.fb2263f2-451c-4c18-b592-6d8e06ea5a85"),
-    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
+    Output(rid="ri.foundry.main.dataset.6cda1e01-34fb-42e0-a7cd-e789a2d14dc3"),
+    processed_data_male_nonhiv=Input(rid="ri.foundry.main.dataset.717c9d6a-c5d7-4fa9-8591-ceea0ab9dbf7")
 )
-model_controlled_covid_multi_med_new <- function(processed_data) {
-  library(dplyr)
-  library(ggplot2)
-  library(lme4)
-  library(splines2)
-
-  data<-processed_data
-  
-  # Generate spline terms
-  spline_terms <- function(x, knot) {
-    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
-    colnames(s) <- paste0("spline_term_", knot, "_", seq_len(ncol(s)))
-    return(s)
-  }
-
-  spline_0 <- spline_terms(data$relative_time, 0)
-  spline_3 <- spline_terms(data$relative_time, 3)
-  spline_6 <- spline_terms(data$relative_time, 6)
-
-  data <- cbind(data, spline_0, spline_3, spline_6)
-
-  # Fit the model
-  model <- lmer(avg_weight ~ COVID_status + med_group_final * relative_time +
-                  spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
-                  (1 | person_id / subclass),
-                data = data)
-  print(summary(model))
-# Extract coefficients and 95% CI
- coef_summary <- summary(model)$coefficients
-
-print(coef_summary)
-print(rownames(coef_summary))
-print(coef_summary[, 1])
-
-# Calculate the 95% confidence intervals using confint()
-conf_intervals <- confint(model, level = 0.95,method = "Wald")
-print(conf_intervals[,1])
-print(conf_intervals[,2])
-
-# Combine coefficient estimates with their CI
-coef_df <- data.frame(
-  Coefficient = rownames(coef_summary),
-  Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:10, 1],
-  `CI Upper` = conf_intervals[4:10, 2]
-)
-  print(p)
-  return(coef_summary)
-}
-
-@transform_pandas(
-    Output(rid="ri.foundry.main.dataset.8c1cf638-bd39-434f-93ea-52699a4d35fd"),
-    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
-)
-model_controlled_covid_multi_med_nonHIV_female <- function(processed_data) {
+model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_nonhiv) {
   library(dplyr)
   library(ggplot2)
   library(lme4)
   library(splines2)
   
-  data <- processed_data %>% filter(sex == "FEMALE" & ANY_HIV==0)
+  data <- processed_data_male_nonhiv 
 
   # Generate spline basis function
   spline_terms <- function(x, knot) {
@@ -759,6 +705,60 @@ coef_df <- data.frame(
 
   print(p)
   return(coef_df)
+}
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.fb2263f2-451c-4c18-b592-6d8e06ea5a85"),
+    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
+)
+model_controlled_covid_multi_med_new <- function(processed_data) {
+  library(dplyr)
+  library(ggplot2)
+  library(lme4)
+  library(splines2)
+
+  data<-processed_data
+  
+  # Generate spline terms
+  spline_terms <- function(x, knot) {
+    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
+    colnames(s) <- paste0("spline_term_", knot, "_", seq_len(ncol(s)))
+    return(s)
+  }
+
+  spline_0 <- spline_terms(data$relative_time, 0)
+  spline_3 <- spline_terms(data$relative_time, 3)
+  spline_6 <- spline_terms(data$relative_time, 6)
+
+  data <- cbind(data, spline_0, spline_3, spline_6)
+
+  # Fit the model
+  model <- lmer(avg_weight ~ COVID_status + med_group_final * relative_time +
+                  spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
+                  (1 | person_id / subclass),
+                data = data)
+  print(summary(model))
+# Extract coefficients and 95% CI
+ coef_summary <- summary(model)$coefficients
+
+print(coef_summary)
+print(rownames(coef_summary))
+print(coef_summary[, 1])
+
+# Calculate the 95% confidence intervals using confint()
+conf_intervals <- confint(model, level = 0.95,method = "Wald")
+print(conf_intervals[,1])
+print(conf_intervals[,2])
+
+# Combine coefficient estimates with their CI
+coef_df <- data.frame(
+  Coefficient = rownames(coef_summary),
+  Estimate = coef_summary[, 1],
+  `CI Lower` = conf_intervals[4:10, 1],
+  `CI Upper` = conf_intervals[4:10, 2]
+)
+  print(p)
+  return(coef_summary)
 }
 
 @transform_pandas(
@@ -5774,14 +5774,6 @@ return(coef_df)
     Output(rid="ri.vector.main.execute.1a11aee0-8383-4ca7-be17-ee39da97575f")
 )
 unnamed <- function() {
-    
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.99689f79-4cc3-4506-bc1b-9a389c287593"),
-    processed_data_male_nonhiv=Input(rid="ri.foundry.main.dataset.717c9d6a-c5d7-4fa9-8591-ceea0ab9dbf7")
-)
-unnamed_1 <- function(processed_data_male_nonhiv) {
     
 }
 
