@@ -362,33 +362,36 @@ coef_df <- data.frame(
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
-  # Plot
-  library(ggplot2)
+ # Average over COVID_status (assuming equal weight for before/after)
+avg_data <- new_data %>%
+  group_by(relative_time, med_group_final) %>%
+  summarize(
+    fitted_values = mean(fitted_values),
+    conf_low = mean(conf_low),
+    conf_high = mean(conf_high),
+    .groups = "drop"
+  )
 
-p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
+  # Plot
+p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
   geom_line(size = 1.2) +
   geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
   labs(
-    x = "Time Relative to Drug Intiation (Months)",
+    x = "Time Relative to Drug Initiation (Months)",
     y = "Predicted Body Weight",
     color = "Medication Group",
     fill = "Medication Group",
-    title = "Predicted Body Weight Over Time by Medication and COVID status"
-  ) + 
-  facet_wrap(~ COVID_status, labeller = as_labeller(c(
-    "before_covid" = "Medicine Started Before COVID Infection",
-    "after_covid" = "Medicine Started After COVID Infection"
-  ))) +  
-  scale_color_brewer(palette = "Dark2") +  # or try "Dark2", "Paired", etc.
+    title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
+  ) +
+  scale_color_brewer(palette = "Dark2") +
   scale_fill_brewer(palette = "Dark2") +
-  theme_minimal(base_size = 16) +  # Base text size for a cleaner increase
+  theme_minimal(base_size = 16) +
   theme(
     legend.position = "right",
     plot.title = element_text(size = 20, face = "bold"),
     axis.title = element_text(size = 18),
     axis.text = element_text(size = 14),
-    legend.text = element_text(size = 14),
-    strip.text = element_text(size = 16)
+    legend.text = element_text(size = 14)
   )
 
   print(p)
@@ -483,31 +486,36 @@ coef_df <- data.frame(
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
+  # Average over COVID_status (assuming equal weight for before/after)
+avg_data <- new_data %>%
+  group_by(relative_time, med_group_final) %>%
+  summarize(
+    fitted_values = mean(fitted_values),
+    conf_low = mean(conf_low),
+    conf_high = mean(conf_high),
+    .groups = "drop"
+  )
+
   # Plot
-p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
+p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
   geom_line(size = 1.2) +
   geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
   labs(
-    x = "Time Relative to Drug Intiation (Months)",
+    x = "Time Relative to Drug Initiation (Months)",
     y = "Predicted Body Weight",
     color = "Medication Group",
     fill = "Medication Group",
-    title = "Predicted Body Weight Over Time by Medication and COVID status"
-  ) + 
-  facet_wrap(~ COVID_status, labeller = as_labeller(c(
-    "before_covid" = "Medicine Started Before COVID Infection",
-    "after_covid" = "Medicine Started After COVID Infection"
-  ))) +  
-  scale_color_brewer(palette = "Dark2") +  # or try "Dark2", "Paired", etc.
+    title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
+  ) +
+  scale_color_brewer(palette = "Dark2") +
   scale_fill_brewer(palette = "Dark2") +
-  theme_minimal(base_size = 16) +  # Base text size for a cleaner increase
+  theme_minimal(base_size = 16) +
   theme(
     legend.position = "right",
     plot.title = element_text(size = 20, face = "bold"),
     axis.title = element_text(size = 18),
     axis.text = element_text(size = 14),
-    legend.text = element_text(size = 14),
-    strip.text = element_text(size = 16)
+    legend.text = element_text(size = 14)
   )
 
   print(p)
@@ -602,19 +610,37 @@ coef_df <- data.frame(
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
+# Average over COVID_status (assuming equal weight for before/after)
+avg_data <- new_data %>%
+  group_by(relative_time, med_group_final) %>%
+  summarize(
+    fitted_values = mean(fitted_values),
+    conf_low = mean(conf_low),
+    conf_high = mean(conf_high),
+    .groups = "drop"
+  )
+
   # Plot
-  p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
-    geom_line(size = 1) +
-    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
-    labs(
-      x = "Relative Time (Months)",
-      y = "Predicted Body Weight",
-      color = "Medication Group",
-      fill = "Medication Group",
-      title = "Predicted Body Weight Over Time by Medication and COVID Status"
-    ) +
-    theme_minimal() +
-    theme(legend.position = "top")
+p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
+  geom_line(size = 1.2) +
+  geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
+  labs(
+    x = "Time Relative to Drug Initiation (Months)",
+    y = "Predicted Body Weight",
+    color = "Medication Group",
+    fill = "Medication Group",
+    title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
+  ) +
+  scale_color_brewer(palette = "Dark2") +
+  scale_fill_brewer(palette = "Dark2") +
+  theme_minimal(base_size = 16) +
+  theme(
+    legend.position = "right",
+    plot.title = element_text(size = 20, face = "bold"),
+    axis.title = element_text(size = 18),
+    axis.text = element_text(size = 14),
+    legend.text = element_text(size = 14)
+  )
 
   print(p)
   return(coef_df)
