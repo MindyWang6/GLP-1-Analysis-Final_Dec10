@@ -240,7 +240,7 @@ coef_df <- data.frame(
 
   # Plot
   p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
-    geom_line(size = 1) +
+    geom_line(size = 1,aes(linetype = COVID_status)) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Relative Time (Months)",
@@ -250,7 +250,6 @@ coef_df <- data.frame(
       title = "Predicted Body Weight Over Time by Medication and COVID Status"
     ) +
     theme_minimal() +
-    facet_wrap(~COVID_status) +
     theme(legend.position = "top")
 
   print(p)
