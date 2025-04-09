@@ -217,6 +217,24 @@ def prop_score_tir_met_controlled_covid_data( Height_weight_bmi_long, prop_score
     return (prop_score_tir_met_controlled_covid)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.5a474a3b-a94c-40ad-9261-11ffab3f50b1"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_tir_met_controlled_covid_female_hiv=Input(rid="ri.foundry.main.dataset.6f46f167-f33b-4c31-8b04-af4d690d91cc")
+)
+def prop_score_tir_met_controlled_covid_female_hiv_data( Height_weight_bmi_long, prop_score_tir_met_controlled_covid_female_hiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_tir_met_controlled_covid_female_hiv = prop_score_tir_met_controlled_covid_female_hiv.join(dat_visit_date, on="person_id", how="left")
+
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_tirzepatide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+    
+    prop_score_tir_met_controlled_covid_female_hiv = prop_score_tir_met_controlled_covid_female_hiv[selected_columns]
+
+    return (prop_score_tir_met_controlled_covid_female_hiv)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.ce371779-d815-4a32-a4ae-bb168518f19f"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met=Input(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f")

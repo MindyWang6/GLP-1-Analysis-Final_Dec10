@@ -5335,11 +5335,3 @@ print(p)
 return(coef_df)
 }
 
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.4963bbe0-6eaf-4deb-80b5-2d6bcf7a9ab9"),
-    prop_score_tir_met_controlled_covid_female_hiv=Input(rid="ri.foundry.main.dataset.6f46f167-f33b-4c31-8b04-af4d690d91cc")
-)
-unnamed <- function(prop_score_tir_met_controlled_covid_female_hiv) {
-    
-}
-
