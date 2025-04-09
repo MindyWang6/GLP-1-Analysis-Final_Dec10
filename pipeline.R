@@ -246,7 +246,7 @@ avg_data <- new_data %>%
     conf_low = mean(conf_low),
     conf_high = mean(conf_high),
     .groups = "drop"
-  )%>% 
+  ) %>% 
   mutate(med_group_final = recode(med_group_final,
                                   "met" = "Metformin",
                                   "tir" = "Tirzepatide",
@@ -375,7 +375,12 @@ avg_data <- new_data %>%
     conf_low = mean(conf_low),
     conf_high = mean(conf_high),
     .groups = "drop"
-  )
+  ) %>% 
+  mutate(med_group_final = recode(med_group_final,
+                                  "met" = "Metformin",
+                                  "tir" = "Tirzepatide",
+                                  "sema" = "Semaglutide",
+                                  "sglt" = "SGLT2"))
 
   # Plot
 p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
@@ -499,7 +504,12 @@ avg_data <- new_data %>%
     conf_low = mean(conf_low),
     conf_high = mean(conf_high),
     .groups = "drop"
-  )
+  ) %>% 
+  mutate(med_group_final = recode(med_group_final,
+                                  "met" = "Metformin",
+                                  "tir" = "Tirzepatide",
+                                  "sema" = "Semaglutide",
+                                  "sglt" = "SGLT2"))
 
   # Plot
 p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
