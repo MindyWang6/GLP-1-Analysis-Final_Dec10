@@ -44,7 +44,7 @@ def prop_score_sema_met_controlled_covid_female_hiv_data( Height_weight_bmi_long
     
     prop_score_sema_met_controlled_covid_female_hiv = prop_score_sema_met_controlled_covid_female_hiv.join(dat_visit_date, on="person_id", how="left")
     
-    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date","sex","ANY_HIV"]
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
 
     prop_score_sema_met_controlled_covid_female_hiv = prop_score_sema_met_controlled_covid_female_hiv[selected_columns]
 
