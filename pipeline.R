@@ -239,15 +239,15 @@ coef_df <- data.frame(
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
   # Plot
-  p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
-    geom_line(size = 1,aes(linetype = COVID_status)) +
+  p <- ggplot(new_data, aes(x = relative_time %>% filter(COVID_status == 'before_covid'), y = fitted_values, color = med_group_final)) +
+    geom_line(size = 1) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Relative Time (Months)",
       y = "Predicted Body Weight",
       color = "Medication Group",
       fill = "Medication Group",
-      title = "Predicted Body Weight Over Time by Medication and COVID Status"
+      title = "Predicted Body Weight Over Time by Medication"
     ) +
     theme_minimal() +
     theme(legend.position = "top")
