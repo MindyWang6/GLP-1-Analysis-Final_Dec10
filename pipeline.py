@@ -325,6 +325,24 @@ def prop_score_tir_met_controlled_covid_female_nonhiv_data( Height_weight_bmi_lo
     return (prop_score_tir_met_controlled_covid_female_nonhiv)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.80238334-d331-44fb-8ca7-f188cb602616"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_tir_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.bfe9064d-af8b-4dbd-a169-91e90c09d950")
+)
+def prop_score_tir_met_controlled_covid_male_hiv_data( Height_weight_bmi_long, prop_score_tir_met_controlled_covid_male_hiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_tir_met_controlled_covid_male_hiv = prop_score_tir_met_controlled_covid_male_hiv.join(dat_visit_date, on="person_id", how="left")
+
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_tirzepatide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+    
+    prop_score_tir_met_controlled_covid_male_hiv = prop_score_tir_met_controlled_covid_male_hiv[selected_columns]
+
+    return (prop_score_tir_met_controlled_covid_male_hiv)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.ce371779-d815-4a32-a4ae-bb168518f19f"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met=Input(rid="ri.foundry.main.dataset.83520088-767b-4dd5-9c68-7a25113c692f")
@@ -395,9 +413,9 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     return (prop_score_tir_met_male_hivP)
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.efd121ff-1a24-46aa-afe2-cf3a885ae1ae"),
-    prop_score_tir_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.bfe9064d-af8b-4dbd-a169-91e90c09d950")
+    Output(rid="ri.vector.main.execute.08bcd8ea-a36c-47a6-bd4e-c0812712b614"),
+    prop_score_sema_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.21a5b5cd-9580-4a1b-b25b-81ec5092caeb")
 )
-def unnamed_1(prop_score_tir_met_controlled_covid_male_hiv):
+def unnamed_1(prop_score_sema_met_controlled_covid_male_hiv):
     
 

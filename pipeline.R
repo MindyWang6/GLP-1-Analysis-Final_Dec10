@@ -929,7 +929,7 @@ return(match_data)
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.2ffc616d-a6a1-4f32-b8e2-f5de8dedb98c"),
+    Output(rid="ri.foundry.main.dataset.21a5b5cd-9580-4a1b-b25b-81ec5092caeb"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
