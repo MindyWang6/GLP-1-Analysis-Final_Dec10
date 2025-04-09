@@ -215,6 +215,24 @@ def prop_score_sglt_met_controlled_covid_female_nonhiv_data( Height_weight_bmi_l
     return (prop_score_sglt_met_controlled_covid_female_nonhiv)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.2ceb37e9-c55d-4cd2-85e3-93542e8a12a0"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sglt_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.3bae4908-01d2-40ba-bef3-e1754a14caec")
+)
+def prop_score_sglt_met_controlled_covid_male_hiv_data( Height_weight_bmi_long, prop_score_sglt_met_controlled_covid_male_hiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sglt_met_controlled_covid_male_hiv = prop_score_sglt_met_controlled_covid_male_hiv.join(dat_visit_date, on="person_id", how="left")
+
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_SGLT_2_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+
+    prop_score_sglt_met_controlled_covid_male_hiv = prop_score_sglt_met_controlled_covid_male_hiv[selected_columns]
+
+    return (prop_score_sglt_met_controlled_covid_male_hiv)    
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.48e625e1-26ac-4a86-9330-5095859ad6e2"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sglt_met=Input(rid="ri.foundry.main.dataset.d524dcb1-12ab-4d22-a7da-c8071eb3a3cc")
@@ -429,11 +447,4 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     prop_score_tir_met_male_hivP = prop_score_tir_met_male_hivP.join(dat_visit_date, on="person_id", how="left")
 
     return (prop_score_tir_met_male_hivP)
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.615e5a7a-8a8f-426e-92aa-7275204f6415"),
-    prop_score_sglt_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.3bae4908-01d2-40ba-bef3-e1754a14caec")
-)
-def unnamed_1(prop_score_sglt_met_controlled_covid_male_hiv):
-    
 
