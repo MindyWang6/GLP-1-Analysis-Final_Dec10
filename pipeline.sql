@@ -438,9 +438,66 @@ FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.274ac811-e363-4955-af50-2531b101e66e"),
+    Output(rid="ri.foundry.main.dataset.de8997be-72fc-45d1-a6a5-2deaf0067563"),
     data_female_nonhiv_sql=Input(rid="ri.foundry.main.dataset.b0e2960a-ef4a-4e5a-9401-7d978f62f614")
 )
+-- Step 1: Filter for non-null weight
+WITH base_data AS (
+  SELECT *
+  FROM data_female_nonhiv_sql
+  WHERE avg_weight IS NOT NULL
+),
+
+-- Step 2: Determine COVID status relative to medication date
+with_covid_status AS (
+  SELECT *,
+    CASE
+      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
+      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
+      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
+      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
+      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date THEN 'after_covid'
+      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_tirzepatide_date THEN 'before_covid'
+      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date THEN 'after_covid'
+      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_semaglutide_date THEN 'before_covid'
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_SGLT_2_date THEN 'after_covid'
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_SGLT_2_date THEN 'before_covid'
+      ELSE NULL
+    END AS COVID_status
+  FROM base_data
+),
+
+-- Step 3: Calculate relative time (in months) since drug initiation
+with_relative_time AS (
+  SELECT *,
+    CASE
+      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL THEN DATEDIFF(date, earliest_tirzepatide_date) / 30.0
+      WHEN med_group = 'tir' AND earliest_metformin_date IS NOT NULL AND earliest_tirzepatide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sema' AND earliest_metformin_date IS NOT NULL AND earliest_semaglutide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sglt' AND earliest_metformin_date IS NOT NULL AND earliest_SGLT_2_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL THEN DATEDIFF(date, earliest_semaglutide_date) / 30.0
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL THEN DATEDIFF(date, earliest_SGLT_2_date) / 30.0
+      ELSE NULL
+    END AS relative_time
+  FROM with_covid_status
+),
+
+-- Step 4: Reclassify med_group to "met" if it's a fallback
+updated_med_group AS (
+  SELECT *,
+    CASE
+      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
+      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
+      ELSE med_group
+    END AS med_group_final
+  FROM with_relative_time
+)
+
+-- Step 5: Final filtered result
 SELECT *
-FROM data_female_nonhiv_sql
+FROM updated_med_group
+WHERE relative_time BETWEEN -12 AND 12
 
