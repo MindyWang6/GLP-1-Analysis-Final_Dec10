@@ -200,6 +200,58 @@ SELECT
 FROM prop_score_sglt_met_controlled_covid_female_hiv_data
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.b0e2960a-ef4a-4e5a-9401-7d978f62f614"),
+    prop_score_sema_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.b155622f-8f58-465d-b339-82cc9282e4b5"),
+    prop_score_sglt_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039"),
+    prop_score_tir_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.42fbb23b-4fe2-42ff-9600-c2c96d62695d")
+)
+-- UNION of sema
+SELECT 
+    CONCAT('A', CAST(subclass AS STRING)) AS subclass,
+    'sema' AS med_group,
+    person_id,
+    avg_weight,
+    CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_sema_met_controlled_covid_female_nonhiv_data
+
+UNION ALL
+
+-- UNION of tir
+SELECT 
+    CONCAT('B', CAST(subclass AS STRING)) AS subclass,
+    'tir' AS med_group,
+    person_id,
+    avg_weight,
+    NULL AS earliest_semaglutide_date,
+    CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_tir_met_controlled_covid_female_nonhiv_data
+
+UNION ALL
+
+-- UNION of sglt
+SELECT 
+    CONCAT('C', CAST(subclass AS STRING)) AS subclass,
+    'sglt' AS med_group,
+    person_id,
+    avg_weight,
+    NULL AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
+    CAST(earliest_SGLT_2_date AS DATE) AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_sglt_met_controlled_covid_female_nonhiv_data
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f"),
     prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
     prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
@@ -384,54 +436,4 @@ updated_med_group AS (
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.d8a8fe61-ed5a-4492-a4bd-f8fc4ddd82e4"),
-    prop_score_tir_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.42fbb23b-4fe2-42ff-9600-c2c96d62695d")
-)
--- UNION of sema
-SELECT 
-    CONCAT('A', CAST(subclass AS STRING)) AS subclass,
-    'sema' AS med_group,
-    person_id,
-    avg_weight,
-    CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
-    NULL AS earliest_tirzepatide_date,
-    NULL AS earliest_SGLT_2_date,
-    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
-    COVID_first_poslab_or_diagnosis_date,
-    date
-FROM prop_score_sema_met_controlled_covid_female_nonhiv_data
-
-UNION ALL
-
--- UNION of tir
-SELECT 
-    CONCAT('B', CAST(subclass AS STRING)) AS subclass,
-    'tir' AS med_group,
-    person_id,
-    avg_weight,
-    NULL AS earliest_semaglutide_date,
-    CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
-    NULL AS earliest_SGLT_2_date,
-    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
-    COVID_first_poslab_or_diagnosis_date,
-    date
-FROM prop_score_tir_met_controlled_covid_female_nonhiv_data
-
-UNION ALL
-
--- UNION of sglt
-SELECT 
-    CONCAT('C', CAST(subclass AS STRING)) AS subclass,
-    'sglt' AS med_group,
-    person_id,
-    avg_weight,
-    NULL AS earliest_semaglutide_date,
-    NULL AS earliest_tirzepatide_date,
-    CAST(earliest_SGLT_2_date AS DATE) AS earliest_SGLT_2_date,
-    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
-    COVID_first_poslab_or_diagnosis_date,
-    date
-FROM prop_score_sglt_met_controlled_covid_female_nonhiv_data
 
