@@ -51,6 +51,24 @@ def prop_score_sema_met_controlled_covid_female_hiv_data( Height_weight_bmi_long
     return (prop_score_sema_met_controlled_covid_female_hiv)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.b155622f-8f58-465d-b339-82cc9282e4b5"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.1c4ca3c4-559f-45a7-a15d-93594a95677b")
+)
+def prop_score_sema_met_controlled_covid_female_nonhiv_data( Height_weight_bmi_long, prop_score_sema_met_controlled_covid_female_nonhiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sema_met_controlled_covid_female_nonhiv = prop_score_sema_met_controlled_covid_female_nonhiv.join(dat_visit_date, on="person_id", how="left")
+    
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+
+    prop_score_sema_met_controlled_covid_female_nonhiv = prop_score_sema_met_controlled_covid_female_nonhiv[selected_columns]
+
+    return (prop_score_sema_met_controlled_covid_female_nonhiv)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.f80da6bb-ef5f-43ff-b564-396e4aadc4ea"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b")
@@ -359,9 +377,9 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     return (prop_score_tir_met_male_hivP)
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.7b2bbbd4-7b2b-428a-ac14-6d669f21eeb9"),
-    prop_score_sema_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.1c4ca3c4-559f-45a7-a15d-93594a95677b")
+    Output(rid="ri.vector.main.execute.f39ef943-551d-4334-ab0a-d5329fd1128c"),
+    prop_score_sglt_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.87615c8b-52ba-4601-9942-fd38f96be43b")
 )
-def unnamed(prop_score_sema_met_controlled_covid_female_nonhiv):
+def unnamed(prop_score_sglt_met_controlled_covid_female_nonhiv):
     
 
