@@ -606,7 +606,7 @@ SELECT
   avg_weight,
   COVID_status,
   relative_time,
-  suclass,
+  subclass,
   med_group_final
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
