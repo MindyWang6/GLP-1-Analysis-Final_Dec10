@@ -321,3 +321,10 @@ SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.af1a12c4-49b4-4cc2-a3e6-6a0f5b12dd4d"),
+    data_female_hiv_sql=Input(rid="ri.foundry.main.dataset.7cac4297-996e-4b33-822c-b61d4a26d0c0")
+)
+SELECT *
+FROM data_female_hiv_sql
+
