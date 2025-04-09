@@ -69,6 +69,24 @@ def prop_score_sema_met_controlled_covid_female_nonhiv_data( Height_weight_bmi_l
     return (prop_score_sema_met_controlled_covid_female_nonhiv)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.481018b2-1255-4922-b53b-086ac4865ff8"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.21a5b5cd-9580-4a1b-b25b-81ec5092caeb")
+)
+def prop_score_sema_met_controlled_covid_male_hiv_data( Height_weight_bmi_long, prop_score_sema_met_controlled_covid_male_hiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sema_met_controlled_covid_male_hiv = prop_score_sema_met_controlled_covid_male_hiv.join(dat_visit_date, on="person_id", how="left")
+    
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+
+    prop_score_sema_met_controlled_covid_male_hiv = prop_score_sema_met_controlled_covid_male_hiv[selected_columns]
+
+    return (prop_score_sema_met_controlled_covid_male_hiv)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.f80da6bb-ef5f-43ff-b564-396e4aadc4ea"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b")
@@ -413,9 +431,9 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     return (prop_score_tir_met_male_hivP)
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.08bcd8ea-a36c-47a6-bd4e-c0812712b614"),
-    prop_score_sema_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.21a5b5cd-9580-4a1b-b25b-81ec5092caeb")
+    Output(rid="ri.vector.main.execute.615e5a7a-8a8f-426e-92aa-7275204f6415"),
+    prop_score_sglt_met_controlled_covid_male_hiv=Input(rid="ri.foundry.main.dataset.3bae4908-01d2-40ba-bef3-e1754a14caec")
 )
-def unnamed_1(prop_score_sema_met_controlled_covid_male_hiv):
+def unnamed_1(prop_score_sglt_met_controlled_covid_male_hiv):
     
 
