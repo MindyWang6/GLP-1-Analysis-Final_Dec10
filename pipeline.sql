@@ -389,6 +389,49 @@ WHERE relative_time BETWEEN -12 AND 12
     Output(rid="ri.vector.main.execute.d8a8fe61-ed5a-4492-a4bd-f8fc4ddd82e4"),
     prop_score_tir_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.42fbb23b-4fe2-42ff-9600-c2c96d62695d")
 )
-SELECT *
+-- UNION of sema
+SELECT 
+    CONCAT('A', CAST(subclass AS STRING)) AS subclass,
+    'sema' AS med_group,
+    person_id,
+    avg_weight,
+    CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_sema_met_controlled_covid_female_nonhiv_data
+
+UNION ALL
+
+-- UNION of tir
+SELECT 
+    CONCAT('B', CAST(subclass AS STRING)) AS subclass,
+    'tir' AS med_group,
+    person_id,
+    avg_weight,
+    NULL AS earliest_semaglutide_date,
+    CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
 FROM prop_score_tir_met_controlled_covid_female_nonhiv_data
+
+UNION ALL
+
+-- UNION of sglt
+SELECT 
+    CONCAT('C', CAST(subclass AS STRING)) AS subclass,
+    'sglt' AS med_group,
+    person_id,
+    avg_weight,
+    NULL AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
+    CAST(earliest_SGLT_2_date AS DATE) AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_sglt_met_controlled_covid_female_nonhiv_data
 
