@@ -5663,10 +5663,3 @@ print(p)
 return(coef_df)
 }
 
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.1a11aee0-8383-4ca7-be17-ee39da97575f")
-)
-unnamed <- function() {
-    
-}
-
