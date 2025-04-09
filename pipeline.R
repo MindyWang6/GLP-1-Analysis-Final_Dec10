@@ -250,8 +250,11 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_grou
     color = "Medication Group",
     fill = "Medication Group",
     title = "Predicted Body Weight Over Time by Medication and COVID status"
-  ) +
-  facet_wrap(~ COVID_status) +
+  ) + 
+  facet_wrap(~ COVID_status, labeller = as_labeller(c(
+    "before_covid" = "Medicine Initiation Before COVID Infection",
+    "after_covid" = "Medicine Initiation After COVID Infection"
+  ))) +  
   scale_color_brewer(palette = "Dark2") +  # or try "Dark2", "Paired", etc.
   scale_fill_brewer(palette = "Dark2") +
   theme_minimal(base_size = 16) +  # Base text size for a cleaner increase
