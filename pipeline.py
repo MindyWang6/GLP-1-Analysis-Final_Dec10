@@ -87,6 +87,24 @@ def prop_score_sema_met_controlled_covid_male_hiv_data( Height_weight_bmi_long, 
     return (prop_score_sema_met_controlled_covid_male_hiv)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.8c76f15d-9539-4d0b-a938-58e7e80d45e0"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.221d2b79-3b69-4bf1-8ec1-77cc6d049cb7")
+)
+def prop_score_sema_met_controlled_covid_male_nonhiv_data( Height_weight_bmi_long, prop_score_sema_met_controlled_covid_male_nonhiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sema_met_controlled_covid_male_nonhiv = prop_score_sema_met_controlled_covid_male_nonhiv.join(dat_visit_date, on="person_id", how="left")
+    
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+
+    prop_score_sema_met_controlled_covid_male_nonhiv = prop_score_sema_met_controlled_covid_male_nonhiv[selected_columns]
+
+    return (prop_score_sema_met_controlled_covid_male_nonhiv)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.f80da6bb-ef5f-43ff-b564-396e4aadc4ea"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b")
@@ -467,9 +485,9 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     return (prop_score_tir_met_male_hivP)
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.c71921b2-a122-4653-a886-40e7a219d0c8"),
-    prop_score_sema_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.221d2b79-3b69-4bf1-8ec1-77cc6d049cb7")
+    Output(rid="ri.vector.main.execute.10abd10d-1e5d-4c92-a2ca-09fe81113bef"),
+    prop_score_sglt_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.de205bff-bc47-4f44-9e26-ff7a48a23359")
 )
-def unnamed_1(prop_score_sema_met_controlled_covid_male_nonhiv):
+def unnamed_1(prop_score_sglt_met_controlled_covid_male_nonhiv):
     
 
