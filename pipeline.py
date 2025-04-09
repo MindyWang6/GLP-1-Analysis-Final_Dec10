@@ -179,7 +179,7 @@ def prop_score_sglt_met_controlled_covid_female_hiv_data( Height_weight_bmi_long
     return (prop_score_sglt_met_controlled_covid_female_hiv)
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.f39ef943-551d-4334-ab0a-d5329fd1128c"),
+    Output(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sglt_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.87615c8b-52ba-4601-9942-fd38f96be43b")
 )
