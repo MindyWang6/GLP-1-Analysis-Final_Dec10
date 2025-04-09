@@ -600,8 +600,16 @@ updated_med_group AS (
   FROM with_relative_time
 )
 
--- Step 5: Final filtered result
-SELECT *
+-- Step 5: Final filtered result with unnecessary date columns removed
+SELECT 
+  person_id,
+  date,
+  avg_weight,
+  COVID_first_poslab_or_diagnosis_date,
+  med_group,
+  COVID_status,
+  relative_time,
+  med_group_final
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
