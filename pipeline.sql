@@ -385,10 +385,3 @@ SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.b101040e-3abc-419e-aeac-fd45d1245200"),
-    prop_score_tir_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.ad97f3b6-5a5b-43b2-b9d1-c665a33b8fa9")
-)
-SELECT *
-FROM prop_score_tir_met_controlled_covid_female_nonhiv
-
