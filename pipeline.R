@@ -250,6 +250,7 @@ coef_df <- data.frame(
       title = "Predicted Body Weight Over Time by Medication and COVID Status"
     ) +
     theme_minimal() +
+    facet_wrap(~COVID_status) +
     theme(legend.position = "top")
 
   print(p)
@@ -355,7 +356,6 @@ coef_df <- data.frame(
       fill = "Medication Group",
       title = "Predicted Body Weight Over Time by Medication and COVID Status"
     ) +
-    facet_wrap(~COVID_status) +
     theme_minimal() +
     theme(legend.position = "top")
 
@@ -462,7 +462,6 @@ coef_df <- data.frame(
       fill = "Medication Group",
       title = "Predicted Body Weight Over Time by Medication and COVID Status"
     ) +
-    facet_wrap(~COVID_status) +
     theme_minimal() +
     theme(legend.position = "top")
 
@@ -569,7 +568,6 @@ coef_df <- data.frame(
       fill = "Medication Group",
       title = "Predicted Body Weight Over Time by Medication and COVID Status"
     ) +
-    facet_wrap(~COVID_status) +
     theme_minimal() +
     theme(legend.position = "top")
 
