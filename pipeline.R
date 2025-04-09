@@ -245,7 +245,7 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_grou
   geom_line(size = 1.2) +
   geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
   labs(
-    x = "Relative Time (Months)",
+    x = "Time Relative to Drug Intiation (Months)",
     y = "Predicted Body Weight",
     color = "Medication Group",
     fill = "Medication Group",
