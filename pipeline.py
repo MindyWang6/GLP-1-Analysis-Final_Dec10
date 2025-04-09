@@ -251,6 +251,24 @@ def prop_score_sglt_met_controlled_covid_male_hiv_data( Height_weight_bmi_long, 
     return (prop_score_sglt_met_controlled_covid_male_hiv)    
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.78e5dcd5-9959-4c3a-9f05-8d2ce6c2ce5a"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sglt_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.de205bff-bc47-4f44-9e26-ff7a48a23359")
+)
+def prop_score_sglt_met_controlled_covid_male_nonhiv_data( Height_weight_bmi_long, prop_score_sglt_met_controlled_covid_male_nonhiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sglt_met_controlled_covid_male_nonhiv = prop_score_sglt_met_controlled_covid_male_nonhiv.join(dat_visit_date, on="person_id", how="left")
+
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_SGLT_2_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+
+    prop_score_sglt_met_controlled_covid_male_nonhiv = prop_score_sglt_met_controlled_covid_male_nonhiv[selected_columns]
+
+    return (prop_score_sglt_met_controlled_covid_male_nonhiv)    
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.48e625e1-26ac-4a86-9330-5095859ad6e2"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sglt_met=Input(rid="ri.foundry.main.dataset.d524dcb1-12ab-4d22-a7da-c8071eb3a3cc")
@@ -483,11 +501,4 @@ def prop_score_tir_met_male_hivP_data(Height_weight_bmi_long, prop_score_tir_met
     prop_score_tir_met_male_hivP = prop_score_tir_met_male_hivP.join(dat_visit_date, on="person_id", how="left")
 
     return (prop_score_tir_met_male_hivP)
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.10abd10d-1e5d-4c92-a2ca-09fe81113bef"),
-    prop_score_sglt_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.de205bff-bc47-4f44-9e26-ff7a48a23359")
-)
-def unnamed_1(prop_score_sglt_met_controlled_covid_male_nonhiv):
-    
 
