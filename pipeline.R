@@ -252,8 +252,8 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_grou
     title = "Predicted Body Weight Over Time by Medication and COVID status"
   ) +
   facet_wrap(~ COVID_status) +
-  scale_color_brewer(palette = "Set3") +  # or try "Dark2", "Paired", etc.
-  scale_fill_brewer(palette = "Set3") +
+  scale_color_brewer(palette = "PuOr") +  # or try "Dark2", "Paired", etc.
+  scale_fill_brewer(palette = "PuOr") +
   theme_minimal(base_size = 16) +  # Base text size for a cleaner increase
   theme(
     legend.position = "top",
