@@ -312,7 +312,8 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
     "+ (1 | person_id / subclass)"
   ))
 
-  model <- lmer(model_formula, data = data)
+  #model <- lmer(model_formula, data = data)
+  model <- lmer(model_formula, data = data, REML = FALSE, control = lmerControl(optimizer = "bobyqa"))
   print(summary(model))
 # Extract coefficients and 95% CI
  coef_summary <- summary(model)$coefficients
