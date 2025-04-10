@@ -302,7 +302,7 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
   s0 <- spline_terms(data$relative_time, 0)
   s3 <- spline_terms(data$relative_time, 3)
   #s6 <- spline_terms(data$relative_time, 6)
-  data <- cbind(data, s0, s3, s6)
+  data <- cbind(data, s0, s3)#, s6)
   spline_names <- colnames(s0) %>% c(colnames(s3))#, colnames(s6))
 
   # Model formula
