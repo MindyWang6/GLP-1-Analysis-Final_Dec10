@@ -299,16 +299,16 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
   }
 
   # Add spline terms
-  s0 <- spline_terms(data$relative_time, 0)
+  #s0 <- spline_terms(data$relative_time, 0)
   #s3 <- spline_terms(data$relative_time, 3)
   #s6 <- spline_terms(data$relative_time, 6)
-  data <- cbind(data, s0)#, s3)#, s6)
-  spline_names <- colnames(s0) #%>% c(colnames(s3))#, colnames(s6))
+  data <- cbind(data)#, s0)#, s3)#, s6)
+  #spline_names <- colnames(s0) #%>% c(colnames(s3))#, colnames(s6))
 
   # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
-    paste(spline_names, collapse = " + "),
+    #paste(spline_names, collapse = " + "),
     "+ (1 | person_id / subclass)"
   ))
 
@@ -331,8 +331,8 @@ print(conf_intervals[,2])
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:13, 1],
-  `CI Upper` = conf_intervals[4:13, 2]
+  `CI Lower` = conf_intervals[4:12, 1],
+  `CI Upper` = conf_intervals[4:12, 2]
 )
 
   # Prepare new data
@@ -353,13 +353,13 @@ coef_df <- data.frame(
     )
 
   # Add splines to new_data
-  s0_new <- spline_terms(new_data$relative_time, 0)
+  #s0_new <- spline_terms(new_data$relative_time, 0)
   #s3_new <- spline_terms(new_data$relative_time, 3)
   #s6_new <- spline_terms(new_data$relative_time, 6)
-  colnames(s0_new) <- colnames(s0)
+  #colnames(s0_new) <- colnames(s0)
   #colnames(s3_new) <- colnames(s3)
   #colnames(s6_new) <- colnames(s6)
-  new_data <- cbind(new_data, s0_new)#, s3_new)#, s6_new)
+  new_data <- cbind(new_data)#, s0_new)#, s3_new)#, s6_new)
 
   # Predict with standard error
   pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
