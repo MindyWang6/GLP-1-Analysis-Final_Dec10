@@ -218,6 +218,8 @@ coef_df <- data.frame(
 new_data$med_group_final <- factor(new_data$med_group_final, levels = c("met", "tir", "sema", "sglt"))
 new_data$COVID_status <- factor(new_data$COVID_status, levels = c("before_covid", "after_covid"))
 print(levels(new_data$med_group_final))
+print(levels(new_data$COVID_status))
+
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
