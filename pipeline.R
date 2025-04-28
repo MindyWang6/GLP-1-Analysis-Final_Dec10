@@ -223,18 +223,16 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Get fixed effects predictions
  Xmat <- model.matrix(formula(model, fixed.only = TRUE), new_data, contrasts.arg = model@contrasts)
- fixed_effects <- fixef(model)
- new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
+fixed_effects <- fixef(model)
+new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
 
-  # Compute standard error of predictions
-  vcov_mat <- vcov(model)
-  pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
-  pred_se <- sqrt(pred_var)
+vcov_mat <- vcov(model)
+pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
+pred_se <- sqrt(pred_var)
 
-  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
 avg_data <- new_data %>%
   group_by(relative_time, med_group_final) %>%
