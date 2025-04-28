@@ -299,7 +299,6 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
   ))
 
   model <- lmer(model_formula, data = data)
-  #model <- lmer(model_formula, data = data, REML = FALSE, control = lmerControl(optimizer = "bobyqa"))
   print(summary(model))
  coef_summary <- summary(model)$coefficients
 
@@ -334,7 +333,6 @@ coef_df <- data.frame(
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Add splines to new_data
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
