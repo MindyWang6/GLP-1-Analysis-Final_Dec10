@@ -223,6 +223,11 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
+  # Get fixed effects predictions
+  Xmat <- model.matrix(delete.response(terms(model)), new_data)
+  fixed_effects <- fixef(model)
+  new_data$fitted_values <- Xmat %*% fixed_effects
+
   # Compute standard error of predictions
   vcov_mat <- vcov(model)
   pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
