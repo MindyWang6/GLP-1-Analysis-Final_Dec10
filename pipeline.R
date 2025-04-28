@@ -228,10 +228,11 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
   new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
   # Bootstrap CIs using bootMer
+  set.seed(123)  # For reproducibility
   boot_results <- bootMer(
     model,
     FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
-    nsim = 500,  # Number of bootstrap replicates
+    nsim = 100,  # Number of bootstrap replicates
     use.u = FALSE,
     type = "parametric",
     parallel = "no"
