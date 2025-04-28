@@ -527,7 +527,13 @@ updated_med_group AS (
   FROM with_relative_time
 )
 
-SELECT *
+SELECT 
+  person_id,
+  avg_weight,
+  COVID_status,
+  relative_time,
+  subclass,
+  med_group_final
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
