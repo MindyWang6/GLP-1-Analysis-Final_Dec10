@@ -223,7 +223,13 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
+  # Compute standard error of predictions
+  vcov_mat <- vcov(model)
+  pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
+  pred_se <- sqrt(pred_var)
+
+  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
   new_data$fitted_values <- pred$fit
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
