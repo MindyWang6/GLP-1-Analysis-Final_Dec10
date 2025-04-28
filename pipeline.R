@@ -224,7 +224,7 @@ coef_df <- data.frame(
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
   # Get fixed effects predictions
- Xmat <- model.matrix(terms(model), new_data, contrasts.arg = model@contrasts)
+ Xmat <- model.matrix(formula(model, fixed.only = TRUE), new_data, contrasts.arg = model@contrasts)
  fixed_effects <- fixef(model)
  new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
 
