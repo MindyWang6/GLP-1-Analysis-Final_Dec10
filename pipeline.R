@@ -223,6 +223,10 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
+# Step 1: Match factor levels exactly
+new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(data$COVID_status))
+new_data$med_group_final <- factor(new_data$med_group_final, levels = levels(data$med_group_final))
+
  terms_fixed <- delete.response(terms(model))  # remove outcome part
 Xmat <- model.matrix(terms_fixed, new_data)   # build model matrix
 fixed_effects <- fixef(model)
