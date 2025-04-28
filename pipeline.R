@@ -314,8 +314,8 @@ print(conf_intervals[,2])
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:12, 1],
-  `CI Upper` = conf_intervals[4:12, 2]
+  `CI Lower` = conf_intervals[4:15, 1],
+  `CI Upper` = conf_intervals[4:15, 2]
 )
 
   med_groups <- levels(droplevels(factor(data$med_group_final)))
