@@ -218,7 +218,8 @@ coef_df <- data.frame(
     # Make sure factor levels match training data (forces full set of levels)
 new_data$COVID_status <- factor(new_data$COVID_status, levels = unique(data$COVID_status))
 new_data$med_group_final <- factor(new_data$med_group_final, levels = unique(data$med_group_final))
-
+print(unique(data$med_group_final))
+print(unique(data$COVID_status))
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
