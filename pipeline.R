@@ -224,23 +224,24 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Create model matrix for prediction
-  terms_fixed <- delete.response(terms(model))
-  Xmat <- model.matrix(terms_fixed, new_data)
-  fixed_effects <- fixef(model)
+  # Predict fitted values from fixed effects
+  new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-  # Predictions
-  new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
+  # Bootstrap CIs using bootMer
+  boot_results <- bootMer(
+    model,
+    FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
+    nsim = 500,  # Number of bootstrap replicates
+    use.u = FALSE,
+    type = "parametric",
+    parallel = "no"
+  )
 
-  # Standard errors and confidence intervals
-  vcov_mat <- vcov(model)
-  pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
-  pred_se <- sqrt(pred_var)
+  boot_preds <- boot_results$t
+  new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
+  new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
 
-  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
-
-  # Average across COVID status (i.e., no COVID stratification in plot)
+  # Average across COVID status (if needed)
   avg_data <- new_data %>%
     group_by(relative_time, med_group_final) %>%
     summarize(
