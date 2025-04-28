@@ -342,7 +342,8 @@ coef_df <- data.frame(
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
   pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
-
+  print(pred)
+  
   new_data$fitted_values <- pred$fit
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
