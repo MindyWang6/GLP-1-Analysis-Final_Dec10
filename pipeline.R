@@ -218,6 +218,8 @@ coef_df <- data.frame(
     # Make sure factor levels match training data (forces full set of levels)
 new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(data$COVID_status))
 new_data$med_group_final <- factor(new_data$med_group_final, levels = levels(data$med_group_final))
+print(levels(data$med_group_final))
+print(levels(data$COVID_status))
 
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
@@ -230,6 +232,9 @@ new_data$med_group_final <- factor(new_data$med_group_final, levels = levels(dat
  terms_fixed <- delete.response(terms(model))  
 Xmat <- model.matrix(terms_fixed, new_data)  
 fixed_effects <- fixef(model)
+
+print(Xmat)
+print(fixed_effects)
 
 new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
 
