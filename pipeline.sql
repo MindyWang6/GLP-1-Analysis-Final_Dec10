@@ -417,14 +417,12 @@ FROM prop_score_sglt_met_controlled_covid_male_nonhiv_data
     Output(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86"),
     data_full_sql=Input(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f")
 )
--- Step 1: Filter for non-null weight
 WITH base_data AS (
   SELECT *
   FROM data_full_sql
   WHERE avg_weight IS NOT NULL
 ),
 
--- Step 2: Determine COVID status relative to medication date
 with_covid_status AS (
   SELECT *,
     CASE
@@ -445,7 +443,6 @@ with_covid_status AS (
   FROM base_data
 ),
 
--- Step 3: Calculate relative time (in months) since drug initiation
 with_relative_time AS (
   SELECT *,
     CASE
@@ -460,7 +457,6 @@ with_relative_time AS (
   FROM with_covid_status
 ),
 
--- Step 4: Reclassify med_group to "met" if it's a fallback
 updated_med_group AS (
   SELECT *,
     CASE
@@ -472,7 +468,6 @@ updated_med_group AS (
   FROM with_relative_time
 )
 
--- Step 5: Final filtered result
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
@@ -481,14 +476,12 @@ WHERE relative_time BETWEEN -12 AND 12
     Output(rid="ri.foundry.main.dataset.665569cb-ccb9-41b5-a91c-66bc5249b625"),
     data_female_hiv_sql=Input(rid="ri.foundry.main.dataset.7cac4297-996e-4b33-822c-b61d4a26d0c0")
 )
--- Step 1: Filter for non-null weight
 WITH base_data AS (
   SELECT *
   FROM data_female_hiv_sql
   WHERE avg_weight IS NOT NULL
 ),
 
--- Step 2: Determine COVID status relative to medication date
 with_covid_status AS (
   SELECT *,
     CASE
@@ -509,7 +502,6 @@ with_covid_status AS (
   FROM base_data
 ),
 
--- Step 3: Calculate relative time (in months) since drug initiation
 with_relative_time AS (
   SELECT *,
     CASE
@@ -524,7 +516,6 @@ with_relative_time AS (
   FROM with_covid_status
 ),
 
--- Step 4: Reclassify med_group to "met" if it's a fallback
 updated_med_group AS (
   SELECT *,
     CASE
@@ -536,7 +527,6 @@ updated_med_group AS (
   FROM with_relative_time
 )
 
--- Step 5: Final filtered result
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
@@ -545,14 +535,12 @@ WHERE relative_time BETWEEN -12 AND 12
     Output(rid="ri.foundry.main.dataset.de8997be-72fc-45d1-a6a5-2deaf0067563"),
     data_female_nonhiv_sql=Input(rid="ri.foundry.main.dataset.b0e2960a-ef4a-4e5a-9401-7d978f62f614")
 )
--- Step 1: Filter for non-null weight
 WITH base_data AS (
   SELECT *
   FROM data_female_nonhiv_sql
   WHERE avg_weight IS NOT NULL
 ),
 
--- Step 2: Determine COVID status relative to medication date
 with_covid_status AS (
   SELECT *,
     CASE
@@ -573,7 +561,6 @@ with_covid_status AS (
   FROM base_data
 ),
 
--- Step 3: Calculate relative time (in months) since drug initiation
 with_relative_time AS (
   SELECT *,
     CASE
@@ -588,7 +575,6 @@ with_relative_time AS (
   FROM with_covid_status
 ),
 
--- Step 4: Reclassify med_group to "met" if it's a fallback
 updated_med_group AS (
   SELECT *,
     CASE
@@ -600,7 +586,6 @@ updated_med_group AS (
   FROM with_relative_time
 )
 
--- Step 5: Final filtered result with unnecessary date columns removed
 SELECT 
   person_id,
   avg_weight,
@@ -615,14 +600,12 @@ WHERE relative_time BETWEEN -12 AND 12
     Output(rid="ri.foundry.main.dataset.8df911be-81d6-4aa7-81d1-c0dd00bc527b"),
     data_male_hiv_sql=Input(rid="ri.foundry.main.dataset.6382bb8a-d01f-4036-9d04-77382cda4255")
 )
--- Step 1: Filter for non-null weight
 WITH base_data AS (
   SELECT *
   FROM data_male_hiv_sql
   WHERE avg_weight IS NOT NULL
 ),
 
--- Step 2: Determine COVID status relative to medication date
 with_covid_status AS (
   SELECT *,
     CASE
@@ -643,7 +626,6 @@ with_covid_status AS (
   FROM base_data
 ),
 
--- Step 3: Calculate relative time (in months) since drug initiation
 with_relative_time AS (
   SELECT *,
     CASE
@@ -658,7 +640,6 @@ with_relative_time AS (
   FROM with_covid_status
 ),
 
--- Step 4: Reclassify med_group to "met" if it's a fallback
 updated_med_group AS (
   SELECT *,
     CASE
@@ -670,7 +651,6 @@ updated_med_group AS (
   FROM with_relative_time
 )
 
--- Step 5: Final filtered result
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
@@ -679,14 +659,12 @@ WHERE relative_time BETWEEN -12 AND 12
     Output(rid="ri.foundry.main.dataset.717c9d6a-c5d7-4fa9-8591-ceea0ab9dbf7"),
     data_male_nonhiv_sql=Input(rid="ri.foundry.main.dataset.ff6b70f3-84a2-46c8-a516-185743adf1c5")
 )
--- Step 1: Filter for non-null weight
 WITH base_data AS (
   SELECT *
   FROM data_male_nonhiv_sql
   WHERE avg_weight IS NOT NULL
 ),
 
--- Step 2: Determine COVID status relative to medication date
 with_covid_status AS (
   SELECT *,
     CASE
@@ -707,7 +685,6 @@ with_covid_status AS (
   FROM base_data
 ),
 
--- Step 3: Calculate relative time (in months) since drug initiation
 with_relative_time AS (
   SELECT *,
     CASE
@@ -722,7 +699,6 @@ with_relative_time AS (
   FROM with_covid_status
 ),
 
--- Step 4: Reclassify med_group to "met" if it's a fallback
 updated_med_group AS (
   SELECT *,
     CASE
@@ -734,7 +710,6 @@ updated_med_group AS (
   FROM with_relative_time
 )
 
--- Step 5: Final filtered result
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12

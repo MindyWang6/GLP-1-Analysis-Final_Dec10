@@ -7,6 +7,7 @@ backingRepositoryRids:
 - "ri.artifacts.repository.artifactory.external-conda-forge"
 - "ri.artifacts.repository.artifactory.external-conda-anaconda"
 - "ri.artifacts.repository.artifactory.internal-docker-release"
+- "ri.artifacts.repository.artifactory.external-conda-anacondar"
 outputFolderRid: "ri.compass.main.folder.e8542fb6-6095-4b33-907f-a3723ac4a4eb"
 comparisonParentFolderRid: "ri.compass.main.folder.5d72acc9-168c-46c6-a037-473e06f01c6b"
 legacyVectorLanguage: null

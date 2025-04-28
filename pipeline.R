@@ -162,21 +162,18 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
   
   data <- processed_data_female_hiv 
 
-  # Generate spline basis function
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
     return(s[, 1:2])  # Only use first two terms
   }
 
-  # Add spline terms
   s0 <- spline_terms(data$relative_time, 0)
   s3 <- spline_terms(data$relative_time, 3)
   s6 <- spline_terms(data$relative_time, 6)
   data <- cbind(data, s0, s3, s6)
   spline_names <- colnames(s0) %>% c(colnames(s3), colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
@@ -185,19 +182,16 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
 
   model <- lmer(model_formula, data = data)
   print(summary(model))
-# Extract coefficients and 95% CI
  coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
 
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
@@ -205,7 +199,6 @@ coef_df <- data.frame(
   `CI Upper` = conf_intervals[4:15, 2]
 )
 
-  # Prepare new data
   med_groups <- levels(droplevels(factor(data$med_group_final)))
   med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
 
@@ -222,7 +215,6 @@ coef_df <- data.frame(
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Add splines to new_data
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
@@ -231,14 +223,12 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict with standard error
   pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
 
   new_data$fitted_values <- pred$fit
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
-# Average over COVID_status (assuming equal weight for before/after)
 avg_data <- new_data %>%
   group_by(relative_time, med_group_final) %>%
   summarize(
@@ -253,7 +243,6 @@ avg_data <- new_data %>%
                                   "sema" = "Semaglutide",
                                   "sglt" = "SGLT2"))
 
-  # Plot
 p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
   geom_line(size = 1.2) +
   geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -291,21 +280,18 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
   
   data <- processed_data_female_nonhiv 
 
-  # Generate spline basis function
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
     return(s[, 1:2])  # Only use first two terms
   }
 
-  # Add spline terms
   #s0 <- spline_terms(data$relative_time, 0)
   #s3 <- spline_terms(data$relative_time, 3)
   #s6 <- spline_terms(data$relative_time, 6)
   data <- cbind(data)#, s0)#, s3)#, s6)
   #spline_names <- colnames(s0) #%>% c(colnames(s3))#, colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     #paste(spline_names, collapse = " + "),
@@ -315,19 +301,16 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
   #model <- lmer(model_formula, data = data)
   model <- lmer(model_formula, data = data, REML = FALSE, control = lmerControl(optimizer = "bobyqa"))
   print(summary(model))
-# Extract coefficients and 95% CI
  coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
 
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
@@ -335,7 +318,6 @@ coef_df <- data.frame(
   `CI Upper` = conf_intervals[4:12, 2]
 )
 
-  # Prepare new data
   med_groups <- levels(droplevels(factor(data$med_group_final)))
   med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
 
@@ -361,14 +343,12 @@ coef_df <- data.frame(
   #colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data)#, s0_new)#, s3_new)#, s6_new)
 
-  # Predict with standard error
   pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
 
   new_data$fitted_values <- pred$fit
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
- # Average over COVID_status (assuming equal weight for before/after)
 avg_data <- new_data %>%
   group_by(relative_time, med_group_final) %>%
   summarize(
@@ -383,7 +363,6 @@ avg_data <- new_data %>%
                                   "sema" = "Semaglutide",
                                   "sglt" = "SGLT2"))
 
-  # Plot
 p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
   geom_line(size = 1.2) +
   geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -421,21 +400,18 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
   
   data <- processed_data_male_hiv 
 
-  # Generate spline basis function
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
     return(s[, 1:2])  # Only use first two terms
   }
 
-  # Add spline terms
   s0 <- spline_terms(data$relative_time, 0)
   s3 <- spline_terms(data$relative_time, 3)
   s6 <- spline_terms(data$relative_time, 6)
   data <- cbind(data, s0, s3, s6)
   spline_names <- colnames(s0) %>% c(colnames(s3), colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
@@ -444,19 +420,16 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
 
   model <- lmer(model_formula, data = data)
   print(summary(model))
-# Extract coefficients and 95% CI
  coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
 
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
@@ -464,7 +437,6 @@ coef_df <- data.frame(
   `CI Upper` = conf_intervals[4:15, 2]
 )
 
-  # Prepare new data
   med_groups <- levels(droplevels(factor(data$med_group_final)))
   med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
 
@@ -481,7 +453,6 @@ coef_df <- data.frame(
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Add splines to new_data
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
@@ -490,14 +461,12 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict with standard error
   pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
 
   new_data$fitted_values <- pred$fit
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
-  # Average over COVID_status (assuming equal weight for before/after)
 avg_data <- new_data %>%
   group_by(relative_time, med_group_final) %>%
   summarize(
@@ -512,7 +481,6 @@ avg_data <- new_data %>%
                                   "sema" = "Semaglutide",
                                   "sglt" = "SGLT2"))
 
-  # Plot
 p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
   geom_line(size = 1.2) +
   geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -550,21 +518,18 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
   
   data <- processed_data_male_nonhiv 
 
-  # Generate spline basis function
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
     return(s[, 1:2])  # Only use first two terms
   }
 
-  # Add spline terms
   s0 <- spline_terms(data$relative_time, 0)
   s3 <- spline_terms(data$relative_time, 3)
   s6 <- spline_terms(data$relative_time, 6)
   data <- cbind(data, s0, s3, s6)
   spline_names <- colnames(s0) %>% c(colnames(s3), colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
@@ -573,19 +538,16 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
 
   model <- lmer(model_formula, data = data)
   print(summary(model))
-# Extract coefficients and 95% CI
  coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
 
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
@@ -593,7 +555,6 @@ coef_df <- data.frame(
   `CI Upper` = conf_intervals[4:15, 2]
 )
 
-  # Prepare new data
   med_groups <- levels(droplevels(factor(data$med_group_final)))
   med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
 
@@ -610,7 +571,6 @@ coef_df <- data.frame(
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Add splines to new_data
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
@@ -619,14 +579,12 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict with standard error
   pred <- predict(model, newdata = new_data, re.form = NA, se.fit = TRUE)
 
   new_data$fitted_values <- pred$fit
   new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
   new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
 
-# Average over COVID_status (assuming equal weight for before/after)
 avg_data <- new_data %>%
   group_by(relative_time, med_group_final) %>%
   summarize(
@@ -641,7 +599,6 @@ avg_data <- new_data %>%
                                   "sema" = "Semaglutide",
                                   "sglt" = "SGLT2"))
 
-  # Plot
 p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
   geom_line(size = 1.2) +
   geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -679,7 +636,6 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
 
   data<-processed_data
   
-  # Generate spline terms
   spline_terms <- function(x, knot) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
     colnames(s) <- paste0("spline_term_", knot, "_", seq_len(ncol(s)))
@@ -692,25 +648,21 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
 
   data <- cbind(data, spline_0, spline_3, spline_6)
 
-  # Fit the model
   model <- lmer(avg_weight ~ COVID_status + med_group_final * relative_time +
                   spline_0[, 1:2] + spline_3[, 1:2] + spline_6[, 1:2] +
                   (1 | person_id / subclass),
                 data = data)
   print(summary(model))
-# Extract coefficients and 95% CI
  coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
 
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
