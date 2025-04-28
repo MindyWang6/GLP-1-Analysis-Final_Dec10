@@ -159,54 +159,54 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
   library(ggplot2)
   library(lme4)
   library(splines2)
-  
-  data <- processed_data_female_hiv 
 
-  spline_terms <- function(x, knot) {
-    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = range(x))
+  data <- processed_data_female_hiv
+
+  # Save the boundary (range) of relative_time for consistent splines
+  time_range <- range(data$relative_time, na.rm = TRUE)
+
+  # Define spline term generator with fixed boundaries
+  spline_terms <- function(x, knot, boundary) {
+    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
-    return(s[, 1:2])  # Only use first two terms
+    return(s[, 1:2])  # Only use first two columns
   }
 
-  s0 <- spline_terms(data$relative_time, 0)
-  s3 <- spline_terms(data$relative_time, 3)
-  s6 <- spline_terms(data$relative_time, 6)
+  # Build splines for the original data
+  s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
+  s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
+  s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
   data <- cbind(data, s0, s3, s6)
-  spline_names <- colnames(s0) %>% c(colnames(s3), colnames(s6))
+  spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
+  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
     "+ (1 | person_id / subclass)"
   ))
 
+  # Fit the model
   model <- lmer(model_formula, data = data)
   print(summary(model))
- coef_summary <- summary(model)$coefficients
 
-print(coef_summary)
-print(rownames(coef_summary))
-print(coef_summary[, 1])
+  # Coefficient summary
+  coef_summary <- summary(model)$coefficients
+  conf_intervals <- confint(model, level = 0.95, method = "Wald")
 
-conf_intervals <- confint(model, level = 0.95,method = "Wald")
-print(conf_intervals[,1])
-print(conf_intervals[,2])
+  coef_df <- data.frame(
+    Coefficient = rownames(coef_summary),
+    Estimate = coef_summary[, 1],
+    `CI Lower` = conf_intervals[4:15, 1],
+    `CI Upper` = conf_intervals[4:15, 2]
+  )
 
-coef_df <- data.frame(
-  Coefficient = rownames(coef_summary),
-  Estimate = coef_summary[, 1],
-  `CI Lower` = conf_intervals[4:15, 1],
-  `CI Upper` = conf_intervals[4:15, 2]
-)
-
-  med_groups <- levels(droplevels(factor(data$med_group_final)))
-  med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
- print(med_groups)
+  # Create new data for prediction
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med_group_final = med_groups,
+    med_group_final = c("met", "tir", "sema", "sglt"),
     COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
@@ -215,66 +215,68 @@ coef_df <- data.frame(
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-new_data$med_group_final <- factor(new_data$med_group_final, levels = c("met", "tir", "sema", "sglt"))
-new_data$COVID_status <- factor(new_data$COVID_status, levels = c("before_covid", "after_covid"))
-print(levels(new_data$med_group_final))
-print(levels(new_data$COVID_status))
-
-  s0_new <- spline_terms(new_data$relative_time, 0)
-  s3_new <- spline_terms(new_data$relative_time, 3)
-  s6_new <- spline_terms(new_data$relative_time, 6)
+  # Build splines for new data (using same boundary)
+  s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
+  s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
+  s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
   colnames(s0_new) <- colnames(s0)
   colnames(s3_new) <- colnames(s3)
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
- terms_fixed <- delete.response(terms(model))  
-Xmat <- model.matrix(terms_fixed, new_data)  
-fixed_effects <- fixef(model)
+  # Create model matrix for prediction
+  terms_fixed <- delete.response(terms(model))
+  Xmat <- model.matrix(terms_fixed, new_data)
+  fixed_effects <- fixef(model)
 
-new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
+  # Predictions
+  new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
 
-vcov_mat <- vcov(model)
-pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
-pred_se <- sqrt(pred_var)
+  # Standard errors and confidence intervals
+  vcov_mat <- vcov(model)
+  pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
+  pred_se <- sqrt(pred_var)
 
-new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
-avg_data <- new_data %>%
-  group_by(relative_time, med_group_final) %>%
-  summarize(
-    fitted_values = mean(fitted_values),
-    conf_low = mean(conf_low),
-    conf_high = mean(conf_high),
-    .groups = "drop"
-  ) %>% 
-  mutate(med_group_final = recode(med_group_final,
-                                  "met" = "Metformin",
-                                  "tir" = "Tirzepatide",
-                                  "sema" = "Semaglutide",
-                                  "sglt" = "SGLT2"))
+  # Average across COVID status (i.e., no COVID stratification in plot)
+  avg_data <- new_data %>%
+    group_by(relative_time, med_group_final) %>%
+    summarize(
+      fitted_values = mean(fitted_values),
+      conf_low = mean(conf_low),
+      conf_high = mean(conf_high),
+      .groups = "drop"
+    ) %>%
+    mutate(med_group_final = recode(med_group_final,
+      "met" = "Metformin",
+      "tir" = "Tirzepatide",
+      "sema" = "Semaglutide",
+      "sglt" = "SGLT2"
+    ))
 
-p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
-  geom_line(size = 1.2) +
-  geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
-  labs(
-    x = "Time Relative to Drug Initiation (Months)",
-    y = "Predicted Body Weight",
-    color = "Medication Group",
-    fill = "Medication Group",
-    title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
-  ) +
-  scale_color_brewer(palette = "Dark2") +
-  scale_fill_brewer(palette = "Dark2") +
-  theme_minimal(base_size = 16) +
-  theme(
-    legend.position = "right",
-    plot.title = element_text(size = 20, face = "bold"),
-    axis.title = element_text(size = 18),
-    axis.text = element_text(size = 14),
-    legend.text = element_text(size = 14)
-  )
+  # Plot
+  p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
+    geom_line(size = 1.2) +
+    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
+    labs(
+      x = "Time Relative to Drug Initiation (Months)",
+      y = "Predicted Body Weight",
+      color = "Medication Group",
+      fill = "Medication Group",
+      title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
+    ) +
+    scale_color_brewer(palette = "Dark2") +
+    scale_fill_brewer(palette = "Dark2") +
+    theme_minimal(base_size = 16) +
+    theme(
+      legend.position = "right",
+      plot.title = element_text(size = 20, face = "bold"),
+      axis.title = element_text(size = 18),
+      axis.text = element_text(size = 14),
+      legend.text = element_text(size = 14)
+    )
 
   print(p)
   return(coef_df)
