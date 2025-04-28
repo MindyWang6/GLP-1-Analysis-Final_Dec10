@@ -232,9 +232,6 @@ print(unique(data$COVID_status))
 Xmat <- model.matrix(terms_fixed, new_data)  
 fixed_effects <- fixef(model)
 
-print(Xmat)
-print(fixed_effects)
-
 new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
 
 vcov_mat <- vcov(model)
