@@ -215,6 +215,10 @@ coef_df <- data.frame(
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
+    # Make sure factor levels match training data (forces full set of levels)
+new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(data$COVID_status))
+new_data$med_group_final <- factor(new_data$med_group_final, levels = levels(data$med_group_final))
+
   s0_new <- spline_terms(new_data$relative_time, 0)
   s3_new <- spline_terms(new_data$relative_time, 3)
   s6_new <- spline_terms(new_data$relative_time, 6)
@@ -222,10 +226,6 @@ coef_df <- data.frame(
   colnames(s3_new) <- colnames(s3)
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
-
-# Step 1: Match factor levels exactly
-new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(data$COVID_status))
-new_data$med_group_final <- factor(new_data$med_group_final, levels = levels(data$med_group_final))
 
  terms_fixed <- delete.response(terms(model))  
 Xmat <- model.matrix(terms_fixed, new_data)  
