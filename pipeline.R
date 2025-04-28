@@ -236,10 +236,6 @@ coef_df <- data.frame(
   new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
   new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
-  new_data$fitted_values <- pred$fit
-  new_data$conf_low <- pred$fit - 1.96 * pred$se.fit
-  new_data$conf_high <- pred$fit + 1.96 * pred$se.fit
-
 avg_data <- new_data %>%
   group_by(relative_time, med_group_final) %>%
   summarize(
