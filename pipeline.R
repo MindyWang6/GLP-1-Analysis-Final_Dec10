@@ -201,7 +201,7 @@ coef_df <- data.frame(
 
   med_groups <- levels(droplevels(factor(data$med_group_final)))
   med_groups <- med_groups[!is.na(med_groups) & med_groups != ""]
-
+ print(med_groups)
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
