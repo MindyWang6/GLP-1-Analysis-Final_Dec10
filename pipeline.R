@@ -223,9 +223,10 @@ coef_df <- data.frame(
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
- Xmat <- model.matrix(formula(model, fixed.only = TRUE), new_data, contrasts.arg = model@contrasts)
-fixed_effects <- fixef(model)
-new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
+ terms_fixed <- delete.response(terms(model))   # Remove the outcome part
+ Xmat <- model.matrix(terms_fixed, new_data, contrasts.arg = model@contrasts)
+ fixed_effects <- fixef(model)
+ new_data$fitted_values <- as.numeric(Xmat %*% fixed_effects)
 
 vcov_mat <- vcov(model)
 pred_var <- rowSums((Xmat %*% vcov_mat) * Xmat)
