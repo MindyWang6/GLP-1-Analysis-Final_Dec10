@@ -4533,45 +4533,40 @@ table1 <- function(Wide_main_dataset) {
 
   empty_table1[4, 2] <- mean_IQR(overall_data$current_age)
 
-  empty_table1[5, 2] <- paste(count_percent(overall_data$race_ethnicity, 
-                                              levels = unique(overall_data$race_ethnicity)), collapse = "; ")
-
-  empty_table1[6, 2] <- mean_IQR(overall_data$BMI_max_observed_or_calculated)
-
-  empty_table1[7, 2] <- mean_IQR(overall_data$MAX_CCI)
-
-  empty_table1[8, 2] <- get_count_and_percent("ANY_HIV", level = 1)
-
-  empty_table1[9, 2] <- get_count_and_percent("had_COVID", level = 1)
-
-  # Add rows for each race/ethnicity category
+  # Create rows for each race/ethnicity category
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
-
-  # Adjust the number of rows in the table to accommodate each race/ethnicity category
-  expanded_table <- data.frame(
-    Variable = c(variables[1:4], race_ethnicity_levels, variables[5:length(variables)]),
-    matrix(NA, nrow = length(variables) + race_ethnicity_rows - 1, ncol = length(medication_groups) - 1)
-  )
-
-  # Fill in the rest of the table with values for each race/ethnicity category
-  expanded_table[5:(4 + race_ethnicity_rows), 2] <- count_percent(Wide_main_dataset$race_ethnicity, levels = race_ethnicity_levels)
   
-  # Now, for each medication group, calculate the values and correctly assign them
-  for (i in 2:ncol(expanded_table)) {
-    expanded_table[1, i] <- sum(med_groups[[i-1]])  # Total patients for each group
-    expanded_table[2, i] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))[i-1]
-    expanded_table[3, i] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))[i-1]
-    expanded_table[4, i] <- get_summary_for_variable("current_age", mean_IQR)[i-1]
-    expanded_table[5:(4 + race_ethnicity_rows), i] <- get_summary_for_variable("race_ethnicity", count_percent, 
-                                               levels = race_ethnicity_levels)[i-1]
-    expanded_table[6, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
-    expanded_table[7, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
-    expanded_table[8, i] <- get_count_and_percent("ANY_HIV", level = 1)[i-1]
-    expanded_table[9, i] <- get_count_and_percent("had_COVID", level = 1)[i-1]
+  # Insert race/ethnicity as separate rows
+  race_ethnicity_results <- sapply(race_ethnicity_levels, function(level) {
+    count_percent(Wide_main_dataset$race_ethnicity, levels = level)
+  })
+
+  # Add rows to the table for race/ethnicity
+  empty_table1 <- rbind(empty_table1[1:4, ], data.frame(Variable = race_ethnicity_levels, matrix(NA, nrow = race_ethnicity_rows, ncol = length(medication_groups) - 1)), empty_table1[5:nrow(empty_table1), ])
+
+  # Fill in the race/ethnicity categories' values for each medication group
+  for (i in 2:ncol(empty_table1)) {
+    for (j in 1:nrow(empty_table1)) {
+      if (empty_table1$Variable[j] %in% race_ethnicity_levels) {
+        empty_table1[j, i] <- get_summary_for_variable("race_ethnicity", count_percent, levels = race_ethnicity_levels)[j-4, i-1]  # Correct indexing for race/ethnicity rows
+      }
+    }
   }
 
-  return(expanded_table)
+  # Fill in other rows for medication groups
+  empty_table1[1, 2:ncol(empty_table1)] <- nrow(overall_data)  # Total patients for each group
+  empty_table1[2, 2:ncol(empty_table1)] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))
+  empty_table1[3, 2:ncol(empty_table1)] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))
+  empty_table1[4, 2:ncol(empty_table1)] <- get_summary_for_variable("current_age", mean_IQR)
+
+  empty_table1[6, 2:ncol(empty_table1)] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)
+  empty_table1[7, 2:ncol(empty_table1)] <- get_summary_for_variable("MAX_CCI", mean_IQR)
+
+  empty_table1[8, 2:ncol(empty_table1)] <- get_count_and_percent("ANY_HIV", level = 1)
+  empty_table1[9, 2:ncol(empty_table1)] <- get_count_and_percent("had_COVID", level = 1)
+
+  return(empty_table1)
 }
 
 @transform_pandas(
