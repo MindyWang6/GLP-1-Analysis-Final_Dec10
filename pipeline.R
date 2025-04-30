@@ -4433,6 +4433,13 @@ table1 <- function(Wide_main_dataset) {
                    "earliest_metformin_date", 
                    "earliest_SGLT_2_date")
 
+  # Medication columns in the dataset
+  med_columns <- c("earliest_tirzepatide_date", 
+                   "earliest_semaglutide_date", 
+                   "earliest_metformin_date", 
+                   "earliest_SGLT_2_date")
+
+  # Dynamically filter based on the actual columns
   med_groups <- list(
     Tirzepatide = !is.na(Wide_main_dataset$earliest_tirzepatide_date),
     Semaglutide = !is.na(Wide_main_dataset$earliest_semaglutide_date),
