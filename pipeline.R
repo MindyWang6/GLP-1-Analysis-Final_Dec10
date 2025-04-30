@@ -4477,8 +4477,8 @@ table1 <- function(Wide_main_dataset) {
   print(paste(female_counts, " (", female_percentages, "%)", sep = ""))
   print(ncol(empty_table1))
   # Insert Female and Male counts/percentages into table for medical groups
-  empty_table1[2, 2:5] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
-  empty_table1[3, 2:5] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
+  empty_table1[2, 3:6] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
+  empty_table1[3, 3:6] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
 
   # Calculate Female and Male percentages for Overall (without stratification)
   female_count_overall <- sum(overall_data$sex == "FEMALE", na.rm = TRUE)
@@ -4488,8 +4488,8 @@ table1 <- function(Wide_main_dataset) {
   male_percentage_overall <- round(100 * male_count_overall / nrow(overall_data), 1)
 
   # Insert Female and Male counts/percentages for Overall
-  empty_table1[2, 1] <- paste(female_count_overall, " (", female_percentage_overall, "%)", sep = "")
-  empty_table1[3, 1] <- paste(male_count_overall, " (", male_percentage_overall, "%)", sep = "")
+  empty_table1[2, 2] <- paste(female_count_overall, " (", female_percentage_overall, "%)", sep = "")
+  empty_table1[3, 2] <- paste(male_count_overall, " (", male_percentage_overall, "%)", sep = "")
   print(empty_table1)
 
   # Mean Age (IQR) for each medication group
