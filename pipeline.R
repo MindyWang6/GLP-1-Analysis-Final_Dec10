@@ -4448,7 +4448,7 @@ table1 <- function(Wide_main_dataset) {
   overall_data <- Wide_main_dataset
 
   # Total Patients for overall
-  empty_table1[1, 1] <- nrow(overall_data)
+  empty_table1[1, 2] <- nrow(overall_data)
 
   # Dynamically filter based on the actual columns for each medication group
   med_groups <- list(
