@@ -4488,21 +4488,19 @@ table1 <- function(Wide_main_dataset) {
   empty_table1[2, 2] <- paste(female_count_overall, " (", female_percentage_overall, "%)", sep = "")
   empty_table1[3, 2] <- paste(male_count_overall, " (", male_percentage_overall, "%)", sep = "")
 
-  print(empty_table1)
-  
   # Mean Age (IQR) for each medication group
   mean_age <- sapply(med_groups, function(filter) {
     age_data <- Wide_main_dataset[filter, "current_age"]
     paste0(round(mean(age_data, na.rm = TRUE), 1), " (", round(quantile(age_data, 0.25, na.rm = TRUE), 1), 
            "-", round(quantile(age_data, 0.75, na.rm = TRUE), 1), ")")
   })
-  empty_table1[4, 2:ncol(empty_table1)] <- mean_age
+  empty_table1[4, 3:6] <- mean_age
 
   # Mean Age (IQR) for Overall (without stratification)
   mean_age_overall <- round(mean(overall_data$current_age, na.rm = TRUE), 1)
   age_q1_overall <- round(quantile(overall_data$current_age, 0.25, na.rm = TRUE), 1)
   age_q3_overall <- round(quantile(overall_data$current_age, 0.75, na.rm = TRUE), 1)
-  empty_table1[4, 1] <- paste0(mean_age_overall, " (", age_q1_overall, "-", age_q3_overall, ")")
+  empty_table1[4, 2] <- paste0(mean_age_overall, " (", age_q1_overall, "-", age_q3_overall, ")")
   print(empty_table1)
 
   # Race/Ethnicity: Calculate counts and percentages for each category
