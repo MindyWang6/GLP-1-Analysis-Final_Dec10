@@ -4452,11 +4452,11 @@ table1 <- function(Wide_main_dataset) {
     
     # If levels are provided, process each level
     if (!is.null(levels)) {
-      return(paste(sapply(levels, function(level) {
+      return(sapply(levels, function(level) {
         count <- sum(x == level, na.rm = TRUE)
         percent <- round(100 * count / length(na.omit(x)), 1)
-        paste0(level, ": ", count, " (", percent, "%)")
-      }), collapse = "; "))
+        paste0(count, " (", percent, "%)")
+      }))
     } else {
       # Default processing for binary or single-level categorical data
       count <- sum(x == 1, na.rm = TRUE)
@@ -4467,7 +4467,7 @@ table1 <- function(Wide_main_dataset) {
 
   # Function to return "count (percent%)" for a binary variable like HIV or COVID
   get_count_and_percent <- function(variable, level = 1) {
-    sapply(med_groups, function(filter) {
+    return(sapply(med_groups, function(filter) {
       group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
       if (sum(filter) == 0) {
         return("0 (0%)")
@@ -4475,12 +4475,12 @@ table1 <- function(Wide_main_dataset) {
       count <- sum(group_data == level, na.rm = TRUE)
       percent <- round(100 * count / length(na.omit(group_data)), 1)
       paste0(count, " (", percent, "%)")
-    })
+    }))
   }
 
   # This is the updated `get_summary_for_variable()` function
   get_summary_for_variable <- function(variable, formatter, levels = NULL) {
-    sapply(med_groups, function(filter) {
+    return(sapply(med_groups, function(filter) {
       group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
 
       if (sum(filter) == 0) {
@@ -4496,7 +4496,7 @@ table1 <- function(Wide_main_dataset) {
       } else {
         return(paste(sapply(levels, function(level) paste0(level, ": ", formatter(group_data, level))), collapse = "; "))
       }
-    })
+    }))
   }
 
   # Define the variables you want in the first column (rows)
@@ -4550,7 +4550,8 @@ table1 <- function(Wide_main_dataset) {
     empty_table1[2, i] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))[i-1]
     empty_table1[3, i] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))[i-1]
     empty_table1[4, i] <- get_summary_for_variable("current_age", mean_IQR)[i-1]
-    empty_table1[5, i] <- get_summary_for_variable("race_ethnicity", count_percent, levels = unique(Wide_main_dataset$race_ethnicity))[i-1]
+    empty_table1[5, i] <- get_summary_for_variable("race_ethnicity", count_percent, 
+                                                  levels = unique(Wide_main_dataset$race_ethnicity))[i-1]
     empty_table1[6, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
     empty_table1[7, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
     empty_table1[8, i] <- get_count_and_percent("ANY_HIV", level = 1)[i-1]
