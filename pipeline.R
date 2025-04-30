@@ -4538,12 +4538,15 @@ table1 <- function(Wide_main_dataset) {
   race_ethnicity_rows <- length(race_ethnicity_levels)
 
   print(race_ethnicity_levels)
-
+  print(race_ethnicity_rows)
+  
   # Initialize an empty data frame with the correct number of rows
   expanded_table <- data.frame(
     Variable = c(variables[1:4], race_ethnicity_levels, variables[5:length(variables)]),
     matrix(NA, nrow = length(variables) + race_ethnicity_rows - 1, ncol = length(medication_groups) - 1)
   )
+
+  
 
   # Fill the race/ethnicity rows with the corresponding values for each medication group
   for (i in 2:ncol(expanded_table)) {
