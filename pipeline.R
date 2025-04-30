@@ -4554,16 +4554,16 @@ table1 <- function(Wide_main_dataset) {
   }
 
   # BMI (mean IQR)
-  empty_table1[6 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)
+  empty_table1[5 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)
 
   # MAX CCI (mean IQR)
-  empty_table1[7 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_summary_for_variable("MAX_CCI", mean_IQR)
+  empty_table1[6 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_summary_for_variable("MAX_CCI", mean_IQR)
 
   # HIV Positive percentage
-  empty_table1[8 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_count_and_percent("ANY_HIV", level = 1)
+  empty_table1[7 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_count_and_percent("ANY_HIV", level = 1)
 
   # COVID Positive percentage
-  empty_table1[9 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_count_and_percent("had_COVID", level = 1)
+  empty_table1[8 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_count_and_percent("had_COVID", level = 1)
 
   return(empty_table1)
 }
