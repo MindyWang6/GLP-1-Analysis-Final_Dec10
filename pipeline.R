@@ -4418,82 +4418,77 @@ return(final_summary)
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
 table1 <- function(Wide_main_dataset) {
-
-# Helper functions
-mean_min_max <- function(x) {
+  
+  # Helper functions
+  mean_min_max <- function(x) {
     x <- na.omit(x)
     if (length(x) == 0) return("NA")
     paste0(round(mean(x), 1), " (", min(x), "-", max(x), ")")
-}
-
-# List of medication groups
-med_columns <- c("earliest_tirzepatide_date", 
-                 "earliest_semaglutide_date", 
-                 "earliest_metformin_date", 
-                 "earliest_SGLT_2_date")
-
-med_groups <- list(
+  }
+  
+  # List of medication groups
+  med_columns <- c("earliest_tirzepatide_date", 
+                   "earliest_semaglutide_date", 
+                   "earliest_metformin_date", 
+                   "earliest_SGLT_2_date")
+  
+  med_groups <- list(
     Tirzepatide = !is.na(Wide_main_dataset$earliest_tirzepatide_date),
     Semaglutide = !is.na(Wide_main_dataset$earliest_semaglutide_date),
     Metformin = !is.na(Wide_main_dataset$earliest_metformin_date),
     SGLT2 = !is.na(Wide_main_dataset$earliest_SGLT_2_date)
-)
-
-# Binary COVID column (yes = 1, no = 0)
-Wide_main_dataset$had_COVID <- ifelse(is.na(Wide_main_dataset$COVID_first_poslab_or_diagnosis_date), 0, 1)
-
-# Function to calculate summary stats for one variable across all medication groups
-# Updated helper functions to safely handle cases with zero patients in a group.
-
-# Count (percent) for categorical variables
-count_percent <- function(x, level) {
+  )
+  
+  # Binary COVID column (yes = 1, no = 0)
+  Wide_main_dataset$had_COVID <- ifelse(is.na(Wide_main_dataset$COVID_first_poslab_or_diagnosis_date), 0, 1)
+  
+  # Function to calculate summary stats for one variable across all medication groups
+  # Updated helper functions to safely handle cases with zero patients in a group.
+  
+  # Count (percent) for categorical variables
+  count_percent <- function(x, level) {
     if (length(x) == 0 || all(is.na(x))) return("0 (0%)")
     count <- sum(x == level, na.rm = TRUE)
     percent <- round(100 * count / length(na.omit(x)), 1)
     paste0(count, " (", percent, "%)")
-}
-# Function to return "count (percent%)" for a binary variable like HIV or COVID
-get_count_and_percent <- function(variable, level = 1) {
+  }
+  
+  # Function to return "count (percent%)" for a binary variable like HIV or COVID
+  get_count_and_percent <- function(variable, level = 1) {
     sapply(med_groups, function(filter) {
-        group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
-        if (sum(filter) == 0) {
-            # If there are no patients in this group, return "0 (0%)"
-            return("0 (0%)")
-        }
-        count <- sum(group_data == level, na.rm = TRUE)
-        percent <- round(100 * count / length(na.omit(group_data)), 1)
-        paste0(count, " (", percent, "%)")
+      group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
+      if (sum(filter) == 0) {
+        return("0 (0%)")
+      }
+      count <- sum(group_data == level, na.rm = TRUE)
+      percent <- round(100 * count / length(na.omit(group_data)), 1)
+      paste0(count, " (", percent, "%)")
     })
-}
-
-# This is the updated `get_summary_for_variable()` function
-get_summary_for_variable <- function(variable, formatter, levels = NULL) {
-    # Apply over medication groups
+  }
+  
+  # This is the updated `get_summary_for_variable()` function
+  get_summary_for_variable <- function(variable, formatter, levels = NULL) {
     sapply(med_groups, function(filter) {
-        group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
-
-        if (sum(filter) == 0) {
-            # If no patients in group, return "0 (0%)" for categorical, or "NA" for continuous
-            if (is.null(levels)) {
-                return("NA")  # continuous variables
-            } else {
-                return(paste(sapply(levels, function(level) paste0(level, ": 0 (0%)")), collapse = "; "))
-            }
-        }
-
-        # Process categorical variable (levels provided) or continuous variable (no levels)
+      group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
+      
+      if (sum(filter) == 0) {
         if (is.null(levels)) {
-            # Continuous variable - just return formatter applied to group data
-            return(formatter(group_data))
+          return("NA")  # continuous variables
         } else {
-            # Categorical variable - return level counts and percentages
-            return(paste(sapply(levels, function(level) paste0(level, ": ", formatter(group_data, level))), collapse = "; "))
+          return(paste(sapply(levels, function(level) paste0(level, ": 0 (0%)")), collapse = "; "))
         }
+      }
+      
+      if (is.null(levels)) {
+        return(formatter(group_data))
+      } else {
+        return(paste(sapply(levels, function(level) paste0(level, ": ", formatter(group_data, level))), collapse = "; "))
+      }
     })
-}
-
-# Define the variables you want in the first column (rows)
-variables <- c(
+  }
+  
+  # Define the variables you want in the first column (rows)
+  variables <- c(
     "Total Patients",
     "Sex - Female (%)",
     "Sex - Male (%)",
@@ -4503,49 +4498,47 @@ variables <- c(
     "Mean MAX CCI (min-max)",
     "HIV Positive (%)",
     "COVID Positive (%)"
-)
-
-# Define the medication groups you want as column names
-medication_groups <- c("Tirzepatide", "Semaglutide", "Metformin", "SGLT2")
-
-# Create an empty data frame with NA values (empty table)
-empty_table1 <- data.frame(
+  )
+  
+  # Define the medication groups you want as column names
+  medication_groups <- c("Overall", "Tirzepatide", "Semaglutide", "Metformin", "SGLT2")
+  
+  # Create an empty data frame with NA values (empty table)
+  empty_table1 <- data.frame(
     Variable = variables,
-    matrix(NA, nrow = length(variables), ncol = length(medication_groups))
-)
-
-# Assign column names to the medication groups
-colnames(empty_table1)[-1] <- medication_groups
-
-# Total Patients
-empty_table1 [1,-1]<- sapply(med_groups, function(filter) sum(filter))
-
-# Sex
-# Assign Female to Row 2
-empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))
-
-# Assign Male to Row 3
-empty_table1[3, -1] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))
-
-# Age (mean min-max)
-empty_table1[4, -1] <- get_summary_for_variable("current_age", mean_min_max)
-
-# Race/Ethnicity
-empty_table1[5, -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
-                                                          levels = unique(Wide_main_dataset$race_ethnicity))
-
-# BMI (mean min-max)
-empty_table1[6, -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_min_max)
-
-# CCI (mean min-max)
-empty_table1[7, -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
-
-# HIV Positive (count percent)
-empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
-
-# COVID Positive (count percent)
-empty_table1[9, -1] <-  get_count_and_percent("had_COVID", level = 1)
-return(empty_table1)
+    matrix(NA, nrow = length(variables), ncol = length(medication_groups) - 1)
+  )
+  
+  # Assign column names to the medication groups
+  colnames(empty_table1)[-1] <- medication_groups[-1]
+  
+  # Total Patients (Overall)
+  empty_table1[1, -1] <- sapply(med_groups, function(filter) sum(filter))
+  
+  # Sex
+  empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))
+  empty_table1[3, -1] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))
+  
+  # Age (mean min-max)
+  empty_table1[4, -1] <- get_summary_for_variable("current_age", mean_min_max)
+  
+  # Race/Ethnicity
+  empty_table1[5, -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
+                                                  levels = unique(Wide_main_dataset$race_ethnicity))
+  
+  # BMI (mean min-max)
+  empty_table1[6, -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_min_max)
+  
+  # CCI (mean min-max)
+  empty_table1[7, -1] <- get_summary_for_variable("MAX_CCI", mean_min_max)
+  
+  # HIV Positive (count percent)
+  empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
+  
+  # COVID Positive (count percent)
+  empty_table1[9, -1] <- get_count_and_percent("had_COVID", level = 1)
+  
+  return(empty_table1)
 }
 
 @transform_pandas(
