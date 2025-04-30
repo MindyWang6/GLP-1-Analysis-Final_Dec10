@@ -4529,47 +4529,43 @@ table1 <- function(Wide_main_dataset) {
 
   # Overall summary (all patients combined)
   overall_data <- Wide_main_dataset
-  empty_table1[1, 2] <- nrow(overall_data)  # Total Patients
+  empty_table1[1, 2] <- nrow(overall_data)  # Total Patients for overall
 
-  empty_table1[2, 2] <- count_percent(overall_data$sex, levels = c("FEMALE"))
-  empty_table1[3, 2] <- count_percent(overall_data$sex, levels = c("MALE"))
+  # Total Patients for each medication group
+  for (i in 2:ncol(empty_table1)) {
+    empty_table1[1, i] <- sum(med_groups[[i-1]])  # Total patients for each group
+  }
 
-  empty_table1[4, 2] <- mean_IQR(overall_data$current_age)
+  # Female and Male percentages
+  empty_table1[2, 2:ncol(empty_table1)] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))
+  empty_table1[3, 2:ncol(empty_table1)] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))
 
-  # Add rows for each race/ethnicity category
+  # Age (mean IQR)
+  empty_table1[4, 2:ncol(empty_table1)] <- get_summary_for_variable("current_age", mean_IQR)
+
+  # Race/Ethnicity rows (to show them in separate rows)
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
 
-  # Create the expanded table with enough rows for race/ethnicity categories
-  expanded_table <- data.frame(
-    Variable = c(variables[1:4], race_ethnicity_levels, variables[5:length(variables)]),
-    matrix(NA, nrow = length(variables) + race_ethnicity_rows , ncol = length(medication_groups) - 1)
-  )
-
-try<-get_summary_for_variable("race_ethnicity", count_percent, levels = race_ethnicity_levels)
-print(expanded_table)
-print(try[1,])
-
-  # Fill in the general variables and race/ethnicity values
-  for (i in 2:ncol(expanded_table)) {
-    expanded_table[1, i] <- nrow(overall_data)  # Total patients for each group
-    expanded_table[2, i] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))[i-1]
-    expanded_table[3, i] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))[i-1]
-    expanded_table[4, i] <- get_summary_for_variable("current_age", mean_IQR)[i-1]
-
-    # Race/Ethnicity specific rows
-    for (j in 1:race_ethnicity_rows) {
-      expanded_table[4 + j, i] <- get_summary_for_variable("race_ethnicity", count_percent, 
-                                                            levels = race_ethnicity_levels)[j,][i]
-    }
-
-    expanded_table[6 + race_ethnicity_rows - 1, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
-    expanded_table[7 + race_ethnicity_rows - 1, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
-    expanded_table[8 + race_ethnicity_rows - 1, i] <- get_count_and_percent("ANY_HIV", level = 1)[i-1]
-    expanded_table[9 + race_ethnicity_rows - 1, i] <- get_count_and_percent("had_COVID", level = 1)[i-1]
+  # Insert race/ethnicity rows and fill in the values
+  for (i in 1:race_ethnicity_rows) {
+    empty_table1[4 + i, 2:ncol(empty_table1)] <- get_summary_for_variable("race_ethnicity", count_percent, 
+                                                                          levels = race_ethnicity_levels)[i, ]
   }
 
-  return(expanded_table)
+  # BMI (mean IQR)
+  empty_table1[6 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)
+
+  # MAX CCI (mean IQR)
+  empty_table1[7 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_summary_for_variable("MAX_CCI", mean_IQR)
+
+  # HIV Positive percentage
+  empty_table1[8 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_count_and_percent("ANY_HIV", level = 1)
+
+  # COVID Positive percentage
+  empty_table1[9 + race_ethnicity_rows, 2:ncol(empty_table1)] <- get_count_and_percent("had_COVID", level = 1)
+
+  return(empty_table1)
 }
 
 @transform_pandas(
