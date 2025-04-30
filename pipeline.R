@@ -4488,6 +4488,8 @@ table1 <- function(Wide_main_dataset) {
   empty_table1[2, 2] <- paste(female_count_overall, " (", female_percentage_overall, "%)", sep = "")
   empty_table1[3, 2] <- paste(male_count_overall, " (", male_percentage_overall, "%)", sep = "")
 
+  print(empty_table1)
+  
   # Mean Age (IQR) for each medication group
   mean_age <- sapply(med_groups, function(filter) {
     age_data <- Wide_main_dataset[filter, "current_age"]
