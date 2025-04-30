@@ -4539,7 +4539,6 @@ table1 <- function(Wide_main_dataset) {
   bmi_q1_overall <- round(quantile(overall_data$BMI_max_observed_or_calculated, 0.25, na.rm = TRUE), 1)
   bmi_q3_overall <- round(quantile(overall_data$BMI_max_observed_or_calculated, 0.75, na.rm = TRUE), 1)
   empty_table1[5 + race_ethnicity_rows, 2] <- paste0(bmi_values_overall, " (", bmi_q1_overall, "-", bmi_q3_overall, ")")
-  print(empty_table1)
 
   # MAX CCI (mean IQR) for each medication group
   max_cci_values <- sapply(med_groups, function(filter) {
@@ -4547,13 +4546,13 @@ table1 <- function(Wide_main_dataset) {
     paste0(round(mean(max_cci_data, na.rm = TRUE), 1), " (", round(quantile(max_cci_data, 0.25, na.rm = TRUE), 1), 
            "-", round(quantile(max_cci_data, 0.75, na.rm = TRUE), 1), ")")
   })
-  empty_table1[7 + race_ethnicity_rows, 2:ncol(empty_table1)] <- max_cci_values
+  empty_table1[6 + race_ethnicity_rows, 3:6] <- max_cci_values
 
   # MAX CCI (mean IQR) for Overall
   max_cci_values_overall <- round(mean(overall_data$MAX_CCI, na.rm = TRUE), 1)
   max_cci_q1_overall <- round(quantile(overall_data$MAX_CCI, 0.25, na.rm = TRUE), 1)
   max_cci_q3_overall <- round(quantile(overall_data$MAX_CCI, 0.75, na.rm = TRUE), 1)
-  empty_table1[7 + race_ethnicity_rows, 1] <- paste0(max_cci_values_overall, " (", max_cci_q1_overall, "-", max_cci_q3_overall, ")")
+  empty_table1[6 + race_ethnicity_rows, 2] <- paste0(max_cci_values_overall, " (", max_cci_q1_overall, "-", max_cci_q3_overall, ")")
   print(empty_table1)
 
   # HIV Positive percentage for each medication group
