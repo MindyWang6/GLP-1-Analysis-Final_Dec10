@@ -4547,7 +4547,7 @@ table1 <- function(Wide_main_dataset) {
   )
 
 try<-get_summary_for_variable("race_ethnicity", count_percent, levels = race_ethnicity_levels)
-print(try)
+print(try[1,])
 
   # Fill in the general variables and race/ethnicity values
   for (i in 2:ncol(expanded_table)) {
