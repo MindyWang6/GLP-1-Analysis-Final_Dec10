@@ -4418,7 +4418,7 @@ return(final_summary)
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
 table1 <- function(Wide_main_dataset) {
-
+ library(dplyr)
   # Define the variables you want in the first column (rows)
   variables <- c(
     "Total Patients",
