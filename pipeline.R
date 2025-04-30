@@ -4425,7 +4425,14 @@ table1 <- function(Wide_main_dataset) {
     "Sex - Female (%)",
     "Sex - Male (%)",
     "Mean Age (IQR)",
-    "Race/Ethnicity",
+ "White Non-Hispanic"  ,                                  
+  "Unknown",                                               
+ "Hispanic or Latino Any Race",                           
+"Native Hawaiian or Other Pacific Islander Non-Hispanic",
+"Black or African American Non-Hispanic" ,               
+ "Asian Non-Hispanic" ,                                   
+ "Other Non-Hispanic",                                    
+ "American Indian or Alaska Native Non-Hispanic" ,  
     "Mean BMI (IQR)",
     "Mean MAX CCI (IQR)",
     "HIV Positive (%)",
@@ -4505,14 +4512,13 @@ table1 <- function(Wide_main_dataset) {
   # Race/Ethnicity: Calculate counts and percentages for each category
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
-  print(race_ethnicity_levels)
 
   for (i in 1:race_ethnicity_rows) {
     race_ethnicity_counts <- sapply(med_groups, function(filter) {
       sum(Wide_main_dataset[filter, "race_ethnicity"] == race_ethnicity_levels[i], na.rm = TRUE)
     })
     race_ethnicity_percentages <- round(100 * race_ethnicity_counts / sapply(med_groups, function(filter) sum(filter)), 1)
-    empty_table1[4 + i, 2:ncol(empty_table1)] <- paste(race_ethnicity_counts, " (", race_ethnicity_percentages, "%)", sep = "")
+    empty_table1[4 + i, 3:6] <- paste(race_ethnicity_counts, " (", race_ethnicity_percentages, "%)", sep = "")
   }
   print(empty_table1)
 
