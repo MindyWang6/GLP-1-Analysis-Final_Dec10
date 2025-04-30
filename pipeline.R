@@ -4446,24 +4446,26 @@ table1 <- function(Wide_main_dataset) {
   # Function to calculate summary stats for one variable across all medication groups
   # Updated helper functions to safely handle cases with zero patients in a group.
 
-  # Count (percent) for categorical variables
-  count_percent <- function(x, levels = NULL) {
-    if (length(x) == 0 || all(is.na(x))) return("0 (0%)")
-    
-    # If levels are provided, process each level
-    if (!is.null(levels)) {
-      return(sapply(levels, function(level) {
-        count <- sum(x == level, na.rm = TRUE)
-        percent <- round(100 * count / length(na.omit(x)), 1)
-        paste0(count, " (", percent, "%)")
-      }))
-    } else {
-      # Default processing for binary or single-level categorical data
-      count <- sum(x == 1, na.rm = TRUE)
+ # Count (percent) for categorical variables
+count_percent <- function(x, levels = NULL) {
+  # If there are no valid data points, return "0 (0%)"
+  if (length(x) == 0 || all(is.na(x))) return("0 (0%)")
+  
+  # If levels are provided (for example, "FEMALE", "MALE"), process each level
+  if (!is.null(levels)) {
+    # Ensure the levels are valid in the data
+    return(sapply(levels, function(level) {
+      count <- sum(x == level, na.rm = TRUE)
       percent <- round(100 * count / length(na.omit(x)), 1)
-      return(paste0(count, " (", percent, "%)"))
-    }
+      paste0(count, " (", percent, "%)")
+    }))
+  } else {
+    # Default case for binary or single-level categorical data (for example, HIV positive, COVID positive)
+    count <- sum(x == 1, na.rm = TRUE)
+    percent <- round(100 * count / length(na.omit(x)), 1)
+    return(paste0(count, " (", percent, "%)"))
   }
+}
 
   # Function to return "count (percent%)" for a binary variable like HIV or COVID
   get_count_and_percent <- function(variable, level = 1) {
