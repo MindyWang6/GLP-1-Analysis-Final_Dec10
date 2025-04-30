@@ -4475,7 +4475,7 @@ table1 <- function(Wide_main_dataset) {
   male_percentages <- round(100 * male_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
   print(paste(female_counts, " (", female_percentages, "%)", sep = ""))
-  print(ncol(empty_table1))
+  print(empty_table1)
   # Insert Female and Male counts/percentages into table for medical groups
   empty_table1[2, 3:6] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
   empty_table1[3, 3:6] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
