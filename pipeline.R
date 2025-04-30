@@ -4440,14 +4440,29 @@ table1 <- function(Wide_main_dataset) {
     SGLT2 = !is.na(Wide_main_dataset$earliest_SGLT_2_date)
   )
 
+  # Binary COVID column (yes = 1, no = 0)
   Wide_main_dataset$had_COVID <- ifelse(is.na(Wide_main_dataset$COVID_first_poslab_or_diagnosis_date), 0, 1)
 
+  # Function to calculate summary stats for one variable across all medication groups
+  # Updated helper functions to safely handle cases with zero patients in a group.
+
   # Count (percent) for categorical variables
-  count_percent <- function(x, level) {
+  count_percent <- function(x, levels = NULL) {
     if (length(x) == 0 || all(is.na(x))) return("0 (0%)")
-    count <- sum(x == level, na.rm = TRUE)
-    percent <- round(100 * count / length(na.omit(x)), 1)
-    paste0(count, " (", percent, "%)")
+    
+    # If levels are provided, process each level
+    if (!is.null(levels)) {
+      return(paste(sapply(levels, function(level) {
+        count <- sum(x == level, na.rm = TRUE)
+        percent <- round(100 * count / length(na.omit(x)), 1)
+        paste0(level, ": ", count, " (", percent, "%)")
+      }), collapse = "; "))
+    } else {
+      # Default processing for binary or single-level categorical data
+      count <- sum(x == 1, na.rm = TRUE)
+      percent <- round(100 * count / length(na.omit(x)), 1)
+      return(paste0(count, " (", percent, "%)"))
+    }
   }
 
   # Function to return "count (percent%)" for a binary variable like HIV or COVID
@@ -4513,8 +4528,8 @@ table1 <- function(Wide_main_dataset) {
   overall_data <- Wide_main_dataset
   empty_table1[1, 2] <- nrow(overall_data)  # Total Patients
 
-  empty_table1[2, 2] <- count_percent(overall_data$sex, "FEMALE")
-  empty_table1[3, 2] <- count_percent(overall_data$sex, "MALE")
+  empty_table1[2, 2] <- count_percent(overall_data$sex, levels = c("FEMALE"))
+  empty_table1[3, 2] <- count_percent(overall_data$sex, levels = c("MALE"))
 
   empty_table1[4, 2] <- mean_IQR(overall_data$current_age)
 
