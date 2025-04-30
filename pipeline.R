@@ -4554,10 +4554,10 @@ table1 <- function(Wide_main_dataset) {
     expanded_table[5:(5 + race_ethnicity_rows - 1), i] <- get_summary_for_variable("race_ethnicity", count_percent, 
                                               levels = race_ethnicity_levels)[i-1]
 
-    expanded_table[6, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
-    expanded_table[7, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
-    expanded_table[8, i] <- get_count_and_percent("ANY_HIV", level = 1)[i-1]
-    expanded_table[9, i] <- get_count_and_percent("had_COVID", level = 1)[i-1]
+    expanded_table[6 + race_ethnicity_rows - 1, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
+    expanded_table[7 + race_ethnicity_rows - 1, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
+    expanded_table[8 + race_ethnicity_rows - 1, i] <- get_count_and_percent("ANY_HIV", level = 1)[i-1]
+    expanded_table[9 + race_ethnicity_rows - 1, i] <- get_count_and_percent("had_COVID", level = 1)[i-1]
   }
 
   return(expanded_table)
