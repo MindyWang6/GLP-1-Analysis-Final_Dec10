@@ -4532,13 +4532,13 @@ table1 <- function(Wide_main_dataset) {
     paste0(round(mean(bmi_data, na.rm = TRUE), 1), " (", round(quantile(bmi_data, 0.25, na.rm = TRUE), 1), 
            "-", round(quantile(bmi_data, 0.75, na.rm = TRUE), 1), ")")
   })
-  empty_table1[6 + race_ethnicity_rows,3:6] <- bmi_values
+  empty_table1[5 + race_ethnicity_rows,3:6] <- bmi_values
 
   # BMI (mean IQR) for Overall
   bmi_values_overall <- round(mean(overall_data$BMI_max_observed_or_calculated, na.rm = TRUE), 1)
   bmi_q1_overall <- round(quantile(overall_data$BMI_max_observed_or_calculated, 0.25, na.rm = TRUE), 1)
   bmi_q3_overall <- round(quantile(overall_data$BMI_max_observed_or_calculated, 0.75, na.rm = TRUE), 1)
-  empty_table1[6 + race_ethnicity_rows, 2] <- paste0(bmi_values_overall, " (", bmi_q1_overall, "-", bmi_q3_overall, ")")
+  empty_table1[5 + race_ethnicity_rows, 2] <- paste0(bmi_values_overall, " (", bmi_q1_overall, "-", bmi_q3_overall, ")")
   print(empty_table1)
 
   # MAX CCI (mean IQR) for each medication group
