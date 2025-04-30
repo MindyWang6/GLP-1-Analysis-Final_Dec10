@@ -4544,31 +4544,18 @@ table1 <- function(Wide_main_dataset) {
 
   empty_table1[9, 2] <- get_count_and_percent("had_COVID", level = 1)
 
-  # Now, for each medication group, calculate the values
-  empty_table1[1, -1] <- sapply(med_groups, function(filter) sum(filter))
-
-  # Sex
-  empty_table1[2, -1] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))
-  empty_table1[3, -1] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))
-
-  # Age (mean IQR)
-  empty_table1[4, -1] <- get_summary_for_variable("current_age", mean_IQR)
-
-  # Race/Ethnicity
-  empty_table1[5, -1] <- get_summary_for_variable("race_ethnicity", count_percent, 
-                                                  levels = unique(Wide_main_dataset$race_ethnicity))
-
-  # BMI (mean IQR)
-  empty_table1[6, -1] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)
-
-  # CCI (mean IQR)
-  empty_table1[7, -1] <- get_summary_for_variable("MAX_CCI", mean_IQR)
-
-  # HIV Positive (count percent)
-  empty_table1[8, -1] <- get_count_and_percent("ANY_HIV", level = 1)
-
-  # COVID Positive (count percent)
-  empty_table1[9, -1] <- get_count_and_percent("had_COVID", level = 1)
+  # Now, for each medication group, calculate the values and correctly assign them
+  for (i in 2:ncol(empty_table1)) {
+    empty_table1[1, i] <- sum(med_groups[[i-1]])  # Total patients for each group
+    empty_table1[2, i] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))[i-1]
+    empty_table1[3, i] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))[i-1]
+    empty_table1[4, i] <- get_summary_for_variable("current_age", mean_IQR)[i-1]
+    empty_table1[5, i] <- get_summary_for_variable("race_ethnicity", count_percent, levels = unique(Wide_main_dataset$race_ethnicity))[i-1]
+    empty_table1[6, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
+    empty_table1[7, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
+    empty_table1[8, i] <- get_count_and_percent("ANY_HIV", level = 1)[i-1]
+    empty_table1[9, i] <- get_count_and_percent("had_COVID", level = 1)[i-1]
+  }
 
   return(empty_table1)
 }
