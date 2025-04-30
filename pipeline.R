@@ -4479,7 +4479,7 @@ table1 <- function(Wide_main_dataset) {
   }
 
   # This is the updated `get_summary_for_variable()` function
- get_summary_for_variable <- function(variable, formatter, levels = NULL) {
+  get_summary_for_variable <- function(variable, formatter, levels = NULL) {
     return(sapply(med_groups, function(filter) {
       group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
 
@@ -4494,6 +4494,7 @@ table1 <- function(Wide_main_dataset) {
       if (is.null(levels)) {
         return(formatter(group_data))
       } else {
+        # For categorical variables, return each level's result separately
         return(sapply(levels, function(level) {
           paste0(level, ": ", formatter(group_data[group_data == level]))
         }))
@@ -4539,27 +4540,20 @@ table1 <- function(Wide_main_dataset) {
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
 
-  print(race_ethnicity_levels)
-  print(race_ethnicity_rows)
-  
-  # Initialize an empty data frame with the correct number of rows
+  # Create the expanded table with enough rows for race/ethnicity categories
   expanded_table <- data.frame(
     Variable = c(variables[1:4], race_ethnicity_levels, variables[5:length(variables)]),
-    matrix(NA, nrow = length(variables) + race_ethnicity_rows , ncol = length(medication_groups) - 1)
+    matrix(NA, nrow = length(variables) + race_ethnicity_rows - 1, ncol = length(medication_groups) - 1)
   )
-print(expanded_table)
-try<-get_summary_for_variable("race_ethnicity", count_percent, 
-                                              levels = race_ethnicity_levels)
-  print(try)
 
-  # Fill the race/ethnicity rows with the corresponding values for each medication group
+  # Fill in the general variables and race/ethnicity values
   for (i in 2:ncol(expanded_table)) {
     expanded_table[1, i] <- nrow(overall_data)  # Total patients for each group
     expanded_table[2, i] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))[i-1]
     expanded_table[3, i] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))[i-1]
     expanded_table[4, i] <- get_summary_for_variable("current_age", mean_IQR)[i-1]
 
-        # Race/Ethnicity specific rows
+    # Race/Ethnicity specific rows
     for (j in 1:race_ethnicity_rows) {
       expanded_table[4 + j, i] <- get_summary_for_variable("race_ethnicity", count_percent, 
                                                             levels = race_ethnicity_levels)[i-1][j]
