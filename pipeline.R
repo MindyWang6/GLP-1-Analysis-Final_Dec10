@@ -4545,7 +4545,7 @@ table1 <- function(Wide_main_dataset) {
     Variable = c(variables[1:4], race_ethnicity_levels, variables[5:length(variables)]),
     matrix(NA, nrow = length(variables) + race_ethnicity_rows - 1, ncol = length(medication_groups) - 1)
   )
-
+print(expanded_table)
 try<-get_summary_for_variable("race_ethnicity", count_percent, 
                                               levels = race_ethnicity_levels)
   print(try)
