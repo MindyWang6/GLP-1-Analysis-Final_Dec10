@@ -4479,7 +4479,7 @@ table1 <- function(Wide_main_dataset) {
   }
 
   # This is the updated `get_summary_for_variable()` function
-  get_summary_for_variable <- function(variable, formatter, levels = NULL) {
+ get_summary_for_variable <- function(variable, formatter, levels = NULL) {
     return(sapply(med_groups, function(filter) {
       group_data <- Wide_main_dataset[filter, variable, drop = TRUE]
 
@@ -4494,7 +4494,9 @@ table1 <- function(Wide_main_dataset) {
       if (is.null(levels)) {
         return(formatter(group_data))
       } else {
-        return(paste(sapply(levels, function(level) paste0(level, ": ", formatter(group_data, level))), collapse = "; "))
+        return(sapply(levels, function(level) {
+          paste0(level, ": ", formatter(group_data[group_data == level]))
+        }))
       }
     }))
   }
