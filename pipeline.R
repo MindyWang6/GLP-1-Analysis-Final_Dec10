@@ -4457,7 +4457,7 @@ table1 <- function(Wide_main_dataset) {
     Metformin = !is.na(Wide_main_dataset$earliest_metformin_date),
     SGLT2 = !is.na(Wide_main_dataset$earliest_SGLT_2_date)
   )
- print(med_groups)
+ print(med_groups[1])
   # Total Patients for each medication group
   for (i in 1:ncol(empty_table1)) {
     empty_table1[1, i] <- sum(med_groups[[i]])  # Total patients for each group
