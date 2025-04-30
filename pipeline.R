@@ -4443,9 +4443,9 @@ table1 <- function(Wide_main_dataset) {
   Wide_main_dataset$had_COVID <- ifelse(is.na(Wide_main_dataset$COVID_first_poslab_or_diagnosis_date), 0, 1)
 
   # Count (percent) for categorical variables
-  count_percent <- function(x, levels) {
+  count_percent <- function(x, level) {
     if (length(x) == 0 || all(is.na(x))) return("0 (0%)")
-    count <- sum(x == levels, na.rm = TRUE)
+    count <- sum(x == level, na.rm = TRUE)
     percent <- round(100 * count / length(na.omit(x)), 1)
     paste0(count, " (", percent, "%)")
   }
