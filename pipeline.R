@@ -4536,7 +4536,7 @@ table1 <- function(Wide_main_dataset) {
   # Add rows for each race/ethnicity category
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
-  
+
   # Initialize an empty data frame with the correct number of rows
   expanded_table <- data.frame(
     Variable = c(variables[1:4], race_ethnicity_levels, variables[5:length(variables)]),
