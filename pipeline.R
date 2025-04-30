@@ -4517,8 +4517,13 @@ table1 <- function(Wide_main_dataset) {
     race_ethnicity_counts <- sapply(med_groups, function(filter) {
       sum(Wide_main_dataset[filter, "race_ethnicity"] == race_ethnicity_levels[i], na.rm = TRUE)
     })
+
+    race_count_overall <- sum(overall_data$race_ethnicity == race_ethnicity_levels[i], na.rm = TRUE)
+    race_percentage_overall <- round(100 * race_count_overall / nrow(overall_data), 1)
+
     race_ethnicity_percentages <- round(100 * race_ethnicity_counts / sapply(med_groups, function(filter) sum(filter)), 1)
     empty_table1[4 + i, 3:6] <- paste(race_ethnicity_counts, " (", race_ethnicity_percentages, "%)", sep = "")
+    empty_table1[4 + i, 2] <- paste(race_count_overall, " (", race_percentage_overall, "%)", sep = "")
   }
   print(empty_table1)
 
