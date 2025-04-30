@@ -4488,6 +4488,7 @@ table1 <- function(Wide_main_dataset) {
   # Insert Female and Male counts/percentages for Overall
   empty_table1[2, 1] <- paste(female_count_overall, " (", female_percentage_overall, "%)", sep = "")
   empty_table1[3, 1] <- paste(male_count_overall, " (", male_percentage_overall, "%)", sep = "")
+  print(empty_table1)
 
   # Mean Age (IQR) for each medication group
   mean_age <- sapply(med_groups, function(filter) {
@@ -4502,6 +4503,7 @@ table1 <- function(Wide_main_dataset) {
   age_q1_overall <- round(quantile(overall_data$current_age, 0.25, na.rm = TRUE), 1)
   age_q3_overall <- round(quantile(overall_data$current_age, 0.75, na.rm = TRUE), 1)
   empty_table1[4, 1] <- paste0(mean_age_overall, " (", age_q1_overall, "-", age_q3_overall, ")")
+  print(empty_table1)
 
   # Race/Ethnicity: Calculate counts and percentages for each category
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
@@ -4514,6 +4516,7 @@ table1 <- function(Wide_main_dataset) {
     race_ethnicity_percentages <- round(100 * race_ethnicity_counts / sapply(med_groups, function(filter) sum(filter)), 1)
     empty_table1[4 + i, 2:ncol(empty_table1)] <- paste(race_ethnicity_counts, " (", race_ethnicity_percentages, "%)", sep = "")
   }
+  print(empty_table1)
 
   # BMI (mean IQR) for each medication group
   bmi_values <- sapply(med_groups, function(filter) {
@@ -4528,6 +4531,7 @@ table1 <- function(Wide_main_dataset) {
   bmi_q1_overall <- round(quantile(overall_data$BMI_max_observed_or_calculated, 0.25, na.rm = TRUE), 1)
   bmi_q3_overall <- round(quantile(overall_data$BMI_max_observed_or_calculated, 0.75, na.rm = TRUE), 1)
   empty_table1[6 + race_ethnicity_rows, 1] <- paste0(bmi_values_overall, " (", bmi_q1_overall, "-", bmi_q3_overall, ")")
+  print(empty_table1)
 
   # MAX CCI (mean IQR) for each medication group
   max_cci_values <- sapply(med_groups, function(filter) {
@@ -4542,6 +4546,7 @@ table1 <- function(Wide_main_dataset) {
   max_cci_q1_overall <- round(quantile(overall_data$MAX_CCI, 0.25, na.rm = TRUE), 1)
   max_cci_q3_overall <- round(quantile(overall_data$MAX_CCI, 0.75, na.rm = TRUE), 1)
   empty_table1[7 + race_ethnicity_rows, 1] <- paste0(max_cci_values_overall, " (", max_cci_q1_overall, "-", max_cci_q3_overall, ")")
+  print(empty_table1)
 
   # HIV Positive percentage for each medication group
   hiv_positive <- sapply(med_groups, function(filter) {
@@ -4556,6 +4561,7 @@ table1 <- function(Wide_main_dataset) {
   hiv_count_overall <- sum(overall_data$ANY_HIV == 1, na.rm = TRUE)
   hiv_percentage_overall <- round(100 * hiv_count_overall / nrow(overall_data), 1)
   empty_table1[8 + race_ethnicity_rows, 1] <- paste0(hiv_count_overall, " (", hiv_percentage_overall, "%)")
+  print(empty_table1)
 
   # COVID Positive percentage for each medication group
   covid_positive <- sapply(med_groups, function(filter) {
@@ -4570,6 +4576,7 @@ table1 <- function(Wide_main_dataset) {
   covid_count_overall <- sum(overall_data$had_COVID == 1, na.rm = TRUE)
   covid_percentage_overall <- round(100 * covid_count_overall / nrow(overall_data), 1)
   empty_table1[9 + race_ethnicity_rows, 1] <- paste0(covid_count_overall, " (", covid_percentage_overall, "%)")
+  print(empty_table1)
 
   return(empty_table1)
 }
