@@ -4559,9 +4559,11 @@ try<-get_summary_for_variable("race_ethnicity", count_percent,
     expanded_table[3, i] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))[i-1]
     expanded_table[4, i] <- get_summary_for_variable("current_age", mean_IQR)[i-1]
 
-    # Fill in race/ethnicity categories as separate rows
-    expanded_table[5:(5 + race_ethnicity_rows - 1), i] <- get_summary_for_variable("race_ethnicity", count_percent, 
-                                              levels = race_ethnicity_levels)[i-1]
+        # Race/Ethnicity specific rows
+    for (j in 1:race_ethnicity_rows) {
+      expanded_table[4 + j, i] <- get_summary_for_variable("race_ethnicity", count_percent, 
+                                                            levels = race_ethnicity_levels)[i-1][j]
+    }
 
     expanded_table[6 + race_ethnicity_rows - 1, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
     expanded_table[7 + race_ethnicity_rows - 1, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
