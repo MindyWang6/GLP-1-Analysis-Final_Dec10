@@ -4452,7 +4452,7 @@ table1 <- function(Wide_main_dataset) {
   colnames(empty_table1)[-1] <- medication_groups
 
   # Overall summary (all patients combined)
-  overall_data <- Wide_main_dataset
+  overall_data <- Wide_main_dataset %>% mutate(had_COVID = ifelse(is.na(COVID_first_poslab_or_diagnosis_date), 0, 1))
 
   # Total Patients for overall
   empty_table1[1, 2] <- nrow(overall_data)
@@ -4567,22 +4567,20 @@ table1 <- function(Wide_main_dataset) {
   hiv_count_overall <- sum(overall_data$ANY_HIV == 1, na.rm = TRUE)
   hiv_percentage_overall <- round(100 * hiv_count_overall / nrow(overall_data), 1)
   empty_table1[7 + race_ethnicity_rows, 2] <- paste0(hiv_count_overall, " (", hiv_percentage_overall, "%)")
-  print(empty_table1)
 
   # COVID Positive percentage for each medication group
   covid_positive <- sapply(med_groups, function(filter) {
-    covid_data <- Wide_main_dataset[filter, "had_COVID"]
+    covid_data <- overall_data[filter, "had_COVID"]
     count <- sum(covid_data == 1, na.rm = TRUE)
     percent <- round(100 * count / length(covid_data), 1)
     paste0(count, " (", percent, "%)")
   })
-  empty_table1[9 + race_ethnicity_rows, 2:ncol(empty_table1)] <- covid_positive
+  empty_table1[8 + race_ethnicity_rows, 3:6] <- covid_positive
 
   # COVID Positive percentage for Overall
   covid_count_overall <- sum(overall_data$had_COVID == 1, na.rm = TRUE)
   covid_percentage_overall <- round(100 * covid_count_overall / nrow(overall_data), 1)
-  empty_table1[9 + race_ethnicity_rows, 1] <- paste0(covid_count_overall, " (", covid_percentage_overall, "%)")
-  print(empty_table1)
+  empty_table1[8 + race_ethnicity_rows, 2] <- paste0(covid_count_overall, " (", covid_percentage_overall, "%)")
 
   return(empty_table1)
 }
