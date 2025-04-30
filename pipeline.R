@@ -4546,6 +4546,9 @@ table1 <- function(Wide_main_dataset) {
     matrix(NA, nrow = length(variables) + race_ethnicity_rows , ncol = length(medication_groups) - 1)
   )
 
+try<-get_summary_for_variable("race_ethnicity", count_percent, levels = race_ethnicity_levels)
+print(try)
+
   # Fill in the general variables and race/ethnicity values
   for (i in 2:ncol(expanded_table)) {
     expanded_table[1, i] <- nrow(overall_data)  # Total patients for each group
