@@ -4553,7 +4553,6 @@ table1 <- function(Wide_main_dataset) {
   max_cci_q1_overall <- round(quantile(overall_data$MAX_CCI, 0.25, na.rm = TRUE), 1)
   max_cci_q3_overall <- round(quantile(overall_data$MAX_CCI, 0.75, na.rm = TRUE), 1)
   empty_table1[6 + race_ethnicity_rows, 2] <- paste0(max_cci_values_overall, " (", max_cci_q1_overall, "-", max_cci_q3_overall, ")")
-  print(empty_table1)
 
   # HIV Positive percentage for each medication group
   hiv_positive <- sapply(med_groups, function(filter) {
@@ -4562,12 +4561,12 @@ table1 <- function(Wide_main_dataset) {
     percent <- round(100 * count / length(hiv_data), 1)
     paste0(count, " (", percent, "%)")
   })
-  empty_table1[8 + race_ethnicity_rows, 2:ncol(empty_table1)] <- hiv_positive
+  empty_table1[7 + race_ethnicity_rows, 3:6] <- hiv_positive
 
   # HIV Positive percentage for Overall
   hiv_count_overall <- sum(overall_data$ANY_HIV == 1, na.rm = TRUE)
   hiv_percentage_overall <- round(100 * hiv_count_overall / nrow(overall_data), 1)
-  empty_table1[8 + race_ethnicity_rows, 1] <- paste0(hiv_count_overall, " (", hiv_percentage_overall, "%)")
+  empty_table1[7 + race_ethnicity_rows, 2] <- paste0(hiv_count_overall, " (", hiv_percentage_overall, "%)")
   print(empty_table1)
 
   # COVID Positive percentage for each medication group
