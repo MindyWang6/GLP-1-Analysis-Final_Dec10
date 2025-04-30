@@ -4419,31 +4419,6 @@ return(final_summary)
 )
 table1 <- function(Wide_main_dataset) {
 
-  # Helper functions
-  mean_IQR <- function(x) {
-    x <- na.omit(x)
-    if (length(x) == 0) return("NA")
-    iqr <- IQR(x)
-    paste0(round(mean(x), 1), " (", round(quantile(x, 0.25), 1), "-", round(quantile(x, 0.75), 1), ")")  # Mean and IQR
-  }
-
-  # Medication columns in the dataset
-  med_columns <- c("earliest_tirzepatide_date", 
-                   "earliest_semaglutide_date", 
-                   "earliest_metformin_date", 
-                   "earliest_SGLT_2_date")
-
-  # Dynamically filter based on the actual columns
-  med_groups <- list(
-    Tirzepatide = !is.na(Wide_main_dataset$earliest_tirzepatide_date),
-    Semaglutide = !is.na(Wide_main_dataset$earliest_semaglutide_date),
-    Metformin = !is.na(Wide_main_dataset$earliest_metformin_date),
-    SGLT2 = !is.na(Wide_main_dataset$earliest_SGLT_2_date)
-  )
-
-  # Binary COVID column (yes = 1, no = 0)
-  Wide_main_dataset$had_COVID <- ifelse(is.na(Wide_main_dataset$COVID_first_poslab_or_diagnosis_date), 0, 1)
-
   # Define the variables you want in the first column (rows)
   variables <- c(
     "Total Patients",
@@ -4471,21 +4446,31 @@ table1 <- function(Wide_main_dataset) {
 
   # Overall summary (all patients combined)
   overall_data <- Wide_main_dataset
-  empty_table1[1, 2] <- nrow(overall_data)  # Total Patients for overall
+
+  # Total Patients for overall
+  empty_table1[1, 2] <- nrow(overall_data)
+
+  # Dynamically filter based on the actual columns for each medication group
+  med_groups <- list(
+    Tirzepatide = !is.na(Wide_main_dataset$earliest_tirzepatide_date),
+    Semaglutide = !is.na(Wide_main_dataset$earliest_semaglutide_date),
+    Metformin = !is.na(Wide_main_dataset$earliest_metformin_date),
+    SGLT2 = !is.na(Wide_main_dataset$earliest_SGLT_2_date)
+  )
 
   # Total Patients for each medication group
   for (i in 2:ncol(empty_table1)) {
     empty_table1[1, i] <- sum(med_groups[[i-1]])  # Total patients for each group
   }
 
-  # Calculate Female and Male percentages for each medication group
-  # Female percentage
+  # Female and Male percentages (hardcoded counts and percentages)
+  # Female percentage for each medication group
   female_counts <- sapply(med_groups, function(filter) {
     sum(Wide_main_dataset[filter, "sex"] == "FEMALE", na.rm = TRUE)
   })
   female_percentages <- round(100 * female_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
-  # Male percentage
+  # Male percentage for each medication group
   male_counts <- sapply(med_groups, function(filter) {
     sum(Wide_main_dataset[filter, "sex"] == "MALE", na.rm = TRUE)
   })
@@ -4495,41 +4480,59 @@ table1 <- function(Wide_main_dataset) {
   empty_table1[2, 2:ncol(empty_table1)] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
   empty_table1[3, 2:ncol(empty_table1)] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
 
-  # Mean Age (IQR) for each medication group
-  empty_table1[4, 2:ncol(empty_table1)] <- sapply(med_groups, function(filter) {
-    mean_IQR(Wide_main_dataset[filter, "current_age"])
+  # Mean Age and IQR for each medication group
+  mean_age <- sapply(med_groups, function(filter) {
+    age_data <- Wide_main_dataset[filter, "current_age"]
+    paste0(round(mean(age_data, na.rm = TRUE), 1), " (", round(quantile(age_data, 0.25, na.rm = TRUE), 1), 
+           "-", round(quantile(age_data, 0.75, na.rm = TRUE), 1), ")")
   })
+  empty_table1[4, 2:ncol(empty_table1)] <- mean_age
 
-  # Race/Ethnicity rows (to show them in separate rows)
+  # Race/Ethnicity: Calculate counts and percentages for each category
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
 
-  # Insert race/ethnicity rows and fill in the values
   for (i in 1:race_ethnicity_rows) {
-    empty_table1[4 + i, 2:ncol(empty_table1)] <- sapply(med_groups, function(filter) {
-      count_percent(Wide_main_dataset[filter, "race_ethnicity"], levels = race_ethnicity_levels)[i]
+    race_ethnicity_counts <- sapply(med_groups, function(filter) {
+      sum(Wide_main_dataset[filter, "race_ethnicity"] == race_ethnicity_levels[i], na.rm = TRUE)
     })
+    race_ethnicity_percentages <- round(100 * race_ethnicity_counts / sapply(med_groups, function(filter) sum(filter)), 1)
+    empty_table1[4 + i, 2:ncol(empty_table1)] <- paste(race_ethnicity_counts, " (", race_ethnicity_percentages, "%)", sep = "")
   }
 
   # BMI (mean IQR)
-  empty_table1[6 + race_ethnicity_rows, 2:ncol(empty_table1)] <- sapply(med_groups, function(filter) {
-    mean_IQR(Wide_main_dataset[filter, "BMI_max_observed_or_calculated"])
+  bmi_values <- sapply(med_groups, function(filter) {
+    bmi_data <- Wide_main_dataset[filter, "BMI_max_observed_or_calculated"]
+    paste0(round(mean(bmi_data, na.rm = TRUE), 1), " (", round(quantile(bmi_data, 0.25, na.rm = TRUE), 1), 
+           "-", round(quantile(bmi_data, 0.75, na.rm = TRUE), 1), ")")
   })
+  empty_table1[6 + race_ethnicity_rows, 2:ncol(empty_table1)] <- bmi_values
 
   # MAX CCI (mean IQR)
-  empty_table1[7 + race_ethnicity_rows, 2:ncol(empty_table1)] <- sapply(med_groups, function(filter) {
-    mean_IQR(Wide_main_dataset[filter, "MAX_CCI"])
+  max_cci_values <- sapply(med_groups, function(filter) {
+    max_cci_data <- Wide_main_dataset[filter, "MAX_CCI"]
+    paste0(round(mean(max_cci_data, na.rm = TRUE), 1), " (", round(quantile(max_cci_data, 0.25, na.rm = TRUE), 1), 
+           "-", round(quantile(max_cci_data, 0.75, na.rm = TRUE), 1), ")")
   })
+  empty_table1[7 + race_ethnicity_rows, 2:ncol(empty_table1)] <- max_cci_values
 
   # HIV Positive percentage
-  empty_table1[8 + race_ethnicity_rows, 2:ncol(empty_table1)] <- sapply(med_groups, function(filter) {
-    get_count_and_percent(Wide_main_dataset[filter, "ANY_HIV"], level = 1)
+  hiv_positive <- sapply(med_groups, function(filter) {
+    hiv_data <- Wide_main_dataset[filter, "ANY_HIV"]
+    count <- sum(hiv_data == 1, na.rm = TRUE)
+    percent <- round(100 * count / length(hiv_data), 1)
+    paste0(count, " (", percent, "%)")
   })
+  empty_table1[8 + race_ethnicity_rows, 2:ncol(empty_table1)] <- hiv_positive
 
   # COVID Positive percentage
-  empty_table1[9 + race_ethnicity_rows, 2:ncol(empty_table1)] <- sapply(med_groups, function(filter) {
-    get_count_and_percent(Wide_main_dataset[filter, "had_COVID"], level = 1)
+  covid_positive <- sapply(med_groups, function(filter) {
+    covid_data <- Wide_main_dataset[filter, "had_COVID"]
+    count <- sum(covid_data == 1, na.rm = TRUE)
+    percent <- round(100 * count / length(covid_data), 1)
+    paste0(count, " (", percent, "%)")
   })
+  empty_table1[9 + race_ethnicity_rows, 2:ncol(empty_table1)] <- covid_positive
 
   return(empty_table1)
 }
