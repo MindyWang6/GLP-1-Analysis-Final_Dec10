@@ -4460,7 +4460,7 @@ table1 <- function(Wide_main_dataset) {
  print(med_groups[1])
   # Total Patients for each medication group
   for (i in 1:ncol(empty_table1)) {
-    empty_table1[1, i] <- sum(med_groups[[i]])  # Total patients for each group
+    empty_table1[1, i] <- sum(med_groups[i])  # Total patients for each group
   }
 
   # Female and Male percentages (hardcoded counts and percentages)
