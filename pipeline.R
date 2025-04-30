@@ -4501,11 +4501,11 @@ table1 <- function(Wide_main_dataset) {
   age_q1_overall <- round(quantile(overall_data$current_age, 0.25, na.rm = TRUE), 1)
   age_q3_overall <- round(quantile(overall_data$current_age, 0.75, na.rm = TRUE), 1)
   empty_table1[4, 2] <- paste0(mean_age_overall, " (", age_q1_overall, "-", age_q3_overall, ")")
-  print(empty_table1)
 
   # Race/Ethnicity: Calculate counts and percentages for each category
   race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
+  print(race_ethnicity_levels)
 
   for (i in 1:race_ethnicity_rows) {
     race_ethnicity_counts <- sapply(med_groups, function(filter) {
