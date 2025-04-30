@@ -4459,7 +4459,7 @@ table1 <- function(Wide_main_dataset) {
   )
   # Total Patients for each medication group
   for (i in 1:ncol(empty_table1)) {
-    empty_table1[1, i] <- sum(med_groups[i][[1]])  # Total patients for each group
+    empty_table1[1, 2+i] <- sum(med_groups[i][[1]])  # Total patients for each group
   }
 
   # Female and Male percentages (hardcoded counts and percentages)
@@ -4487,7 +4487,6 @@ table1 <- function(Wide_main_dataset) {
   # Insert Female and Male counts/percentages for Overall
   empty_table1[2, 2] <- paste(female_count_overall, " (", female_percentage_overall, "%)", sep = "")
   empty_table1[3, 2] <- paste(male_count_overall, " (", male_percentage_overall, "%)", sep = "")
-  print(empty_table1)
 
   # Mean Age (IQR) for each medication group
   mean_age <- sapply(med_groups, function(filter) {
