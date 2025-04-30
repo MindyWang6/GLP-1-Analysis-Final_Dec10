@@ -4503,7 +4503,8 @@ table1 <- function(Wide_main_dataset) {
   }
 
  try<-get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))
-return(try)
+ print(try)
+ return(NULL)
 
   # Define the variables you want in the first column (rows)
   variables <- c(
