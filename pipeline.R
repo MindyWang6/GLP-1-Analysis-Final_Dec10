@@ -4477,8 +4477,8 @@ table1 <- function(Wide_main_dataset) {
   print(paste(female_counts, " (", female_percentages, "%)", sep = ""))
   print(ncol(empty_table1))
   # Insert Female and Male counts/percentages into table for medical groups
-  empty_table1[2, 1:ncol(empty_table1)] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
-  empty_table1[3, 1:ncol(empty_table1)] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
+  empty_table1[2, 2:5] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
+  empty_table1[3, 2:5] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
 
   # Calculate Female and Male percentages for Overall (without stratification)
   female_count_overall <- sum(overall_data$sex == "FEMALE", na.rm = TRUE)
