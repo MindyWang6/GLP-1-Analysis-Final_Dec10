@@ -4533,8 +4533,8 @@ table1 <- function(Wide_main_dataset) {
 
   empty_table1[4, 2] <- mean_IQR(overall_data$current_age)
 
-  empty_table1[5, 2] <- count_percent(overall_data$race_ethnicity, 
-                                      levels = unique(overall_data$race_ethnicity))
+  empty_table1[5, 2] <- paste(count_percent(overall_data$race_ethnicity, 
+                                              levels = unique(overall_data$race_ethnicity)), collapse = "; ")
 
   empty_table1[6, 2] <- mean_IQR(overall_data$BMI_max_observed_or_calculated)
 
@@ -4550,8 +4550,8 @@ table1 <- function(Wide_main_dataset) {
     empty_table1[2, i] <- get_summary_for_variable("sex", count_percent, levels = c("FEMALE"))[i-1]
     empty_table1[3, i] <- get_summary_for_variable("sex", count_percent, levels = c("MALE"))[i-1]
     empty_table1[4, i] <- get_summary_for_variable("current_age", mean_IQR)[i-1]
-    empty_table1[5, i] <- get_summary_for_variable("race_ethnicity", count_percent, 
-                                                  levels = unique(Wide_main_dataset$race_ethnicity))[i-1]
+    empty_table1[5, i] <- paste(get_summary_for_variable("race_ethnicity", count_percent, 
+                                                          levels = unique(Wide_main_dataset$race_ethnicity))[i-1], collapse = "; ")
     empty_table1[6, i] <- get_summary_for_variable("BMI_max_observed_or_calculated", mean_IQR)[i-1]
     empty_table1[7, i] <- get_summary_for_variable("MAX_CCI", mean_IQR)[i-1]
     empty_table1[8, i] <- get_count_and_percent("ANY_HIV", level = 1)[i-1]
