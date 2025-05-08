@@ -151,6 +151,111 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
 }
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.8eac8ab4-e179-4212-8726-b83005a6c1af")
+)
+final_data_non_responder <- function(final_data_female, final_data_male) {
+    library(dplyr)
+    library(lubridate)
+
+# Combine female and male data together
+final_data <- rbind(final_data_female,final_data_male)
+print(colnames(final_data))
+# Define a function to calculate non-responders for a given medicine
+  met = final_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(met_start_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(met_start_date),
+      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >=-5, TRUE, FALSE)) %>%
+    # Count non-responders
+    summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "met")
+
+tir = final_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(tir_start_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(tir_start_date),
+      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >= -5, TRUE, FALSE)) %>%
+    # Count non-responders
+    summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "tir")
+
+sglt = final_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(sglt_start_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(sglt_start_date),
+      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >= -5, TRUE, FALSE)) %>%
+    # Count non-responders
+    summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "sglt")
+
+sema = final_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(sema_start_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(sema_start_date),
+      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >= -5, TRUE, FALSE)) %>%
+    # Count non-responders
+    summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "sema")
+
+results <- rbind(met,tir,sglt,sema) %>% mutate(prop =(total_people- non_responders)/total_people*100)
+print(results)
+return(results)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.1cbfdec5-0ff0-4ee9-b823-6b7acacab6d3"),
     processed_data_female_hiv=Input(rid="ri.foundry.main.dataset.665569cb-ccb9-41b5-a91c-66bc5249b625")
 )
@@ -5757,12 +5862,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.8eac8ab4-e179-4212-8726-b83005a6c1af")
-)
-unnamed <- function() {
-    
 }
 
