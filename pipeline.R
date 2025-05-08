@@ -264,7 +264,7 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Time Relative to Drug Initiation (Months)",
-      y = "Predicted Body Weight",
+      y = "Predicted Body Weight (kg)",
       color = "Medication Group",
       fill = "Medication Group",
       title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
@@ -398,7 +398,7 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Time Relative to Drug Initiation (Months)",
-      y = "Predicted Body Weight",
+      y = "Predicted Body Weight (kg)",
       color = "Medication Group",
       fill = "Medication Group",
       title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
@@ -532,7 +532,7 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Time Relative to Drug Initiation (Months)",
-      y = "Predicted Body Weight",
+      y = "Predicted Body Weight (kg)",
       color = "Medication Group",
       fill = "Medication Group",
       title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
@@ -666,7 +666,7 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Time Relative to Drug Initiation (Months)",
-      y = "Predicted Body Weight",
+      y = "Predicted Body Weight (kg)",
       color = "Medication Group",
       fill = "Medication Group",
       title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
