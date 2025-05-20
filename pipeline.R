@@ -158,10 +158,7 @@ final_data_non_responder <- function(processed_data) {
     library(dplyr)
     library(lubridate)
 
-# Combine female and male data together
-final_data <- processed_data
-print(colnames(final_data))
-  met = final_data %>%
+  met = processed_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(met_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -183,7 +180,7 @@ print(colnames(final_data))
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "met")
 
-tir = final_data %>%
+tir = processed_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(tir_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -205,7 +202,7 @@ tir = final_data %>%
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "tir")
 
-sglt = final_data %>%
+sglt = processed_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(sglt_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -227,7 +224,7 @@ sglt = final_data %>%
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "sglt")
 
-sema = final_data %>%
+sema = processed_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(sema_start_date)) %>%
     # Calculate the time difference from the medicine start date
