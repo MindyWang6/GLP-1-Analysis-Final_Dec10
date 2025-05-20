@@ -151,16 +151,16 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.8eac8ab4-e179-4212-8726-b83005a6c1af")
+    Output(rid="ri.foundry.main.dataset.637e6971-67e7-4c0b-978d-a8db6fb5ea4f"),
+    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
 )
-final_data_non_responder <- function(final_data_female, final_data_male) {
+final_data_non_responder <- function(processed_data) {
     library(dplyr)
     library(lubridate)
 
 # Combine female and male data together
-final_data <- rbind(final_data_female,final_data_male)
+final_data <- processed_data
 print(colnames(final_data))
-# Define a function to calculate non-responders for a given medicine
   met = final_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(met_start_date)) %>%
