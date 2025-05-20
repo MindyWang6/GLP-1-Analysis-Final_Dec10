@@ -155,9 +155,6 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
     processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
 )
 final_data_non_responder <- function(processed_data) {
-    library(dplyr)
-    print(1)
- return(NULL)
 
   met = processed_data %>%
     # Filter rows where the medicine start date is not NA
