@@ -157,6 +157,8 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
 final_data_non_responder <- function(processed_data) {
     library(dplyr)
     library(lubridate)
+    print(1)
+ return(NULL)
 
   met = processed_data %>%
     # Filter rows where the medicine start date is not NA
