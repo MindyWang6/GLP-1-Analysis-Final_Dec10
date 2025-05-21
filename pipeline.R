@@ -154,7 +154,7 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
     Output(rid="ri.foundry.main.dataset.637e6971-67e7-4c0b-978d-a8db6fb5ea4f"),
     processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
 )
-final_data_non_responder <- function(processed_data) {
+data_non_responder <- function(processed_data) {
 
     library(dplyr)
 
@@ -247,7 +247,7 @@ sema = processed_data %>%
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "sema")
 
 results <- rbind(met,tir,sglt,sema) %>% mutate(prop =(total_people- non_responders)/total_people*100)
-print(results)
+
 return(results)
 
 }
