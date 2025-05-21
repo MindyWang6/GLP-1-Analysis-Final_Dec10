@@ -180,7 +180,7 @@ data_non_responder <- function(processed_data) {
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "met")
 
-tir = processed_data %>%
+  tir = processed_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(tir_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -202,7 +202,7 @@ tir = processed_data %>%
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "tir")
 
-sglt = processed_data %>%
+  sglt = processed_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(sglt_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -224,7 +224,7 @@ sglt = processed_data %>%
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "sglt")
 
-sema = processed_data %>%
+  sema = processed_data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(sema_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -246,9 +246,9 @@ sema = processed_data %>%
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "sema")
 
-results <- rbind(met,tir,sglt,sema) %>% mutate(prop =(total_people- non_responders)/total_people*100)
+ results <- rbind(met,tir,sglt,sema) %>% mutate(prop =(total_people- non_responders)/total_people*100)
 
-return(results)
+ return(results)
 
 }
 
