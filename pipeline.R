@@ -157,8 +157,9 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
 data_non_responder <- function(processed_data) {
 
     library(dplyr)
+  data <- processed_data
 
-  met = processed_data %>%
+  met = data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(met_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -180,7 +181,7 @@ data_non_responder <- function(processed_data) {
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "met")
 
-  tir = processed_data %>%
+  tir = data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(tir_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -202,7 +203,7 @@ data_non_responder <- function(processed_data) {
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "tir")
 
-  sglt = processed_data %>%
+  sglt = data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(sglt_start_date)) %>%
     # Calculate the time difference from the medicine start date
@@ -224,7 +225,7 @@ data_non_responder <- function(processed_data) {
     # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "sglt")
 
-  sema = processed_data %>%
+  sema = data %>%
     # Filter rows where the medicine start date is not NA
     filter(!is.na(sema_start_date)) %>%
     # Calculate the time difference from the medicine start date
