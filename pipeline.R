@@ -1349,6 +1349,106 @@ model_multi_med_female_hiv_before_covid_deprecated <- function(processed_data_fe
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06"),
+    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
+)
+non_responder_model <- function(processed_data) {
+
+    library(dplyr)
+
+  met = processed_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(earliest_metformin_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(earliest_metformin_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >=-5, TRUE, FALSE)) %>%
+    filter(non_responder)
+
+  tir = processed_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(earliest_tirzepatide_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(earliest_tirzepatide_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >= -5, TRUE, FALSE)) %>%
+    # Count non-responders
+    filter(non_responder)
+
+  sglt = processed_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(earliest_SGLT_2_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(earliest_SGLT_2_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >= -5, TRUE, FALSE)) %>%
+    # Count non-responders
+    filter(non_responder)
+
+  sema = processed_data %>%
+    # Filter rows where the medicine start date is not NA
+    filter(!is.na(earliest_semaglutide_date)) %>%
+    # Calculate the time difference from the medicine start date
+    mutate(
+      start_date = as.Date(earliest_semaglutide_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
+    ) %>%
+    # Select weights before and within one year of the start date
+    group_by(person_id) %>%
+    summarise(
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    # Calculate weight change
+    mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
+    # Classify non-responders (e.g., no weight loss or weight gain)
+    mutate(non_responder = ifelse(weight_change >= -5, TRUE, FALSE)) %>%
+    # Count non-responders
+    filter(non_responder)
+
+ results <- rbind(met,tir,sglt,sema)
+ return(results)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.637e6971-67e7-4c0b-978d-a8db6fb5ea4f"),
     processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
 )
@@ -6387,13 +6487,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.4d8354cd-85dc-42cc-b50c-798a9953eaad"),
-    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
-)
-unnamed <- function(processed_data) {
-    
 }
 
