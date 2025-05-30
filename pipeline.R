@@ -160,11 +160,11 @@ data_non_responder <- function(processed_data) {
 
   met = processed_data %>%
     # Filter rows where the medicine start date is not NA
-    filter(!is.na(met_start_date)) %>%
+    filter(!is.na(earliest_metformin_date)) %>%
     # Calculate the time difference from the medicine start date
     mutate(
-      start_date = as.Date(met_start_date),
-      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+      start_date = as.Date(earliest_metformin_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
     ) %>%
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
@@ -182,11 +182,11 @@ data_non_responder <- function(processed_data) {
 
   tir = processed_data %>%
     # Filter rows where the medicine start date is not NA
-    filter(!is.na(tir_start_date)) %>%
+    filter(!is.na(earliest_tirzepatide_date)) %>%
     # Calculate the time difference from the medicine start date
     mutate(
-      start_date = as.Date(tir_start_date),
-      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+      start_date = as.Date(earliest_tirzepatide_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
     ) %>%
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
@@ -204,11 +204,11 @@ data_non_responder <- function(processed_data) {
 
   sglt = processed_data %>%
     # Filter rows where the medicine start date is not NA
-    filter(!is.na(sglt_start_date)) %>%
+    filter(!is.na(earliest_SGLT_2_date)) %>%
     # Calculate the time difference from the medicine start date
     mutate(
-      start_date = as.Date(sglt_start_date),
-      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+      start_date = as.Date(earliest_SGLT_2_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
     ) %>%
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
@@ -226,11 +226,11 @@ data_non_responder <- function(processed_data) {
 
   sema = processed_data %>%
     # Filter rows where the medicine start date is not NA
-    filter(!is.na(sema_start_date)) %>%
+    filter(!is.na(earliest_semaglutide_date)) %>%
     # Calculate the time difference from the medicine start date
     mutate(
-      start_date = as.Date(sema_start_date),
-      time_from_start = as.numeric(as.Date(visit_start_date) - start_date)
+      start_date = as.Date(earliest_semaglutide_date),
+      time_from_start = as.numeric(as.Date(date) - start_date)
     ) %>%
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
