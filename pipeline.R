@@ -1444,7 +1444,10 @@ non_responder_model <- function(processed_data) {
     filter(non_responder)
 
  results <- rbind(met,tir,sglt,sema)
- return(results)
+
+ data <- processed_data %>% filter(person_id %in% results$person_id)
+
+ return(data)
 
 }
 
