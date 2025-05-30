@@ -720,3 +720,10 @@ SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.6fb0fe66-3d86-462c-8b7b-eb12afb0421f"),
+    Non_responder_data=Input(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06")
+)
+SELECT *
+FROM Non_responder_data
+
