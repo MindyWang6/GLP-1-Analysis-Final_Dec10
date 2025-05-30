@@ -63,7 +63,7 @@ FROM weight_flags;
     Non_responder_data=Input(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06"),
     processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
 )
-SELECT p.person_id
+SELECT p.*
 FROM processed_data p
 INNER JOIN Non_responder_data n
   ON p.person_id = n.person_id;
