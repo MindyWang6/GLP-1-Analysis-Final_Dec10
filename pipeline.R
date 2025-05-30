@@ -6492,3 +6492,11 @@ print(p)
 return(coef_df)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.b1f3c682-0bac-48bb-b9ef-80adcf46ebae"),
+    non_responder_model=Input(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06")
+)
+unnamed <- function(non_responder_model) {
+    
+}
+
