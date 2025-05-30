@@ -1451,15 +1451,15 @@ model_multi_med_female_hiv_before_covid_deprecated <- function(processed_data_fe
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.facefb9b-990e-481a-a96f-6bb0267f77f3"),
-    Non_responder_data=Input(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06")
+    Non_responder_data_final=Input(rid="ri.foundry.main.dataset.3aa9f4ad-23f4-4083-9b71-298765ece5e0")
 )
-non_responder_model <- function( Non_responder_data) {
+non_responder_model <- function( Non_responder_data_final) {
   library(dplyr)
   library(ggplot2)
   library(lme4)
   library(splines2)
 
-  data <- Non_responder_data
+  data <- Non_responder_data_final
 
   # Save the boundary (range) of relative_time for consistent splines
   time_range <- range(data$relative_time, na.rm = TRUE)
