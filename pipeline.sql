@@ -59,6 +59,16 @@ SELECT
 FROM weight_flags;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.3aa9f4ad-23f4-4083-9b71-298765ece5e0"),
+    Non_responder_data=Input(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06"),
+    processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
+)
+SELECT p.person_id
+FROM processed_data p
+INNER JOIN Non_responder_data n
+  ON p.person_id = n.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.ddb37185-0fc9-4b40-8cfb-025d036dd2e0"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -719,11 +729,4 @@ updated_med_group AS (
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.6fb0fe66-3d86-462c-8b7b-eb12afb0421f"),
-    Non_responder_data=Input(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06")
-)
-SELECT *
-FROM Non_responder_data
 
