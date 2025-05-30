@@ -169,8 +169,8 @@ data_non_responder <- function(processed_data) {
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
     summarise(
-      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
-      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
       .groups = "drop"
     ) %>%
     # Calculate weight change
@@ -191,8 +191,8 @@ data_non_responder <- function(processed_data) {
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
     summarise(
-      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
-      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
       .groups = "drop"
     ) %>%
     # Calculate weight change
@@ -213,8 +213,8 @@ data_non_responder <- function(processed_data) {
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
     summarise(
-      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
-      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
       .groups = "drop"
     ) %>%
     # Calculate weight change
@@ -235,8 +235,8 @@ data_non_responder <- function(processed_data) {
     # Select weights before and within one year of the start date
     group_by(person_id) %>%
     summarise(
-      last_weight_before = max(person_body_weight[time_from_start < 0], na.rm = TRUE),
-      last_weight_within_year = max(person_body_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
+      last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
+      last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
       .groups = "drop"
     ) %>%
     # Calculate weight change
