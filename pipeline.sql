@@ -65,8 +65,10 @@ FROM weight_flags;
 )
 SELECT p.*
 FROM processed_data p
-INNER JOIN Non_responder_data n
-  ON p.person_id = n.person_id;
+INNER JOIN (
+  SELECT DISTINCT person_id
+  FROM Non_responder_data
+) n ON p.person_id = n.person_id;
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.ddb37185-0fc9-4b40-8cfb-025d036dd2e0"),
