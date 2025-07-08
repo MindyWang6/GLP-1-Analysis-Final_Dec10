@@ -2715,6 +2715,22 @@ return(match_data)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_tir_met_nd=Input(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf")
+)
+prop_score_tir_met_data_nd <- function(Height_weight_bmi_long, prop_score_tir_met_nd) {
+  library(dplyr)
+
+  dat_visit_date <- Height_weight_bmi_long
+
+  result <- prop_score_tir_met_nd %>%
+    left_join(dat_visit_date, by = "person_id")
+
+  return(result)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.f7bbff0b-a993-4e53-af99-115508ef18e9"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -6673,13 +6689,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.0caf1d1c-245a-4179-831a-cfc8a1c54833"),
-    prop_score_tir_met_nd=Input(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf")
-)
-unnamed <- function(prop_score_tir_met_nd) {
-    
 }
 
