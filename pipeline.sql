@@ -1,6 +1,18 @@
 
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
+)
+SELECT *
+FROM Height_weight_bmi_long
+WHERE person_id IN (
+    SELECT person_id
+    FROM Wide_main_dataset_nondiabete
+);
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -789,11 +801,4 @@ updated_med_group AS (
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.58b22a58-eeb0-4057-8967-777d615ce753"),
-    Height_weight_wide_nd=Input(rid="ri.foundry.main.dataset.6b9f9461-9baa-4f09-b37f-b6fe3849e96c")
-)
-SELECT *
-FROM Height_weight_wide_nd
 
