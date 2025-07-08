@@ -6675,11 +6675,3 @@ print(p)
 return(coef_df)
 }
 
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.441118ff-603b-4d3f-b757-5fe00d1bbb1c"),
-    prop_score_tir_met_nd=Input(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf")
-)
-unnamed <- function(prop_score_tir_met_nd) {
-    
-}
-
