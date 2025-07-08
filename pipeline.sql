@@ -790,3 +790,10 @@ SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.58b22a58-eeb0-4057-8967-777d615ce753"),
+    Height_weight_wide_nd=Input(rid="ri.foundry.main.dataset.6b9f9461-9baa-4f09-b37f-b6fe3849e96c")
+)
+SELECT *
+FROM Height_weight_wide_nd
+
