@@ -59,6 +59,66 @@ SELECT
 FROM weight_flags;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.6b9f9461-9baa-4f09-b37f-b6fe3849e96c"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
+)
+SELECT *
+FROM Wide_main_dataset_nondiabete
+WITH weight_flags AS (
+    SELECT 
+        Height_weight_bmi_long.person_id,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_tirzepatide_date - INTERVAL '365' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_tirzepatide_date - INTERVAL '1' DAY) 
+            THEN 1 ELSE 0 END) AS weight_before_tirzepatide,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_tirzepatide_date + INTERVAL '1' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_tirzepatide_date + INTERVAL '365' DAY) 
+            THEN 1 ELSE 0 END) AS weight_after_tirzepatide,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_semaglutide_date - INTERVAL '365' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_semaglutide_date - INTERVAL '1' DAY) 
+            THEN 1 ELSE 0 END) AS weight_before_semaglutide,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_semaglutide_date + INTERVAL '1' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_semaglutide_date + INTERVAL '365' DAY) 
+            THEN 1 ELSE 0 END) AS weight_after_semaglutide,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_metformin_date - INTERVAL '365' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_metformin_date - INTERVAL '1' DAY) 
+            THEN 1 ELSE 0 END) AS weight_before_metformin,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_metformin_date + INTERVAL '1' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_metformin_date + INTERVAL '365' DAY) 
+            THEN 1 ELSE 0 END) AS weight_after_metformin,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_SGLT_2_date - INTERVAL '365' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_SGLT_2_date - INTERVAL '1' DAY) 
+            THEN 1 ELSE 0 END) AS weight_before_SGLT_2,
+        MAX(CASE 
+            WHEN Height_weight_bmi_long.date BETWEEN (Wide_main_dataset_nondiabete.earliest_SGLT_2_date + INTERVAL '1' DAY) 
+                            AND (Wide_main_dataset_nondiabete.earliest_SGLT_2_date + INTERVAL '365' DAY) 
+            THEN 1 ELSE 0 END) AS weight_after_SGLT_2
+    FROM Height_weight_bmi_long
+    JOIN Wide_main_dataset_nondiabete ON Height_weight_bmi_long.person_id = Wide_main_dataset_nondiabete.person_id
+    WHERE Height_weight_bmi_long.avg_weight IS NOT NULL  -- Filtering out NULL avg_weight
+    GROUP BY Height_weight_bmi_long.person_id
+)
+
+SELECT 
+    person_id,
+    COALESCE(weight_before_tirzepatide, 0) AS weight_before_tirzepatide,
+    COALESCE(weight_after_tirzepatide, 0) AS weight_after_tirzepatide,
+    COALESCE(weight_before_semaglutide, 0) AS weight_before_semaglutide,
+    COALESCE(weight_after_semaglutide, 0) AS weight_after_semaglutide,
+    COALESCE(weight_before_metformin, 0) AS weight_before_metformin,
+    COALESCE(weight_after_metformin, 0) AS weight_after_metformin,
+    COALESCE(weight_before_SGLT_2, 0) AS weight_before_SGLT_2,
+    COALESCE(weight_after_SGLT_2, 0) AS weight_after_SGLT_2
+FROM weight_flags;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.3aa9f4ad-23f4-4083-9b71-298765ece5e0"),
     Non_responder_data=Input(rid="ri.foundry.main.dataset.116b00fa-5dda-4e7b-a817-a55260b45b06"),
     processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
@@ -731,11 +791,4 @@ updated_med_group AS (
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.68f2d4f9-39f3-4dfb-a7cc-6c5a891a5b18"),
-    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
-)
-SELECT *
-FROM Wide_main_dataset_nondiabete
 
