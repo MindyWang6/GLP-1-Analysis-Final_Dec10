@@ -63,8 +63,6 @@ FROM weight_flags;
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
 )
-SELECT *
-FROM Wide_main_dataset_nondiabete
 WITH weight_flags AS (
     SELECT 
         Height_weight_bmi_long.person_id,

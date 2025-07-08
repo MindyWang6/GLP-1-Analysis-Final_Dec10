@@ -2743,17 +2743,17 @@ return(match_data)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf"),
-    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
+    Height_weight_wide_nd=Input(rid="ri.foundry.main.dataset.6b9f9461-9baa-4f09-b37f-b6fe3849e96c"),
     Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
 )
-prop_score_tir_met_controlled_covid_nd <- function(Height_weight_wide, Wide_main_dataset_nondiabete) {
+prop_score_tir_met_controlled_covid_nd <- function(Height_weight_wide_nd, Wide_main_dataset_nondiabete) {
     library(dplyr)
     library(MatchIt)
     library(cobalt)
     library(tidyr)
     library(ggplot2)
 
-selected_patients <- Height_weight_wide %>%
+selected_patients <- Height_weight_wide_nd %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
         (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)) %>%
   mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0)) %>% 
