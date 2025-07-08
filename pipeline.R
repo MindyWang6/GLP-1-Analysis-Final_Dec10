@@ -2865,7 +2865,7 @@ selected_patients <- Height_weight_wide %>%
   select(person_id, med)
 
 df <- selected_patients %>%
-  left_join(Wide_main_dataset, by = "person_id") %>% 
+  left_join(Wide_main_dataset_nondiabete, by = "person_id") %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
