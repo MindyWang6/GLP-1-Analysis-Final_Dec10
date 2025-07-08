@@ -732,3 +732,10 @@ SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.68f2d4f9-39f3-4dfb-a7cc-6c5a891a5b18"),
+    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
+)
+SELECT *
+FROM Wide_main_dataset_nondiabete
+
