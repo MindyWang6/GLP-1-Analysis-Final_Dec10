@@ -6634,3 +6634,11 @@ print(p)
 return(coef_df)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.f47775bc-9cc2-4284-9856-6a419091b56d"),
+    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
+)
+unnamed <- function(Wide_main_dataset_nondiabete) {
+    
+}
+
