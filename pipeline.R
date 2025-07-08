@@ -2548,14 +2548,14 @@ return(match_data)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c"),
-    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
     prop_score_tir_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf")
 )
 
-prop_score_tir_met_controlled_covid_data_nd <- function(Height_weight_bmi_long, prop_score_tir_met_controlled_covid_nd) {
+prop_score_tir_met_controlled_covid_data_nd <- function(Height_weight_bmi_long_nd, prop_score_tir_met_controlled_covid_nd) {
     library(dplyr)
 
-  dat_visit_date <- Height_weight_bmi_long
+  dat_visit_date <- Height_weight_bmi_long_nd
   
   prop_score_tir_met_controlled_covid <- prop_score_tir_met_controlled_covid_nd %>%
     left_join(dat_visit_date, by = "person_id")
