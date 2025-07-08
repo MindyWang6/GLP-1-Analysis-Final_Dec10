@@ -2715,9 +2715,51 @@ return(match_data)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
+    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
+)
+prop_score_tir_met_controlled_covid_nd <- function(Height_weight_wide, Wide_main_dataset_nondiabete) {
+    library(dplyr)
+    library(MatchIt)
+    library(cobalt)
+    library(tidyr)
+    library(ggplot2)
+
+selected_patients <- Height_weight_wide %>%
+  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)) %>%
+  mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0)) %>% 
+  select(person_id, med)
+
+df <- selected_patients %>%
+  left_join(Wide_main_dataset_nondiabete, by = "person_id") %>% 
+  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+
+m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
+                 data = df, method = "nearest", ratio = 1)
+
+print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE)+ theme(
+            axis.text.x = element_text(size = 14),
+            axis.text.y = element_text(size = 14),
+            axis.title.x = element_text(size = 16),
+            axis.title.y = element_text(size = 16),
+            plot.title = element_text(size = 18, face = "bold"),
+            legend.text = element_text(size = 14),
+            legend.title = element_text(size = 15)
+          ))
+
+match_data <- match.data(m.out)
+
+return(match_data)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
-    prop_score_tir_met_nd=Input(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf")
+    prop_score_tir_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf")
 )
 prop_score_tir_met_data_nd <- function(Height_weight_bmi_long, prop_score_tir_met_nd) {
   library(dplyr)
@@ -2855,47 +2897,6 @@ m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calcul
                  data = df, method = "nearest", ratio = 1)
 
 print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE))
-
-match_data <- match.data(m.out)
-
-return(match_data)
-
-}
-
-@transform_pandas(
-    Output(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf"),
-    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
-    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
-)
-prop_score_tir_met_nd <- function(Height_weight_wide, Wide_main_dataset_nondiabete) {
-    library(dplyr)
-    library(MatchIt)
-    library(cobalt)
-    library(tidyr)
-    library(ggplot2)
-
-selected_patients <- Height_weight_wide %>%
-  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
-        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)) %>%
-  mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0)) %>% 
-  select(person_id, med)
-
-df <- selected_patients %>%
-  left_join(Wide_main_dataset_nondiabete, by = "person_id") %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
-
-m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
-                 data = df, method = "nearest", ratio = 1)
-
-print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE)+ theme(
-            axis.text.x = element_text(size = 14),
-            axis.text.y = element_text(size = 14),
-            axis.title.x = element_text(size = 16),
-            axis.title.y = element_text(size = 16),
-            plot.title = element_text(size = 18, face = "bold"),
-            legend.text = element_text(size = 14),
-            legend.title = element_text(size = 15)
-          ))
 
 match_data <- match.data(m.out)
 
