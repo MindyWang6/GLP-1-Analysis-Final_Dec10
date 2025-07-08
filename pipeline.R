@@ -199,6 +199,16 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+Wide_main_dataset_nondiabete <- function(Wide_main_dataset) {
+    library(dplyr)
+    new_data <- Wide_main_dataset %>% filter(MAX_CCI ==0 )
+    return(new_data)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.e613c816-038c-4d3d-9f6f-f705d5c36846"),
     prop_score_sema_met=Input(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     prop_score_sglt_met=Input(rid="ri.foundry.main.dataset.d524dcb1-12ab-4d22-a7da-c8071eb3a3cc"),
@@ -6622,13 +6632,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.8364ca16-92f6-45ac-bdfb-62bf50af8114"),
-    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
-)
-unnamed <- function(Wide_main_dataset) {
-    
 }
 
