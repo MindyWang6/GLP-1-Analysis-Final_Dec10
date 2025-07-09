@@ -932,6 +932,140 @@ model_controlled_covid_multi_med_new <- function(processed_data) {
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.bf783cb5-6a65-445a-bce8-c38eb46e29d6"),
+    processed_data_nd=Input(rid="ri.foundry.main.dataset.34ffb7a2-e2d8-4ef7-a549-58e900fb90f9")
+)
+model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
+  library(dplyr)
+  library(ggplot2)
+  library(lme4)
+  library(splines2)
+
+  data <- processed_data_nd
+
+  # Save the boundary (range) of relative_time for consistent splines
+  time_range <- range(data$relative_time, na.rm = TRUE)
+
+  # Define spline term generator with fixed boundaries
+  spline_terms <- function(x, knot, boundary) {
+    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
+    colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
+    return(s[, 1:2])  # Only use first two columns
+  }
+
+  # Build splines for the original data
+  s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
+  s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
+  s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
+  data <- cbind(data, s0, s3, s6)
+  spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
+
+  # Model formula
+  model_formula <- as.formula(paste(
+    "avg_weight ~ COVID_status + med_group_final * relative_time +",
+    paste(spline_names, collapse = " + "),
+    "+ (1 | person_id / subclass)"
+  ))
+
+  # Fit the model
+  model <- lmer(model_formula, data = data)
+  print(summary(model))
+
+  # Coefficient summary
+  coef_summary <- summary(model)$coefficients
+  conf_intervals <- confint(model, level = 0.95, method = "Wald")
+
+  coef_df <- data.frame(
+    Coefficient = rownames(coef_summary),
+    Estimate = coef_summary[, 1],
+    `CI Lower` = conf_intervals[4:15, 1],
+    `CI Upper` = conf_intervals[4:15, 2]
+  )
+
+  # Create new data for prediction
+  new_data <- expand.grid(
+    person_id = 1,
+    subclass = unique(data$subclass)[1],
+    relative_time = seq(-12, 12, by = 1),
+    med_group_final = c("met", "tir", "sema", "sglt"),
+    COVID_status = c("before_covid", "after_covid")
+  ) %>%
+    mutate(
+      person_id = as.integer(factor(paste(med_group_final, COVID_status))),
+      med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    )
+
+  # Build splines for new data (using same boundary)
+  s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
+  s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
+  s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
+  colnames(s0_new) <- colnames(s0)
+  colnames(s3_new) <- colnames(s3)
+  colnames(s6_new) <- colnames(s6)
+  new_data <- cbind(new_data, s0_new, s3_new, s6_new)
+
+  # Predict fitted values from fixed effects
+  new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+
+  # Bootstrap CIs using bootMer
+  set.seed(123)  # For reproducibility
+  boot_results <- bootMer(
+    model,
+    FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
+    nsim = 100,  # Number of bootstrap replicates
+    use.u = FALSE,
+    type = "parametric",
+    parallel = "no"
+  )
+
+  boot_preds <- boot_results$t
+  new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
+  new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
+
+  # Average across COVID status (if needed)
+  avg_data <- new_data %>%
+    group_by(relative_time, med_group_final) %>%
+    summarize(
+      fitted_values = mean(fitted_values),
+      conf_low = mean(conf_low),
+      conf_high = mean(conf_high),
+      .groups = "drop"
+    ) %>%
+    mutate(med_group_final = recode(med_group_final,
+      "met" = "Metformin",
+      "tir" = "Tirzepatide",
+      "sema" = "Semaglutide",
+      "sglt" = "SGLT2"
+    ))
+
+  # Plot
+  p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
+    geom_line(size = 1.2) +
+    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
+    labs(
+      x = "Time Relative to Drug Initiation (Months)",
+      y = "Predicted Body Weight",
+      color = "Medication Group",
+      fill = "Medication Group",
+      title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
+    ) +
+    scale_color_brewer(palette = "Dark2") +
+    scale_fill_brewer(palette = "Dark2") +
+    theme_minimal(base_size = 16) +
+    theme(
+      legend.position = "right",
+      plot.title = element_text(size = 20, face = "bold"),
+      axis.title = element_text(size = 18),
+      axis.text = element_text(size = 14),
+      legend.text = element_text(size = 14)
+    )
+
+  print(p)
+  return(coef_df)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.c7c2640e-ccf5-4718-9679-5cc5d7f91719"),
     processed_data=Input(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86")
 )
@@ -6841,13 +6975,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.ecdabe6a-4790-4d3c-9cb1-2e93f2778380"),
-    processed_data_nd=Input(rid="ri.foundry.main.dataset.34ffb7a2-e2d8-4ef7-a549-58e900fb90f9")
-)
-unnamed <- function(processed_data_nd) {
-    
 }
 
