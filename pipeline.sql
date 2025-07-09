@@ -392,6 +392,64 @@ SELECT
 FROM prop_score_sglt_met_controlled_covid_data
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.31afa71b-9ec0-4e09-8194-6d279b4cedd7"),
+    prop_score_sema_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.97a3a752-75cf-4b62-b2db-7ee6b881ad0c"),
+    prop_score_sglt_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.b8b9f50d-2e27-4fd6-b3bc-c2e8aacf5220"),
+    prop_score_tir_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c")
+)
+-- UNION of sema
+SELECT 
+    CONCAT('A', CAST(subclass AS STRING)) AS subclass,
+    'sema' AS med_group,
+    person_id,
+    avg_weight,
+    ANY_HIV,
+    sex,
+    CAST(earliest_semaglutide_date AS DATE) AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_sema_met_controlled_covid_data_nd
+
+UNION ALL
+
+-- UNION of tir
+SELECT 
+    CONCAT('B', CAST(subclass AS STRING)) AS subclass,
+    'tir' AS med_group,
+    person_id,
+    avg_weight,
+    ANY_HIV,
+    sex,
+    NULL AS earliest_semaglutide_date,
+    CAST(earliest_tirzepatide_date AS DATE) AS earliest_tirzepatide_date,
+    NULL AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_tir_met_controlled_covid_data_nd
+
+UNION ALL
+
+-- UNION of sglt
+SELECT 
+    CONCAT('C', CAST(subclass AS STRING)) AS subclass,
+    'sglt' AS med_group,
+    person_id,
+    avg_weight,
+    ANY_HIV,
+    sex,
+    NULL AS earliest_semaglutide_date,
+    NULL AS earliest_tirzepatide_date,
+    CAST(earliest_SGLT_2_date AS DATE) AS earliest_SGLT_2_date,
+    CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
+    COVID_first_poslab_or_diagnosis_date,
+    date
+FROM prop_score_sglt_met_controlled_covid_data_nd
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.6382bb8a-d01f-4036-9d04-77382cda4255"),
     prop_score_sema_met_controlled_covid_male_hiv_data=Input(rid="ri.foundry.main.dataset.481018b2-1255-4922-b53b-086ac4865ff8"),
     prop_score_sglt_met_controlled_covid_male_hiv_data=Input(rid="ri.foundry.main.dataset.2ceb37e9-c55d-4cd2-85e3-93542e8a12a0"),
@@ -801,11 +859,4 @@ updated_med_group AS (
 SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.d568f99b-a8e3-42da-91e0-2e6484ed7658"),
-    prop_score_tir_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c")
-)
-SELECT *
-FROM prop_score_tir_met_controlled_covid_data_nd
 
