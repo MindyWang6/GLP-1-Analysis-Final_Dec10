@@ -2232,6 +2232,34 @@ return(match_data)
 }
 
 @transform_pandas(
+    Output(rid="ri.vector.main.execute.bf154359-0b0c-4dc7-8e5c-1a8412423268"),
+    Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
+    prop_score_sema_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.81ab969a-43f6-40ea-8eea-a7b01e025253")
+)
+prop_score_sglt_met_controlled_covid_data_nd <- function(Height_weight_bmi_long_nd,prop_score_sema_met_controlled_covid_nd) {
+  
+    library(dplyr)
+
+  dat_visit_date <- Height_weight_bmi_long_nd
+  
+  prop_score_sema_met_controlled_covid <- prop_score_sema_met_controlled_covid_nd %>%
+    left_join(dat_visit_date, by = "person_id")
+  
+  selected_columns <- c(
+    "person_id", "date", "avg_weight", "med", 
+    "earliest_metformin_date", "earliest_tirzepatide_date", 
+    "subclass", "COVID_first_poslab_or_diagnosis_date", 
+    "sex", "ANY_HIV"
+  )
+  
+  prop_score_sema_met_controlled_covid <- prop_score_sema_met_controlled_covid %>%
+    select(all_of(selected_columns))
+  
+  return(prop_score_sema_met_controlled_covid)
+  
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.f0721190-30c9-4553-abbb-d4f1d2f8563c"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -2411,14 +2439,14 @@ prop_score_sglt_met_controlled_covid_nd <- function(Height_weight_wide_nd, Wide_
     library(tidyr)
     library(ggplot2)
 
-selected_patients <- Height_weight_wide %>%
+selected_patients <- Height_weight_wide_nd %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
         (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)) %>%
   mutate(med = ifelse(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1, 1, 0)) %>% 
   select(person_id, med)
 
 df <- selected_patients %>%
-  left_join(Wide_main_dataset, by = "person_id") %>% 
+  left_join(Wide_main_dataset_nondiabete, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
 
@@ -6813,13 +6841,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.bf154359-0b0c-4dc7-8e5c-1a8412423268"),
-    prop_score_sglt_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.e1e9b921-6d26-4069-83ad-8fdfedc24b5c")
-)
-unnamed <- function(prop_score_sglt_met_controlled_covid_nd) {
-    
 }
 
