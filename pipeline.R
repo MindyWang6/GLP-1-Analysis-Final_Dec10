@@ -1794,7 +1794,7 @@ prop_score_sema_met_controlled_covid_data_nd <- function(Height_weight_bmi_long_
   
   selected_columns <- c(
     "person_id", "date", "avg_weight", "med", 
-    "earliest_metformin_date", "earliest_tirzepatide_date", 
+    "earliest_metformin_date", "earliest_semaglutide_date", 
     "subclass", "COVID_first_poslab_or_diagnosis_date", 
     "sex", "ANY_HIV"
   )
