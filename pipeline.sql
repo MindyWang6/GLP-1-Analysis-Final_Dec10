@@ -860,3 +860,10 @@ SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.d51c4e93-9ea5-4ef6-8f57-2a0627fe92d6"),
+    data_full_sql_nd=Input(rid="ri.foundry.main.dataset.31afa71b-9ec0-4e09-8194-6d279b4cedd7")
+)
+SELECT *
+FROM data_full_sql_nd
+
