@@ -2400,6 +2400,48 @@ return(match_data)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.e1e9b921-6d26-4069-83ad-8fdfedc24b5c"),
+    Height_weight_wide_nd=Input(rid="ri.foundry.main.dataset.6b9f9461-9baa-4f09-b37f-b6fe3849e96c"),
+    Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
+)
+prop_score_sglt_met_controlled_covid_nd <- function(Height_weight_wide_nd, Wide_main_dataset_nondiabete) {
+    library(dplyr)
+    library(MatchIt)
+    library(cobalt)
+    library(tidyr)
+    library(ggplot2)
+
+selected_patients <- Height_weight_wide %>%
+  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)) %>%
+  mutate(med = ifelse(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1, 1, 0)) %>% 
+  select(person_id, med)
+
+df <- selected_patients %>%
+  left_join(Wide_main_dataset, by = "person_id") %>% 
+  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+
+m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
+                 data = df, method = "nearest", ratio = 1)
+
+print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE)+ theme(
+            axis.text.x = element_text(size = 14),
+            axis.text.y = element_text(size = 14),
+            axis.title.x = element_text(size = 16),
+            axis.title.y = element_text(size = 16),
+            plot.title = element_text(size = 18, face = "bold"),
+            legend.text = element_text(size = 14),
+            legend.title = element_text(size = 15)
+          ))
+          
+match_data <- match.data(m.out)
+
+return(match_data)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.a603850c-064f-4787-851f-1690a93a9576"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -6771,13 +6813,5 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
 print(p)
 
 return(coef_df)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.9e1d5e35-6a39-49c2-8e4a-4fde2637093e"),
-    Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66")
-)
-unnamed <- function(Height_weight_bmi_long_nd) {
-    
 }
 
