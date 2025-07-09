@@ -6773,3 +6773,11 @@ print(p)
 return(coef_df)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.9e1d5e35-6a39-49c2-8e4a-4fde2637093e"),
+    Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66")
+)
+unnamed <- function(Height_weight_bmi_long_nd) {
+    
+}
+
