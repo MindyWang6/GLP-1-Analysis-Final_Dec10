@@ -2232,17 +2232,17 @@ return(match_data)
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.bf154359-0b0c-4dc7-8e5c-1a8412423268"),
+    Output(rid="ri.foundry.main.dataset.b8b9f50d-2e27-4fd6-b3bc-c2e8aacf5220"),
     Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
-    prop_score_sema_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.81ab969a-43f6-40ea-8eea-a7b01e025253")
+    prop_score_sglt_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.e1e9b921-6d26-4069-83ad-8fdfedc24b5c")
 )
-prop_score_sglt_met_controlled_covid_data_nd <- function(Height_weight_bmi_long_nd,prop_score_sema_met_controlled_covid_nd) {
+prop_score_sglt_met_controlled_covid_data_nd <- function(Height_weight_bmi_long_nd,prop_score_sglt_met_controlled_covid_nd) {
   
     library(dplyr)
 
   dat_visit_date <- Height_weight_bmi_long_nd
   
-  prop_score_sema_met_controlled_covid <- prop_score_sema_met_controlled_covid_nd %>%
+  prop_score_sglt_met_controlled_covid <- prop_score_sglt_met_controlled_covid_nd %>%
     left_join(dat_visit_date, by = "person_id")
   
   selected_columns <- c(
@@ -2252,10 +2252,10 @@ prop_score_sglt_met_controlled_covid_data_nd <- function(Height_weight_bmi_long_
     "sex", "ANY_HIV"
   )
   
-  prop_score_sema_met_controlled_covid <- prop_score_sema_met_controlled_covid %>%
+  prop_score_sglt_met_controlled_covid <- prop_score_sglt_met_controlled_covid %>%
     select(all_of(selected_columns))
   
-  return(prop_score_sema_met_controlled_covid)
+  return(prop_score_sglt_met_controlled_covid)
   
 }
 
