@@ -561,13 +561,13 @@ FROM prop_score_sglt_met_controlled_covid_male_nonhiv_data
 SELECT
   h.person_id,
   h.date,
-  w.earliest_SGLT_2_date AS start_date,
+  w.earliest_metformin_date AS start_date,
   h.avg_weight,
-DATEDIFF(h.date, w.earliest_SGLT_2_date) AS days_from_start
+DATEDIFF(h.date, w.earliest_metformin_date) AS days_from_start
 FROM Height_weight_bmi_long h
 JOIN Met_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
-  AND w.earliest_SGLT_2_date IS NOT NULL
+  AND w.earliest_metformin_date IS NOT NULL
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86"),
