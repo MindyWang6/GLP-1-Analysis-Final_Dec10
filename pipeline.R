@@ -7087,16 +7087,15 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02"),
-    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e"),
     tir_joined_data=Input(rid="ri.foundry.main.dataset.1682ff0d-f5e6-426a-9e5f-3f66c4403fe5")
 )
-tir_responder_flag <- function(Tir_nr, Height_weight_bmi_long, tir_joined_data) {
+tir_responder_flag <- function(Tir_nr, tir_joined_data) {
   library(dplyr)
   library(tidyr)
   
   joined <- tir_joined_data
-  med_data <- Tir_nr %>% mutate(start_date = as.Date(!!sym("earliest_tirzepatide_date")))
+  med_data <- Tir_nr %>% mutate(start_date = earliest_tirzepatide_date)
 
   # Compute weight before and after for each window
   compute_response <- function(df, months) {
