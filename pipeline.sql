@@ -935,3 +935,10 @@ JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.d8027a6b-2019-473a-9873-611b37b47081"),
+    Sema_nr=Input(rid="ri.foundry.main.dataset.00d4f203-f402-4e75-8960-dd5110faaa99")
+)
+SELECT *
+FROM Sema_nr
+
