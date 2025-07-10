@@ -947,7 +947,7 @@ SELECT
   h.avg_weight,
 DATEDIFF(h.date, w.earliest_SGLT_2_date) AS days_from_start
 FROM Height_weight_bmi_long h
-JOIN FROM Sglt_nr w ON h.person_id = w.person_id
+JOIN Sglt_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_SGLT_2_date IS NOT NULL
 
