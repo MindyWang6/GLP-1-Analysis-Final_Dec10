@@ -7180,3 +7180,11 @@ unnamed <- function() {
     
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.cb0ec099-cd03-4d5d-bca6-a1abfab70830"),
+    sglt_joined_data=Input(rid="ri.foundry.main.dataset.8de093d9-0fd0-41d6-bd3a-07242c4a05a1")
+)
+unnamed_1 <- function(sglt_joined_data) {
+    
+}
+
