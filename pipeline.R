@@ -7093,6 +7093,7 @@ return(coef_df)
 tir_responder_flag <- function(Tir_nr, Height_weight_bmi_long) {
   library(dplyr)
   library(tidyr)
+  
   long_data <- Height_weight_bmi_long %>% filter(person_id %in% Tir_nr$person_id) %>% mutate(date = as.Date(date))
   med_data <- Tir_nr %>% mutate(start_date = as.Date(!!sym("earliest_tirzepatide_date")))
 
