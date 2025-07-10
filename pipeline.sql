@@ -554,6 +554,21 @@ SELECT
 FROM prop_score_sglt_met_controlled_covid_male_nonhiv_data
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.e7e8d0e3-9f5f-461d-ad14-99d171d4d2ba"),
+    met_responder_flag=Input(rid="ri.foundry.main.dataset.ca460653-417c-42e3-a7bc-8015119de15b"),
+    sema_responder_flag=Input(rid="ri.foundry.main.dataset.0c2e504a-e81e-40f4-ad88-44ba7db0aa9a"),
+    sglt_responder_flag=Input(rid="ri.foundry.main.dataset.e54b3fd1-e6bf-4d79-8fca-882dced2bd5e"),
+    tir_responder_flag=Input(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02")
+)
+SELECT person_id, month3_responder, 'tir' AS med_group FROM tir_responder_flag
+UNION ALL
+SELECT person_id, month3_responder, 'sema' AS med_group FROM sema_responder_flag
+UNION ALL
+SELECT person_id, month3_responder, 'sglt' AS med_group FROM sglt_responder_flag
+UNION ALL
+SELECT person_id, month3_responder, 'met' AS med_group FROM met_responder_flag ;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.024846c4-49d2-42f6-aba3-795945adce7b"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Met_nr=Input(rid="ri.foundry.main.dataset.6af625ca-599c-436b-91b7-7341bbbc6a49")
@@ -982,11 +997,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.bc77bf66-0128-417e-a576-ac088aee308a"),
-    tir_responder_flag=Input(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02")
-)
-SELECT *
-FROM tir_responder_flag
 
