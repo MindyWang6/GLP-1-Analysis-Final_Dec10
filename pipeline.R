@@ -4177,6 +4177,50 @@ return(coef_df)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.0c2e504a-e81e-40f4-ad88-44ba7db0aa9a"),
+    Sema_nr=Input(rid="ri.foundry.main.dataset.00d4f203-f402-4e75-8960-dd5110faaa99"),
+    sema_joined_data=Input(rid="ri.foundry.main.dataset.25156821-e976-460b-b326-f65a62a5e68d")
+)
+sema_responder_flag <- function(Sema_nr, sema_joined_data) {
+  library(dplyr)
+  library(tidyr)
+  
+  joined <- sema_joined_data
+  med_data <- Sema_nr %>% mutate(start_date = earliest_tirzepatide_date)
+
+  # Compute weight before and after for each window
+  compute_response <- function(df, months) {
+    target_day <- months * 30.44
+    response_df <- df %>%
+      filter(between(days_from_start, -365, 365)) %>%
+      group_by(person_id) %>%
+      summarise(
+        before_weight = avg_weight[which.max(date[days_from_start <= 0])],
+        after_weight = avg_weight[which.min(abs(days_from_start - target_day))],
+        .groups = "drop"
+      ) %>%
+      mutate(
+        !!paste0("month", months, "_responder") := (after_weight - before_weight)/before_weight * 100 <= -5
+      ) %>%
+      select(person_id, ends_with("_responder"))
+    
+    return(response_df)
+  }
+
+  # Generate all flags
+  responses <- list(
+    compute_response(joined, 3),
+    compute_response(joined, 6),
+    compute_response(joined, 12)
+  )
+
+  # Merge all flags and return
+  full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
+
+  return(med_data %>% left_join(full_flags, by = "person_id"))
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.9ccc87c9-94f2-4a39-8851-97252348370d"),
     prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
 )
@@ -7133,14 +7177,6 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
     Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
 unnamed <- function() {
-    
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.923b2223-5771-4dd7-ac2c-5e5f8d8af3ae"),
-    tir_responder_flag=Input(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02")
-)
-unnamed_1 <- function(tir_responder_flag) {
     
 }
 
