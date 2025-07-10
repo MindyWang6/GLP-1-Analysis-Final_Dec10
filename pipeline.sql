@@ -929,7 +929,7 @@ SELECT
   h.date,
   w.earliest_tirzepatide_date AS start_date,
   h.avg_weight,
-  (h.date - w.earliest_tirzepatide_date) AS days_from_start
+DATEDIFF(h.date, w.earliest_tirzepatide_date) AS days_from_start
 FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
