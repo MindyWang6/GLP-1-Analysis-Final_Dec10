@@ -370,6 +370,23 @@ dat_full <- function(prop_score_tir_met, prop_score_sema_met, prop_score_sglt_me
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.a7884fbf-5f05-45b3-a6ed-3546455a8d59"),
+    Medication_long=Input(rid="ri.foundry.main.dataset.0ef15a9d-c6fa-47b5-b065-c6cab3c0f84f")
+)
+long_nd <- function(Medication_long) {
+    library(dplyr)
+
+ person_ids_only_zero_DIA <- Medication_long %>%
+  group_by(person_id) %>%
+  summarise(all_zero = all(DIA == 0, na.rm = TRUE)) %>%
+  filter(all_zero) %>% 
+  select(person_id)
+
+ return(person_ids_only_zero_DIA) 
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.ca460653-417c-42e3-a7bc-8015119de15b"),
     Met_nr=Input(rid="ri.foundry.main.dataset.6af625ca-599c-436b-91b7-7341bbbc6a49"),
     met_joined_data=Input(rid="ri.foundry.main.dataset.024846c4-49d2-42f6-aba3-795945adce7b")
@@ -7352,14 +7369,6 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
     Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
 unnamed <- function() {
-    
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.4569f5f5-2bd3-49af-b79b-cfdb5f794f38"),
-    Medication_long=Input(rid="ri.foundry.main.dataset.0ef15a9d-c6fa-47b5-b065-c6cab3c0f84f")
-)
-unnamed_1 <- function(Medication_long) {
     
 }
 
