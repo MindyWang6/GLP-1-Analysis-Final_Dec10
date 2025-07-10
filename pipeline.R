@@ -7088,21 +7088,15 @@ return(coef_df)
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
-    Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e")
+    Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e"),
+    tir_joined_data=Input(rid="ri.foundry.main.dataset.1682ff0d-f5e6-426a-9e5f-3f66c4403fe5")
 )
-tir_responder_flag <- function(Tir_nr, Height_weight_bmi_long) {
+tir_responder_flag <- function(Tir_nr, Height_weight_bmi_long, tir_joined_data) {
   library(dplyr)
   library(tidyr)
   
-  long_data <- Height_weight_bmi_long %>% filter(person_id %in% Tir_nr$person_id) %>% mutate(date = as.Date(date))
+  joined <- tir_joined_data
   med_data <- Tir_nr %>% mutate(start_date = as.Date(!!sym("earliest_tirzepatide_date")))
-
-  # Join weight data
-  joined <- med_data %>%
-    select(person_id, start_date) %>%
-    left_join(long_data, by = "person_id") %>%
-    mutate(days_from_start = as.numeric(date - start_date)) %>%
-    filter(!is.na(avg_weight), !is.na(days_from_start))
 
   # Compute weight before and after for each window
   compute_response <- function(df, months) {
