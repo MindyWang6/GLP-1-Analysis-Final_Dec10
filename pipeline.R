@@ -7129,3 +7129,11 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
   return(med_data %>% left_join(full_flags, by = "person_id"))
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.2da2414a-3cc3-4755-ae0b-ffb8f67f21e4"),
+    tir_responder_flag=Input(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02")
+)
+unnamed <- function(tir_responder_flag) {
+    
+}
+
