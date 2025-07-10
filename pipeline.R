@@ -308,11 +308,12 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee"),
-    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30"),
+    long_med_nd=Input(rid="ri.foundry.main.dataset.914243b8-757a-45cd-9e42-5399e346b171")
 )
-Wide_main_dataset_nondiabete <- function(Wide_main_dataset) {
+Wide_main_dataset_nondiabete <- function(Wide_main_dataset, long_med_nd) {
     library(dplyr)
-    new_data <- Wide_main_dataset %>% filter(MAX_CCI ==0 )
+    new_data <- Wide_main_dataset %>% filter(person_id%in% long_med_nd$person_id)
     return(new_data)
 }
 
