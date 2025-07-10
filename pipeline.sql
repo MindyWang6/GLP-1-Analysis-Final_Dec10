@@ -560,13 +560,13 @@ FROM prop_score_sglt_met_controlled_covid_male_nonhiv_data
     sglt_responder_flag=Input(rid="ri.foundry.main.dataset.e54b3fd1-e6bf-4d79-8fca-882dced2bd5e"),
     tir_responder_flag=Input(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02")
 )
-SELECT person_id, month3_responder, 'tir' AS med_group FROM tir_responder_flag
+SELECT ., 'tir' AS med_group FROM tir_responder_flag
 UNION ALL
-SELECT person_id, month3_responder, 'sema' AS med_group FROM sema_responder_flag
+SELECT ., 'sema' AS med_group FROM sema_responder_flag
 UNION ALL
-SELECT person_id, month3_responder, 'sglt' AS med_group FROM sglt_responder_flag
+SELECT ., 'sglt' AS med_group FROM sglt_responder_flag
 UNION ALL
-SELECT person_id, month3_responder, 'met' AS med_group FROM met_responder_flag ;
+SELECT ., 'met' AS med_group FROM met_responder_flag ;
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.024846c4-49d2-42f6-aba3-795945adce7b"),
