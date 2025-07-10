@@ -106,7 +106,7 @@ Non_responder_data <- function(processed_data) {
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
-Prop_score_tir_nr <- function(Height_weight_wide, Wide_main_dataset) {
+Tir_nr <- function(Height_weight_wide, Wide_main_dataset) {
     library(dplyr)
     library(tidyr)
 
@@ -7086,10 +7086,50 @@ return(coef_df)
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.bec56f37-ed1e-4bdd-b8cc-25cf2ee7004e"),
-    Prop_score_tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e")
+    Output(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e")
 )
-unnamed <- function(Prop_score_tir_nr) {
+tir_responder_flag <- function(Prop_score_tir_nr, Height_weight_bmi_long, med_name) {
+  long_data <- Height_weight_bmi_long %>% filter(person_id %in% Prop_score_tir_nr) %>% mutate(date = as.Date(date))
+  med_data <- Prop_score_tir_nr %>% mutate(start_date = as.Date(!!sym("earliest_tirzepatide_date")))
+
+  # Join weight data
+  joined <- med_data %>%
+    select(person_id, start_date) %>%
+    left_join(long_data, by = "person_id") %>%
+    mutate(days_from_start = as.numeric(date - start_date)) %>%
+    filter(!is.na(avg_weight), !is.na(days_from_start))
+
+  # Compute weight before and after for each window
+  compute_response <- function(df, months) {
+    target_day <- months * 30.44
+    response_df <- df %>%
+      filter(between(days_from_start, -365, 365)) %>%
+      group_by(person_id) %>%
+      summarise(
+        before_weight = avg_weight[which.max(date[days_from_start < 0])],
+        after_weight = avg_weight[which.min(abs(days_from_start - target_day))],
+        .groups = "drop"
+      ) %>%
+      mutate(
+        !!paste0("month", months, "_responder") := (after_weight - before_weight)/before_weight * 100 <= -5
+      ) %>%
+      select(person_id, ends_with("_responder"))
     
+    return(response_df)
+  }
+
+  # Generate all flags
+  responses <- list(
+    compute_response(joined, 3),
+    compute_response(joined, 6),
+    compute_response(joined, 12)
+  )
+
+  # Merge all flags and return
+  full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
+
+  return(med_data %>% left_join(full_flags, by = "person_id"))
 }
 
