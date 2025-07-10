@@ -3349,7 +3349,7 @@ responder_model <- function(data_responder_flag) {
     library(tidyr)
     library(dplyr)
 
-    data_responder_flag <- data_responder_flag %>% mutate(med = relevel(med, ref = "met"), month3_responder = ifelse(month3_responder == TRUE, 1, 0))
+    data_responder_flag <- data_responder_flag %>% mutate(med = relevel(as.factor(med), ref = "met"), month3_responder = ifelse(month3_responder == TRUE, 1, 0))
 
     model <- glm(month3_responder ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI + med, data = data_responder_flag, family = binomial(link = "logit")
 )
