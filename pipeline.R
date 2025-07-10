@@ -7090,9 +7090,11 @@ return(coef_df)
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e")
 )
-tir_responder_flag <- function(Tir_nr, Height_weight_bmi_long, med_name) {
-  long_data <- Height_weight_bmi_long %>% filter(person_id %in% Prop_score_tir_nr) %>% mutate(date = as.Date(date))
-  med_data <- Prop_score_tir_nr %>% mutate(start_date = as.Date(!!sym("earliest_tirzepatide_date")))
+tir_responder_flag <- function(Tir_nr, Height_weight_bmi_long) {
+  library(dplyr)
+  library(tidyr)
+  long_data <- Height_weight_bmi_long %>% filter(person_id %in% Tir_nr$person_id) %>% mutate(date = as.Date(date))
+  med_data <- Tir_nr %>% mutate(start_date = as.Date(!!sym("earliest_tirzepatide_date")))
 
   # Join weight data
   joined <- med_data %>%
