@@ -7129,15 +7129,3 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
   return(med_data %>% left_join(full_flags, by = "person_id"))
 }
 
-@transform_pandas(
-    Output(rid="ri.foundry.main.dataset.0d6b4b88-9fee-44ee-b6cf-266ff7dbb3b9"),
-    tir_responder_flag=Input(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02")
-)
-unnamed <- function(tir_responder_flag) {
-    library(tidyr)
-    library(dplyr)
-    summary<- tir_responder_flag %>% group_by(month3_responder, month6_responder, month12_responder) %>% summarize(total_ppl = n())
-
-    return(summary)
-}
-
