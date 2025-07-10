@@ -919,3 +919,10 @@ SELECT *
 FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.effae488-c754-4d50-a772-aacb592e7d3d"),
+    Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e")
+)
+SELECT *
+FROM Tir_nr
+
