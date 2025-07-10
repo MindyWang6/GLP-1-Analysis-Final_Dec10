@@ -920,6 +920,22 @@ FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.25156821-e976-460b-b326-f65a62a5e68d"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    Sema_nr=Input(rid="ri.foundry.main.dataset.00d4f203-f402-4e75-8960-dd5110faaa99")
+)
+SELECT
+  h.person_id,
+  h.date,
+  w.earliest_tirzepatide_date AS start_date,
+  h.avg_weight,
+DATEDIFF(h.date, w.earliest_tirzepatide_date) AS days_from_start
+FROM Height_weight_bmi_long h
+JOIN Sema_nr w ON h.person_id = w.person_id
+WHERE h.avg_weight IS NOT NULL
+  AND w.earliest_tirzepatide_date IS NOT NULL
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.1682ff0d-f5e6-426a-9e5f-3f66c4403fe5"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e")
@@ -934,11 +950,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.d8027a6b-2019-473a-9873-611b37b47081"),
-    Sema_nr=Input(rid="ri.foundry.main.dataset.00d4f203-f402-4e75-8960-dd5110faaa99")
-)
-SELECT *
-FROM Sema_nr
 
