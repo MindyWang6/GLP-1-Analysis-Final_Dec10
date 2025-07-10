@@ -5684,6 +5684,50 @@ return(coef_df)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.e54b3fd1-e6bf-4d79-8fca-882dced2bd5e"),
+    Sglt_nr=Input(rid="ri.foundry.main.dataset.6894d2a2-73a4-4da6-8c4d-d388e8286cce"),
+    sglt_joined_data=Input(rid="ri.foundry.main.dataset.8de093d9-0fd0-41d6-bd3a-07242c4a05a1")
+)
+sglt_responder_flag <- function(Sglt_nr, sglt_joined_data) {
+  library(dplyr)
+  library(tidyr)
+  
+  joined <- sglt_joined_data
+  med_data <- Sglt_nr %>% mutate(start_date = earliest_semaglutide_date)
+
+  # Compute weight before and after for each window
+  compute_response <- function(df, months) {
+    target_day <- months * 30.44
+    response_df <- df %>%
+      filter(between(days_from_start, -365, 365)) %>%
+      group_by(person_id) %>%
+      summarise(
+        before_weight = avg_weight[which.max(date[days_from_start <= 0])],
+        after_weight = avg_weight[which.min(abs(days_from_start - target_day))],
+        .groups = "drop"
+      ) %>%
+      mutate(
+        !!paste0("month", months, "_responder") := (after_weight - before_weight)/before_weight * 100 <= -5
+      ) %>%
+      select(person_id, ends_with("_responder"))
+    
+    return(response_df)
+  }
+
+  # Generate all flags
+  responses <- list(
+    compute_response(joined, 3),
+    compute_response(joined, 6),
+    compute_response(joined, 12)
+  )
+
+  # Merge all flags and return
+  full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
+
+  return(med_data %>% left_join(full_flags, by = "person_id"))
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.b41795db-7472-4b88-9932-3a8448827944"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
@@ -7177,14 +7221,6 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
     Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
 unnamed <- function() {
-    
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.cb0ec099-cd03-4d5d-bca6-a1abfab70830"),
-    sglt_joined_data=Input(rid="ri.foundry.main.dataset.8de093d9-0fd0-41d6-bd3a-07242c4a05a1")
-)
-unnamed_1 <- function(sglt_joined_data) {
     
 }
 
