@@ -7104,7 +7104,7 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
       filter(between(days_from_start, -365, 365)) %>%
       group_by(person_id) %>%
       summarise(
-        before_weight = avg_weight[which.max(date[days_from_start < 0])],
+        before_weight = avg_weight[which.max(date[days_from_start <= 0])],
         after_weight = avg_weight[which.min(abs(days_from_start - target_day))],
         .groups = "drop"
       ) %>%
