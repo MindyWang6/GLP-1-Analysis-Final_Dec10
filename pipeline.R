@@ -102,6 +102,33 @@ Non_responder_data <- function(processed_data) {
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+Prop_score_tir_nr <- function(Height_weight_wide, Wide_main_dataset) {
+    library(dplyr)
+    library(tidyr)
+
+selected_patients <- Height_weight_wide %>%
+  filter(#(weight_before_metformin == 1 & weight_after_metformin == 1) #|
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1) #|
+        #(weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
+        #(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)
+        ) %>%
+  mutate(med = "tir") %>% 
+  select(person_id, med)
+
+df <- selected_patients %>%
+  left_join(Wide_main_dataset, by = "person_id") %>% 
+  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+
+return(df)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.d7ac0bfe-92f5-4167-a66f-035143df62d6"),
     Weight_COVID=Input(rid="ri.foundry.main.dataset.ddb37185-0fc9-4b40-8cfb-025d036dd2e0")
 )
@@ -2292,12 +2319,12 @@ prop_score_sema_nr <- function(Height_weight_wide, Wide_main_dataset) {
     library(tidyr)
 
 selected_patients <- Height_weight_wide %>%
-  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+  filter(#(weight_before_metformin == 1 & weight_after_metformin == 1) |
         #(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1) |
         (weight_before_semaglutide == 1 & weight_after_semaglutide == 1) #|
         #(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)
         ) %>%
-  mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, "sema", "met")) %>% 
+  mutate(med = "sema") %>% 
   select(person_id, med)
 
 df <- selected_patients %>%
@@ -3213,33 +3240,6 @@ print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FA
 match_data <- match.data(m.out)
 
 return(match_data)
-
-}
-
-@transform_pandas(
-    Output(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e"),
-    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
-    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
-)
-prop_score_tir_nr <- function(Height_weight_wide, Wide_main_dataset) {
-    library(dplyr)
-    library(tidyr)
-
-selected_patients <- Height_weight_wide %>%
-  filter((weight_before_metformin == 1 & weight_after_metformin == 1) #|
-        #(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1) #|
-        #(weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
-        #(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)
-        ) %>%
-  mutate(med = "tir") %>% 
-  select(person_id, med)
-
-df <- selected_patients %>%
-  left_join(Wide_main_dataset, by = "person_id") %>% 
-  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
-
-return(df)
 
 }
 
