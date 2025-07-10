@@ -1840,7 +1840,7 @@ prop_score_nr <- function(Height_weight_wide, Wide_main_dataset) {
 
 selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
-        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)|
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1) |
         (earliest_semaglutide_date == 1 & earliest_semaglutide_date == 1) |
         (earliest_SGLT_2_date == 1 & earliest_SGLT_2_date == 1)) %>%
   mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, "tir", ifelse(earliest_semaglutide_date == 1 & earliest_semaglutide_date == 1, "sema", ifelse(earliest_SGLT_2_date == 1 & earliest_SGLT_2_date == 1, "sglt", "met")))) %>% 
