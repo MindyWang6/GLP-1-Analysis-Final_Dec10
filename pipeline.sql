@@ -927,13 +927,13 @@ WHERE relative_time BETWEEN -12 AND 12
 SELECT
   h.person_id,
   h.date,
-  w.earliest_tirzepatide_date AS start_date,
+  w.earliest_semaglutide_date AS start_date,
   h.avg_weight,
-DATEDIFF(h.date, w.earliest_tirzepatide_date) AS days_from_start
+DATEDIFF(h.date, w.earliest_semaglutide_date) AS days_from_start
 FROM Height_weight_bmi_long h
 JOIN Sema_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
-  AND w.earliest_tirzepatide_date IS NOT NULL
+  AND w.earliest_semaglutide_date IS NOT NULL
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.1682ff0d-f5e6-426a-9e5f-3f66c4403fe5"),
