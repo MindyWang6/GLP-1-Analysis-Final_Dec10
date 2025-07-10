@@ -983,3 +983,10 @@ JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.bc77bf66-0128-417e-a576-ac088aee308a"),
+    tir_responder_flag=Input(rid="ri.foundry.main.dataset.b706f6b4-2278-45f7-aa3f-6b9e6473ec02")
+)
+SELECT *
+FROM tir_responder_flag
+
