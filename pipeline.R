@@ -4186,7 +4186,7 @@ sema_responder_flag <- function(Sema_nr, sema_joined_data) {
   library(tidyr)
   
   joined <- sema_joined_data
-  med_data <- Sema_nr %>% mutate(start_date = earliest_tirzepatide_date)
+  med_data <- Sema_nr %>% mutate(start_date = earliest_semaglutide_date)
 
   # Compute weight before and after for each window
   compute_response <- function(df, months) {

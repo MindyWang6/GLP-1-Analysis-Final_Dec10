@@ -555,6 +555,7 @@ FROM prop_score_sglt_met_controlled_covid_male_nonhiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.024846c4-49d2-42f6-aba3-795945adce7b"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Met_nr=Input(rid="ri.foundry.main.dataset.6af625ca-599c-436b-91b7-7341bbbc6a49")
 )
 SELECT
