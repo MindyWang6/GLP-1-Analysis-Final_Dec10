@@ -3371,6 +3371,35 @@ return(odds_ratio_med_only)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.4327d394-5928-49eb-9311-5e25f30316b5"),
+    data_responder_flag=Input(rid="ri.foundry.main.dataset.e7e8d0e3-9f5f-461d-ad14-99d171d4d2ba")
+)
+responder_model12 <- function(data_responder_flag) {
+    library(tidyr)
+    library(dplyr)
+
+    data_responder_flag <- data_responder_flag %>% mutate(med = relevel(as.factor(med), ref = "met"), month3_responder = ifelse(month3_responder == TRUE, 1, 0))
+
+    model <- glm(month12_responder ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI + med, data = data_responder_flag, family = binomial(link = "logit")
+)
+or <- exp(coef(model))
+ci <- exp(confint(model))
+
+odds_ratio_df <- data.frame(
+  term = names(or),
+  OR = round(or, 3),
+  CI_lower = round(ci[, 1], 3),
+  CI_upper = round(ci[, 2], 3)
+)
+
+odds_ratio_med_only <- odds_ratio_df %>%
+  dplyr::filter(grepl("^med", term))
+
+return(odds_ratio_med_only)
+  
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.e34eba0b-a6bc-4cf5-8f8a-d40b7c1352ef"),
     data_responder_flag=Input(rid="ri.foundry.main.dataset.e7e8d0e3-9f5f-461d-ad14-99d171d4d2ba")
 )
@@ -7323,14 +7352,6 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
     Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
 unnamed <- function() {
-    
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.67380b8a-ee6b-447b-9a66-64fd1edd97e6"),
-    data_responder_flag=Input(rid="ri.foundry.main.dataset.e7e8d0e3-9f5f-461d-ad14-99d171d4d2ba")
-)
-unnamed_1 <- function(data_responder_flag) {
     
 }
 
