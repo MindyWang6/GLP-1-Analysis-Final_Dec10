@@ -379,7 +379,7 @@ met_responder_flag <- function(Met_nr, met_joined_data) {
   library(tidyr)
   
   joined <- met_joined_data
-  med_data <- Met_nr %>% mutate(start_date = earliest_semaglutide_date)
+  med_data <- Met_nr %>% mutate(start_date = earliest_metformin_date)
 
   # Compute weight before and after for each window
   compute_response <- function(df, months) {
