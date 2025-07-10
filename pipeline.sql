@@ -554,6 +554,21 @@ SELECT
 FROM prop_score_sglt_met_controlled_covid_male_nonhiv_data
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.024846c4-49d2-42f6-aba3-795945adce7b"),
+    Met_nr=Input(rid="ri.foundry.main.dataset.6af625ca-599c-436b-91b7-7341bbbc6a49")
+)
+SELECT
+  h.person_id,
+  h.date,
+  w.earliest_SGLT_2_date AS start_date,
+  h.avg_weight,
+DATEDIFF(h.date, w.earliest_SGLT_2_date) AS days_from_start
+FROM Height_weight_bmi_long h
+JOIN Met_nr w ON h.person_id = w.person_id
+WHERE h.avg_weight IS NOT NULL
+  AND w.earliest_SGLT_2_date IS NOT NULL
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.156d66b6-afaf-4016-b26c-954f83fe0f86"),
     data_full_sql=Input(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f")
 )
@@ -966,19 +981,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.cd387d17-0985-4207-af2c-f8416395542f"),
-    Met_nr=Input(rid="ri.foundry.main.dataset.6af625ca-599c-436b-91b7-7341bbbc6a49")
-)
-SELECT
-  h.person_id,
-  h.date,
-  w.earliest_SGLT_2_date AS start_date,
-  h.avg_weight,
-DATEDIFF(h.date, w.earliest_SGLT_2_date) AS days_from_start
-FROM Height_weight_bmi_long h
-JOIN FROM Met_nr w ON h.person_id = w.person_id
-WHERE h.avg_weight IS NOT NULL
-  AND w.earliest_SGLT_2_date IS NOT NULL
 
