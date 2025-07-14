@@ -399,7 +399,6 @@ met_responder_flag <- function(Met_nr, met_joined_data) {
   joined <- met_joined_data
   med_data <- Met_nr %>% mutate(start_date = earliest_metformin_date)
 
-  # Compute weight before and after for each window
   compute_response <- function(df, months) {
     target_day <- months * 30.44
     response_df <- df %>%
@@ -418,14 +417,12 @@ met_responder_flag <- function(Met_nr, met_joined_data) {
     return(response_df)
   }
 
-  # Generate all flags
   responses <- list(
     compute_response(joined, 3),
     compute_response(joined, 6),
     compute_response(joined, 12)
   )
 
-  # Merge all flags and return
   full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
 
   return(med_data %>% left_join(full_flags, by = "person_id"))
@@ -3425,7 +3422,7 @@ responder_model6 <- function(data_responder_flag) {
     library(tidyr)
     library(dplyr)
 
-    data_responder_flag <- data_responder_flag %>% mutate(med = relevel(as.factor(med), ref = "met"), month3_responder = ifelse(month3_responder == TRUE, 1, 0))
+    data_responder_flag <- data_responder_flag %>% mutate(med = relevel(as.factor(med), ref = "met"), month3_responder = ifelse(month3_responder == TRUE, 0, 1))
 
     model <- glm(month6_responder ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI + med, data = data_responder_flag, family = binomial(link = "logit")
 )
@@ -4337,7 +4334,6 @@ sema_responder_flag <- function(Sema_nr, sema_joined_data) {
   joined <- sema_joined_data
   med_data <- Sema_nr %>% mutate(start_date = earliest_semaglutide_date)
 
-  # Compute weight before and after for each window
   compute_response <- function(df, months) {
     target_day <- months * 30.44
     response_df <- df %>%
@@ -4356,14 +4352,12 @@ sema_responder_flag <- function(Sema_nr, sema_joined_data) {
     return(response_df)
   }
 
-  # Generate all flags
   responses <- list(
     compute_response(joined, 3),
     compute_response(joined, 6),
     compute_response(joined, 12)
   )
 
-  # Merge all flags and return
   full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
 
   return(med_data %>% left_join(full_flags, by = "person_id"))
@@ -5844,7 +5838,6 @@ sglt_responder_flag <- function(Sglt_nr, sglt_joined_data) {
   joined <- sglt_joined_data
   med_data <- Sglt_nr %>% mutate(start_date = earliest_SGLT_2_date)
 
-  # Compute weight before and after for each window
   compute_response <- function(df, months) {
     target_day <- months * 30.44
     response_df <- df %>%
@@ -5863,14 +5856,12 @@ sglt_responder_flag <- function(Sglt_nr, sglt_joined_data) {
     return(response_df)
   }
 
-  # Generate all flags
   responses <- list(
     compute_response(joined, 3),
     compute_response(joined, 6),
     compute_response(joined, 12)
   )
 
-  # Merge all flags and return
   full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
 
   return(med_data %>% left_join(full_flags, by = "person_id"))
@@ -7334,7 +7325,6 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
   joined <- tir_joined_data
   med_data <- Tir_nr %>% mutate(start_date = earliest_tirzepatide_date)
 
-  # Compute weight before and after for each window
   compute_response <- function(df, months) {
     target_day <- months * 30.44
     response_df <- df %>%
@@ -7353,14 +7343,12 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
     return(response_df)
   }
 
-  # Generate all flags
   responses <- list(
     compute_response(joined, 3),
     compute_response(joined, 6),
     compute_response(joined, 12)
   )
 
-  # Merge all flags and return
   full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
 
   return(med_data %>% left_join(full_flags, by = "person_id"))
