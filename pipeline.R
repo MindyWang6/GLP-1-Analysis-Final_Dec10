@@ -164,7 +164,25 @@ return(df)
     Wide_main_dataset_dia=Input(rid="ri.foundry.main.dataset.deb4f794-8bdf-4aff-a894-96e8efe2dac7")
 )
 Table1_diabetes <- function(Wide_main_dataset_dia) {
-    
+     library(dplyr)
+     
+  med_groups <- list(
+    Tirzepatide = !is.na(Wide_main_dataset_dia$earliest_tirzepatide_date),
+    Semaglutide = !is.na(Wide_main_dataset_dia$earliest_semaglutide_date),
+    Metformin = !is.na(Wide_main_dataset_dia$earliest_metformin_date),
+    SGLT2 = !is.na(Wide_main_dataset_dia$earliest_SGLT_2_date)
+  )
+
+  type1_counts <- sapply(med_groups, function(filter) {
+    sum(Wide_main_dataset_dia[filter, ""] == "FEMALE", na.rm = TRUE)
+  })
+  female_percentages <- round(100 * female_counts / sapply(med_groups, function(filter) sum(filter)), 1)
+
+  male_counts <- sapply(med_groups, function(filter) {
+    sum(Wide_main_dataset_dia[filter, "sex"] == "MALE", na.rm = TRUE)
+  })
+  male_percentages <- round(100 * male_counts / sapply(med_groups, function(filter) sum(filter)), 1)
+
 }
 
 @transform_pandas(
@@ -298,7 +316,10 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 )
 Wide_main_dataset_dia <- function(Wide_main_dataset, long_med_dia) {
     library(dplyr)
-    new_data <- Wide_main_dataset %>% filter(person_id%in% long_med_dia$person_id)
+   
+   new_data <- Wide_main_dataset %>%
+    left_join(long_med_dia, by = "person_id")
+
     return(new_data)
 }
 
