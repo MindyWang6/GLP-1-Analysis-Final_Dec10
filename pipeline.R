@@ -406,6 +406,47 @@ met_responder_flag <- function(Met_nr, met_joined_data) {
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.b268c46e-cf26-4d49-a0a6-1b07cd396247"),
+    Met_nr=Input(rid="ri.foundry.main.dataset.6af625ca-599c-436b-91b7-7341bbbc6a49"),
+    met_joined_data=Input(rid="ri.foundry.main.dataset.024846c4-49d2-42f6-aba3-795945adce7b")
+)
+met_responder_predict_flag <- function(Met_nr, met_joined_data) {
+  library(dplyr)
+  library(tidyr)
+
+  joined <- met_joined_data
+  med_data <- Met_nr %>% mutate(start_date = earliest_metformin_date)
+
+  compute_response_window <- function(df, months) {
+    max_day <- months * 30.44
+    df %>%
+      filter(days_from_start >= 0) %>%
+      group_by(person_id) %>%
+      summarise(
+        min_weight = min(avg_weight[days_from_start <= max_day], na.rm = TRUE),
+        last_weight = avg_weight[which.max(date)],
+        .groups = "drop"
+      ) %>%
+      mutate(
+        !!paste0("month", months, "_responder") :=
+          (last_weight - min_weight) / last_weight >= 0.05
+      ) %>%
+      select(person_id, ends_with("_responder"))
+  }
+
+  responses <- list(
+    compute_response_window(joined, 3),
+    compute_response_window(joined, 6),
+    compute_response_window(joined, 12)
+  )
+
+  full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
+
+  result <- med_data %>% left_join(full_flags, by = "person_id")
+  return(result)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.1cbfdec5-0ff0-4ee9-b823-6b7acacab6d3"),
     processed_data_female_hiv=Input(rid="ri.foundry.main.dataset.665569cb-ccb9-41b5-a91c-66bc5249b625")
 )
@@ -7415,14 +7456,6 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
     Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
 unnamed <- function() {
-    
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.26836273-6196-431d-83ce-40211ea88147"),
-    Met_nr=Input(rid="ri.foundry.main.dataset.6af625ca-599c-436b-91b7-7341bbbc6a49")
-)
-unnamed_1 <- function(Met_nr) {
     
 }
 
