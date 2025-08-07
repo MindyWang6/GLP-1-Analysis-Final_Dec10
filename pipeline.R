@@ -284,6 +284,17 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.deb4f794-8bdf-4aff-a894-96e8efe2dac7"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30"),
+    long_med_dia=Input(rid="ri.foundry.main.dataset.dc8e5bc5-e9c0-4d20-918e-4cf8e3f5da9d")
+)
+Wide_main_dataset_dia <- function(Wide_main_dataset, long_med_dia) {
+    library(dplyr)
+    new_data <- Wide_main_dataset %>% filter(person_id%in% long_med_nd$person_id)
+    return(new_data)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30"),
     long_med_nd=Input(rid="ri.foundry.main.dataset.914243b8-757a-45cd-9e42-5399e346b171")
@@ -7558,10 +7569,10 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.8e67d1af-81e3-4f0e-b29d-0b7a31bc5f52"),
-    long_med_dia=Input(rid="ri.foundry.main.dataset.dc8e5bc5-e9c0-4d20-918e-4cf8e3f5da9d")
+    Output(rid="ri.vector.main.execute.e6945c0e-4577-4550-8600-84240e5f1acf"),
+    Wide_main_dataset_dia=Input(rid="ri.foundry.main.dataset.deb4f794-8bdf-4aff-a894-96e8efe2dac7")
 )
-unnamed <- function(long_med_dia) {
+unnamed <- function(Wide_main_dataset_dia) {
     
 }
 
