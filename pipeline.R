@@ -244,8 +244,7 @@ selected_patients <- Height_weight_wide %>%
         #(weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
         #(weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)
         ) %>%
-  mutate(med = "tir") %>% 
-  select(person_id, med)
+  mutate(med = "tir")
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id")
