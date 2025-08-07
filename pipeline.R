@@ -7130,7 +7130,7 @@ tir_responder_model6 <- function(tir_responder_predict_flag) {
   
   tir_responder_predict_flag <- tir_responder_predict_flag %>%
     mutate(month6_nonresponder = ifelse(month6_responder == TRUE, 0, 1)) %>% 
-    filter(sex %in% c("FEMALE", "MALE"), race_ethniticy !="Unknown")
+    filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown")
   
   model <- glm(
     month6_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
