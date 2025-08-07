@@ -992,7 +992,7 @@ SELECT
     h.date,
     h.avg_weight,
     p.med,
-    p.earliest_metformin_date,
+    p.earliest_semaglutide_date,
     p.earliest_tirzepatide_date,
     p.subclass,
     p.COVID_first_poslab_or_diagnosis_date,
