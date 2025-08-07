@@ -4661,7 +4661,7 @@ sema_responder_predict_flag <- function(Sema_nr, sema_joined_data) {
     Output(rid="ri.foundry.main.dataset.c9fbade2-629d-4e48-8ef2-04389ae3e50b"),
     prop_score_sema_tir_controlled_covid_hivP_data=Input(rid="ri.foundry.main.dataset.81a3df82-28b8-4a56-ad17-e3763c94caad")
 )
-sema_tir_effect_model_controlled_covid <- function(prop_score_sema_tir_controlled_covid_hivP_data) {
+sema_tir_effect_model_controlled_covid_hivP <- function(prop_score_sema_tir_controlled_covid_hivP_data) {
   library(dplyr)
   library(ggplot2)
   library(lme4)
