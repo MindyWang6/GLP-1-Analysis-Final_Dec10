@@ -160,6 +160,21 @@ return(df)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.975b4ecb-7fc3-469e-ac33-a56f3315bdb7"),
+    Data_responder_predict_flag=Input(rid="ri.foundry.main.dataset.a3734361-bdc4-4749-b3fa-3327e5eedf62")
+)
+Tabel1_nonrespond <- function(Data_responder_predict_flag) {
+    library(dplyr)
+    table1 <- Data_responder_predict_flag %>% 
+    group_by(med) %>% 
+    summarize(
+        non_respond = n() - sum(month12_responder),
+        non_respond_percent = round(non_respond/n()*100,1)
+    )
+    return(table1)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.1b428422-d263-40f5-93b2-521ab461db97"),
     Wide_main_dataset_dia=Input(rid="ri.foundry.main.dataset.deb4f794-8bdf-4aff-a894-96e8efe2dac7")
 )
@@ -7593,12 +7608,5 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
 
   result <- med_data %>% left_join(full_flags, by = "person_id")
   return(result)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.f0c207b3-3f98-49ae-84ae-b5748d21cc81")
-)
-unnamed <- function() {
-    
 }
 
