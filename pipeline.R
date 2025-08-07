@@ -2599,7 +2599,7 @@ return(match_data)
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.ecd77bc4-eccd-458e-a7c5-a4eb67239588"),
+    Output(rid="ri.foundry.main.dataset.76527b66-9e71-4db7-b882-25b9a2d9a808"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
@@ -2610,8 +2610,9 @@ prop_score_sema_tir_controlled_covid <- function(Height_weight_wide, Wide_main_d
     library(tidyr)
     library(ggplot2)
 
+#sema is the reference
 selected_patients <- Height_weight_wide %>%
-  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+  filter((weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
         (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)) %>%
   mutate(med = ifelse(weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1, 1, 0)) %>% 
   select(person_id, med)
