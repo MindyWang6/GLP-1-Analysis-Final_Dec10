@@ -572,7 +572,7 @@ SELECT * FROM met_responder_flag ;
     Output(rid="ri.foundry.main.dataset.dc8e5bc5-e9c0-4d20-918e-4cf8e3f5da9d"),
     Medication_long=Input(rid="ri.foundry.main.dataset.0ef15a9d-c6fa-47b5-b065-c6cab3c0f84f")
 )
-SELECT DISTINCT person_id
+SELECT DISTINCT person_id, DIA
 FROM Medication_long
 WHERE DIA IN (1, 2);
 
