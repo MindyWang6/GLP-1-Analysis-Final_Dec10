@@ -6299,7 +6299,9 @@ selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
         (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)|
         (weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
-        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1))
+        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)) %>% 
+        select(person_id) %>% 
+        distinct(person_id)
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>%
