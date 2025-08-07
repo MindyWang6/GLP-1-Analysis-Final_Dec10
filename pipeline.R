@@ -2599,7 +2599,7 @@ return(match_data)
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
-prop_score_sema_tir_controlled_covid <- function(Height_weight_wide, Wide_main_dataset) {
+prop_score_sema_tir_controlled_covid_hivP <- function(Height_weight_wide, Wide_main_dataset) {
     library(dplyr)
     library(MatchIt)
     library(cobalt)
@@ -2615,6 +2615,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
+ filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & ANY_HIV == 1) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
