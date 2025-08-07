@@ -983,6 +983,27 @@ FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.81a3df82-28b8-4a56-ad17-e3763c94caad"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_tir_controlled_covid_hivP=Input(rid="ri.foundry.main.dataset.76527b66-9e71-4db7-b882-25b9a2d9a808")
+)
+SELECT 
+    p.person_id,
+    h.date,
+    h.avg_weight,
+    p.med,
+    p.earliest_metformin_date,
+    p.earliest_tirzepatide_date,
+    p.subclass,
+    p.COVID_first_poslab_or_diagnosis_date,
+    p.sex,
+    p.ANY_HIV
+
+FROM prop_score_sema_tir_controlled_covid_hivP AS P
+LEFT JOIN Height_weight_bmi_long AS h
+    ON p.person_id = h.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.25156821-e976-460b-b326-f65a62a5e68d"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Sema_nr=Input(rid="ri.foundry.main.dataset.00d4f203-f402-4e75-8960-dd5110faaa99")
@@ -1029,25 +1050,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.baaf5fbb-07f7-4c67-b81b-ce090660da02"),
-    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
-    prop_score_sema_tir_controlled_covid_hivP=Input(rid="ri.foundry.main.dataset.76527b66-9e71-4db7-b882-25b9a2d9a808")
-)
-SELECT 
-    p.person_id,
-    h.date,
-    h.avg_weight,
-    p.med,
-    p.earliest_metformin_date,
-    p.earliest_tirzepatide_date,
-    p.subclass,
-    p.COVID_first_poslab_or_diagnosis_date,
-    p.sex,
-    p.ANY_HIV
-
-FROM prop_score_sema_tir_controlled_covid_hivP AS P
-LEFT JOIN Height_weight_bmi_long AS h
-    ON p.person_id = h.person_id;
 
