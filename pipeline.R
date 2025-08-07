@@ -346,13 +346,23 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.deb4f794-8bdf-4aff-a894-96e8efe2dac7"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30"),
     long_med_dia=Input(rid="ri.foundry.main.dataset.dc8e5bc5-e9c0-4d20-918e-4cf8e3f5da9d")
 )
-Wide_main_dataset_dia <- function(Wide_main_dataset, long_med_dia) {
+Wide_main_dataset_dia <- function(Wide_main_dataset, long_med_dia, Height_weight_wide) {
     library(dplyr)
-   
-   new_data <- Wide_main_dataset %>%
+    
+   selected_patients <- Height_weight_wide %>%
+  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)|
+        (weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
+        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1))
+
+df <- selected_patients %>%
+  left_join(Wide_main_dataset, by = "person_id")
+
+   new_data <- df %>%
     left_join(long_med_dia, by = "person_id")
 
     return(new_data)
@@ -2190,7 +2200,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
     filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
-    drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+    drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -2260,7 +2270,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==1) %>% 
-    drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+    drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -2302,7 +2312,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==0) %>% 
-    drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+    drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -2643,7 +2653,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -2713,7 +2723,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==1) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -2755,7 +2765,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==0) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -3096,7 +3106,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)
 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
@@ -3167,7 +3177,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==1) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -3209,7 +3219,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==0) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -3251,7 +3261,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "MALE" & ANY_HIV==1) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
