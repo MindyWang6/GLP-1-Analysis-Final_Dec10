@@ -4288,6 +4288,39 @@ sema_responder_flag <- function(Sema_nr, sema_joined_data) {
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.7d2936fc-6c78-4ae1-bcc8-90436b3ebc50"),
+    sema_responder_predict_flag=Input(rid="ri.foundry.main.dataset.cd860d36-2cd3-43a2-812e-05aa361b9d06")
+)
+sema_responder_model3 <- function(sema_responder_predict_flag) {
+  library(tidyr)
+  library(dplyr)
+  
+  sema_responder_predict_flag <- sema_responder_predict_flag %>%
+    mutate(month3_nonresponder = ifelse(month3_responder == TRUE, 0, 1)) %>% 
+    filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown")
+  
+  model <- glm(
+    month3_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    data = sema_responder_predict_flag,
+    family = binomial(link = "logit")
+  )
+  
+  or <- exp(coef(model))
+  ci <- exp(confint(model))
+  print(or)
+  print(ci)
+  odds_ratio_df <- data.frame(
+    term = names(or),
+    OR = round(or, 3),
+    CI_lower = round(ci[, 1], 3),
+    CI_upper = round(ci[, 2], 3),
+    row.names = NULL
+  )
+  
+  return(odds_ratio_df)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.cd860d36-2cd3-43a2-812e-05aa361b9d06"),
     Sema_nr=Input(rid="ri.foundry.main.dataset.00d4f203-f402-4e75-8960-dd5110faaa99"),
     sema_joined_data=Input(rid="ri.foundry.main.dataset.25156821-e976-460b-b326-f65a62a5e68d")
@@ -7268,7 +7301,7 @@ unnamed <- function() {
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.1488f7f0-9e09-442d-8c43-3ae2ae690936"),
+    Output(rid="ri.vector.main.execute.c8ebe538-2b4a-419a-b7dc-2111ff33479b"),
     sema_responder_predict_flag=Input(rid="ri.foundry.main.dataset.cd860d36-2cd3-43a2-812e-05aa361b9d06")
 )
 unnamed_1 <- function(sema_responder_predict_flag) {
