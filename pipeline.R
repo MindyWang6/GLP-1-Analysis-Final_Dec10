@@ -7121,6 +7121,39 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.0fdf3cea-aa76-42aa-a095-2a0d206c1845"),
+    tir_responder_predict_flag=Input(rid="ri.foundry.main.dataset.08272c78-5029-4e20-83d0-e82036bcbd76")
+)
+tir_responder_model3 <- function(tir_responder_predict_flag) {
+  library(tidyr)
+  library(dplyr)
+  
+  tir_responder_predict_flag <- tir_responder_predict_flag %>%
+    mutate(month3_nonresponder = ifelse(month3_responder == TRUE, 0, 1)) %>% 
+    filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown")
+  
+  model <- glm(
+    month3_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    data = tir_responder_predict_flag,
+    family = binomial(link = "logit")
+  )
+  
+  or <- exp(coef(model))
+  ci <- exp(confint(model))
+  print(or)
+  print(ci)
+  odds_ratio_df <- data.frame(
+    term = names(or),
+    OR = round(or, 3),
+    CI_lower = round(ci[, 1], 3),
+    CI_upper = round(ci[, 2], 3),
+    row.names = NULL
+  )
+  
+  return(odds_ratio_df)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.2320ce15-050b-44d4-aadd-75acaff864a0"),
     tir_responder_predict_flag=Input(rid="ri.foundry.main.dataset.08272c78-5029-4e20-83d0-e82036bcbd76")
 )
@@ -7198,14 +7231,6 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
     Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
 unnamed <- function() {
-    
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.d8bc1c2c-0893-4fc4-a94a-c70365995888"),
-    tir_responder_predict_flag=Input(rid="ri.foundry.main.dataset.08272c78-5029-4e20-83d0-e82036bcbd76")
-)
-unnamed_1 <- function(tir_responder_predict_flag) {
     
 }
 
