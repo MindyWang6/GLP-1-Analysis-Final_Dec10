@@ -180,12 +180,12 @@ Table1_diabetes <- function(Wide_main_dataset_dia) {
     matrix(NA, nrow = length(variables), ncol = length(medication_groups))
   )
 
-  med_groups <- list(
-    Tirzepatide = !is.na(Wide_main_dataset_dia$earliest_tirzepatide_date),
-    Semaglutide = !is.na(Wide_main_dataset_dia$earliest_semaglutide_date),
-    Metformin = !is.na(Wide_main_dataset_dia$earliest_metformin_date),
-    SGLT2 = !is.na(Wide_main_dataset_dia$earliest_SGLT_2_date)
-  )
+ med_groups <- list(
+  Tirzepatide = (Wide_main_dataset_dia$weight_before_tirzepatide == 1 & df$weight_after_tirzepatide == 1),
+  Semaglutide = (Wide_main_dataset_dia$weight_before_semaglutide == 1 & df$weight_after_semaglutide == 1),
+  Metformin   = (Wide_main_dataset_dia$weight_before_metformin == 1 & df$weight_after_metformin == 1),
+  SGLT2       = (Wide_main_dataset_dia$weight_before_SGLT_2 == 1 & df$weight_after_SGLT_2 == 1)
+)
 
   count_type <- function(df, filter, type) {
     df %>%
