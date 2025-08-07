@@ -255,6 +255,29 @@ return(df)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.4d8c5cf6-fce0-4af0-ae32-409c957e1d69"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+Total_nr <- function(Height_weight_wide, Wide_main_dataset) {
+    library(dplyr)
+    library(tidyr)
+
+selected_patients <- Height_weight_wide %>%
+  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1) |
+        (weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
+        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)
+        ) 
+
+df <- selected_patients %>%
+  left_join(Wide_main_dataset, by = "person_id")
+  
+return(df)
+
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.d7ac0bfe-92f5-4167-a66f-035143df62d6"),
     Weight_COVID=Input(rid="ri.foundry.main.dataset.ddb37185-0fc9-4b40-8cfb-025d036dd2e0")
 )
@@ -7638,12 +7661,5 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
 
   result <- med_data %>% left_join(full_flags, by = "person_id")
   return(result)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.bd164080-8f01-45e8-80e9-c96cb4d3210b")
-)
-unnamed <- function() {
-    
 }
 
