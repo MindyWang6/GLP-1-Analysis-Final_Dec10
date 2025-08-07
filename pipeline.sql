@@ -1015,3 +1015,9 @@ JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.c8c1b6cb-1d0c-4876-9811-c895b048ce40")
+)
+SELECT *
+FROM 
+
