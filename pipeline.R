@@ -165,7 +165,13 @@ return(df)
 )
 Table1_diabetes <- function(Wide_main_dataset_dia) {
      library(dplyr)
-     
+variables = c("type1","type2")
+medication_groups <- c("Overall", "Tirzepatide", "Semaglutide", "Metformin", "SGLT2")
+
+empty_table1 <- data.frame(
+    Variable = variables,
+    matrix(NA, nrow = length(variables), ncol = length(medication_groups))
+  )
   med_groups <- list(
     Tirzepatide = !is.na(Wide_main_dataset_dia$earliest_tirzepatide_date),
     Semaglutide = !is.na(Wide_main_dataset_dia$earliest_semaglutide_date),
@@ -174,16 +180,29 @@ Table1_diabetes <- function(Wide_main_dataset_dia) {
   )
 
   type1_counts <- sapply(med_groups, function(filter) {
-    sum(Wide_main_dataset_dia[filter, ""] == "FEMALE", na.rm = TRUE)
+    sum(Wide_main_dataset_dia[filter, "DIA"] == 1, na.rm = TRUE)
   })
-  female_percentages <- round(100 * female_counts / sapply(med_groups, function(filter) sum(filter)), 1)
+  type1_percentages <- round(100 * type1_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
-  male_counts <- sapply(med_groups, function(filter) {
-    sum(Wide_main_dataset_dia[filter, "sex"] == "MALE", na.rm = TRUE)
+  type2_counts <- sapply(med_groups, function(filter) {
+    sum(Wide_main_dataset_dia[filter, "DIA"] == 2, na.rm = TRUE)
   })
-  male_percentages <- round(100 * male_counts / sapply(med_groups, function(filter) sum(filter)), 1)
+  type2_percentages <- round(100 * type2_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
+  empty_table1[1, 3:6] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
+  empty_table1[2, 3:6] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
+
+  type1_count_overall <- sum(overall_data$sex == "FEMALE", na.rm = TRUE)
+  type1_percentage_overall <- round(100 * type1_count_overall / nrow(overall_data), 1)
+
+  type2_count_overall <- sum(overall_data$sex == "MALE", na.rm = TRUE)
+  type2_percentage_overall <- round(100 * type2_count_overall / nrow(overall_data), 1)
+
+  empty_table1[1, 2] <- paste(type1_count_overall, " (", type1_percentage_overall, "%)", sep = "")
+  empty_table1[2, 2] <- paste(type2_count_overall, " (", type2_percentage_overall, "%)", sep = "")
 }
+
+return(empty_table1)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e"),
