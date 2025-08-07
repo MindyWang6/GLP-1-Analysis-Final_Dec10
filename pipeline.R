@@ -181,10 +181,10 @@ Table1_diabetes <- function(Wide_main_dataset_dia) {
   )
 
  med_groups <- list(
-  Tirzepatide = (Wide_main_dataset_dia$weight_before_tirzepatide == 1 & df$weight_after_tirzepatide == 1),
-  Semaglutide = (Wide_main_dataset_dia$weight_before_semaglutide == 1 & df$weight_after_semaglutide == 1),
-  Metformin   = (Wide_main_dataset_dia$weight_before_metformin == 1 & df$weight_after_metformin == 1),
-  SGLT2       = (Wide_main_dataset_dia$weight_before_SGLT_2 == 1 & df$weight_after_SGLT_2 == 1)
+  Tirzepatide = (Wide_main_dataset_dia$weight_before_tirzepatide == 1 & Wide_main_dataset_dia$weight_after_tirzepatide == 1),
+  Semaglutide = (Wide_main_dataset_dia$weight_before_semaglutide == 1 & Wide_main_dataset_dia$weight_after_semaglutide == 1),
+  Metformin   = (Wide_main_dataset_dia$weight_before_metformin == 1 & Wide_main_dataset_dia$weight_after_metformin == 1),
+  SGLT2       = (Wide_main_dataset_dia$weight_before_SGLT_2 == 1 & Wide_main_dataset_dia$weight_after_SGLT_2 == 1)
 )
 
   count_type <- function(df, filter, type) {
