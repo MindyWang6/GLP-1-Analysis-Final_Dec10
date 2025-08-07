@@ -3430,7 +3430,6 @@ sema_effect_model <- function(prop_score_sema_met_data) {
     library(lme4)
     library(splines2)
 
-# filter out sglt and met gropus
 data <- prop_score_sema_met_data %>% filter(is.na(avg_weight)== F)
 
 summary <- data %>% 
@@ -3445,7 +3444,6 @@ summarize(
 )
 print(summary)
 
-# Create relative time variable for both sglt and met groups
 data$relative_time <- with(data, ifelse(med == 1 & !is.na(earliest_semaglutide_date),
                                         as.numeric((date - earliest_semaglutide_date) / 30),
                                  ifelse(med == 0 & !is.na(earliest_metformin_date),
@@ -3453,43 +3451,34 @@ data$relative_time <- with(data, ifelse(med == 1 & !is.na(earliest_semaglutide_d
                                         NA))) 
                                         
 
-# Select longitudinal data 12 months before the treatment started
 data <- data %>% filter(relative_time <=12 & relative_time >=-12) # goes back to max 12 months ago
 
-# Ensure  relative_time are correctly formatted
 data$relative_time <- as.numeric(data$relative_time)
 data$med <- as.factor(data$med)
 
-# Create spline terms to test for changes in effect over time
-# Capture changes at 3 and 6 months (3*30 and 6*30 days)
 data$spline_term_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 
-# Mixed-effects model to assess changes in body weight after medicine started
 model <- lmer(avg_weight ~ 
-                med * relative_time  +  # Interaction between med and relative time
+                med * relative_time  + 
                 spline_term_0 + 
-                spline_term_3 +  # Spline term for change at 3 months
-                spline_term_6 +  # Spline term for change at 6 months
-                (1 | person_id/subclass),  # Random effects for person_id and subclass
+                spline_term_3 +  
+                spline_term_6 +  
+                (1 | person_id/subclass),  
               data = data)
 
-# Print the model summary
 print(summary(model))
 
-# Extract coefficients and 95% CI
 coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
@@ -3497,14 +3486,11 @@ coef_df <- data.frame(
   `CI Upper` = conf_intervals[4:10, 2]
 )
 
-# Print fitted models
-# Step 1: Create a new dataset for predictions
-# Generate a sequence of relative times for plotting
 new_data <- expand.grid(
-  person_id = 1,  # Example: using one ID for illustration
+  person_id = 1,  
   subclass = unique(data$subclass)[1],
-  relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
-  med = c(0,1)             # Both meds
+  relative_time = seq(-12, 12, by = 1),
+  med = c(0,1)  
 ) %>% 
 mutate(
     person_id = ifelse(med ==0, person_id, 2)
@@ -3513,22 +3499,18 @@ mutate(
     med= as.factor(med)
 )
 
-# Capture changes at 3 and 6 months (3*30 and 6*30 days)
 new_data$spline_term_0 <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 new_data$spline_term_3 <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 new_data$spline_term_6 <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 
-# Step 2: Predict the fitted values from the model
 new_data$med = as.factor(new_data$med)
 new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-# Step 3: Add categorical labels for clarity
 new_data <- new_data %>%
   mutate(
     med_label = ifelse(med == "1", "sema", "Met")
   )
 
-# Step 4: Plot the results
 p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_label)) +
   geom_line(size = 1) +
   labs(
@@ -3544,9 +3526,6 @@ p <- ggplot(new_data, aes(x = relative_time, y = fitted_values, color = med_labe
     legend.text = element_text(size = 9)
   ) +
   scale_color_manual(values = c("sema" = "blue", "Met" = "green"))
-
-# Print the exploratory picture
-#p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
 
 print(p)
 
@@ -7354,6 +7333,14 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
     Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
 unnamed <- function() {
+    
+}
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.eda85408-554f-4a17-9a24-6267252c3160"),
+    sema_joined_data=Input(rid="ri.foundry.main.dataset.25156821-e976-460b-b326-f65a62a5e68d")
+)
+unnamed_1 <- function(sema_joined_data) {
     
 }
 
