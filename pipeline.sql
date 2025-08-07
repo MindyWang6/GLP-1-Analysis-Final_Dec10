@@ -984,6 +984,7 @@ WHERE relative_time BETWEEN -12 AND 12
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.5c1336b5-670b-4c7e-a394-7044ba5a2f7a"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sema_tir_controlled_covid_hivN=Input(rid="ri.foundry.main.dataset.43ef3152-d0c3-4beb-b12a-d1ba2f135db3")
 )
 SELECT 
