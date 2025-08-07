@@ -999,7 +999,7 @@ SELECT
     p.sex,
     p.ANY_HIV
 
-FROM prop_score_sema_tir_controlled_covid_hivP AS P
+FROM prop_score_sema_tir_controlled_covid_hivP AS p
 LEFT JOIN Height_weight_bmi_long AS h
     ON p.person_id = h.person_id;
 
