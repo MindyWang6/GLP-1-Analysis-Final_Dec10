@@ -7310,16 +7310,50 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
+    Output(rid="ri.foundry.main.dataset.08272c78-5029-4e20-83d0-e82036bcbd76"),
+    Tir_nr=Input(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e"),
+    tir_joined_data=Input(rid="ri.foundry.main.dataset.1682ff0d-f5e6-426a-9e5f-3f66c4403fe5")
 )
-unnamed <- function() {
-    
+tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
+  library(dplyr)
+  library(tidyr)
+
+  joined <- tir_joined_data
+  med_data <- Tir_nr %>% mutate(start_date = earliest_tirzepatide_date)
+
+  compute_response_window <- function(df, months) {
+    max_day <- months * 30.44
+    df %>%
+      filter(days_from_start >= 0) %>%
+      group_by(person_id) %>%
+      summarise(
+        min_weight = min(avg_weight[days_from_start <= max_day], na.rm = TRUE),
+        last_weight = avg_weight[which.max(date)],
+        .groups = "drop"
+      ) %>%
+      mutate(
+        !!paste0("month", months, "_responder") :=
+          (last_weight - min_weight) / last_weight >= 0.05
+      ) %>%
+      select(person_id, ends_with("_responder"))
+  }
+
+  responses <- list(
+    compute_response_window(joined, 3),
+    compute_response_window(joined, 6),
+    compute_response_window(joined, 12)
+  )
+
+  full_flags <- Reduce(function(x, y) full_join(x, y, by = "person_id"), responses)
+
+  result <- med_data %>% left_join(full_flags, by = "person_id")
+  return(result)
 }
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.d3b65c86-1d54-45be-89a1-b6eeea44e2d9")
+    Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
 )
-unnamed_1 <- function() {
+unnamed <- function() {
     
 }
 
