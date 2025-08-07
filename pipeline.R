@@ -6341,12 +6341,12 @@ print(nrow(df))
 
   empty_table1[1, 2] <- nrow(overall_data)
 
-  med_groups <- list(
-    Tirzepatide = !is.na(df$earliest_tirzepatide_date),
-    Semaglutide = !is.na(df$earliest_semaglutide_date),
-    Metformin = !is.na(df$earliest_metformin_date),
-    SGLT2 = !is.na(df$earliest_SGLT_2_date)
-  )
+med_groups <- list(
+  Tirzepatide = (df$weight_before_tirzepatide == 1 & df$weight_after_tirzepatide == 1),
+  Semaglutide = (df$weight_before_semaglutide == 1 & df$weight_after_semaglutide == 1),
+  Metformin   = (df$weight_before_metformin == 1 & df$weight_after_metformin == 1),
+  SGLT2       = (df$weight_before_SGLT_2 == 1 & df$weight_after_SGLT_2 == 1)
+)
   for (i in 1:4) {
     empty_table1[1, 2+i] <- sum(med_groups[i][[1]])  
   }
