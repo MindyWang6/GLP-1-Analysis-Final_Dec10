@@ -569,6 +569,14 @@ UNION ALL
 SELECT * FROM met_responder_flag ;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.dc8e5bc5-e9c0-4d20-918e-4cf8e3f5da9d"),
+    Medication_long=Input(rid="ri.foundry.main.dataset.0ef15a9d-c6fa-47b5-b065-c6cab3c0f84f")
+)
+SELECT DISTINCT person_id
+FROM Medication_long
+WHERE DIA IN (1, 2);
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.914243b8-757a-45cd-9e42-5399e346b171"),
     Medication_long=Input(rid="ri.foundry.main.dataset.0ef15a9d-c6fa-47b5-b065-c6cab3c0f84f")
 )
@@ -1006,13 +1014,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.a6ada059-5a88-4cdd-8737-8215f32408f1"),
-    Medication_long=Input(rid="ri.foundry.main.dataset.0ef15a9d-c6fa-47b5-b065-c6cab3c0f84f")
-)
-SELECT person_id
-FROM Medication_long
-GROUP BY person_id
-HAVING ANY(DIA = 1 OR MAX(DIA) = 2;
 
