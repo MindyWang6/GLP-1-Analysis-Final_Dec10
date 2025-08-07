@@ -298,7 +298,7 @@ weight_summary <- summarize_weight_data(Height_weight_wide)
 )
 Wide_main_dataset_dia <- function(Wide_main_dataset, long_med_dia) {
     library(dplyr)
-    new_data <- Wide_main_dataset %>% filter(person_id%in% long_med_nd$person_id)
+    new_data <- Wide_main_dataset %>% filter(person_id%in% long_med_dia$person_id)
     return(new_data)
 }
 
