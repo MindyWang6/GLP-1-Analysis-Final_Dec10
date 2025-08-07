@@ -7557,10 +7557,3 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
   return(result)
 }
 
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.2e3d8dd1-fa42-45c0-91fe-7b1038a46f72")
-)
-unnamed <- function() {
-    
-}
-

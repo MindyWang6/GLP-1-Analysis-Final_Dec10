@@ -1011,6 +1011,8 @@ WHERE h.avg_weight IS NOT NULL
     Output(rid="ri.vector.main.execute.a6ada059-5a88-4cdd-8737-8215f32408f1"),
     Medication_long=Input(rid="ri.foundry.main.dataset.0ef15a9d-c6fa-47b5-b065-c6cab3c0f84f")
 )
-SELECT *
+SELECT person_id
 FROM Medication_long
+GROUP BY person_id
+HAVING ANY(DIA = 1 OR MAX(DIA) = 2;
 
