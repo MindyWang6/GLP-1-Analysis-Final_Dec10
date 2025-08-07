@@ -1051,3 +1051,10 @@ JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.d1797bdd-ce4a-4d2f-895f-f3a9395d2b30"),
+    prop_score_sema_tir_controlled_covid_hivN=Input(rid="ri.foundry.main.dataset.43ef3152-d0c3-4beb-b12a-d1ba2f135db3")
+)
+SELECT *
+FROM prop_score_sema_tir_controlled_covid_hivN
+
