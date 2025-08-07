@@ -7267,3 +7267,11 @@ unnamed <- function() {
     
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.1488f7f0-9e09-442d-8c43-3ae2ae690936"),
+    sema_responder_predict_flag=Input(rid="ri.foundry.main.dataset.cd860d36-2cd3-43a2-812e-05aa361b9d06")
+)
+unnamed_1 <- function(sema_responder_predict_flag) {
+    
+}
+
