@@ -21,7 +21,7 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 return(df)
 
@@ -241,8 +241,8 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
   filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
-
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  
+  
 return(df)
 
 }
@@ -3054,7 +3054,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  # Handle missing values
+  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
@@ -6249,10 +6249,20 @@ return(final_summary)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.5b858e9d-2e51-4675-ab94-8446dc3dedd9"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
 )
-table1 <- function(Wide_main_dataset) {
+table1 <- function(Wide_main_dataset, Height_weight_wide) {
  library(dplyr)
+
+selected_patients <- Height_weight_wide %>%
+  filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)|
+        (weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
+        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1))
+
+df <- selected_patients %>%
+  left_join(Wide_main_dataset, by = "person_id")
 
   variables <- c(
     "Total Patients",
@@ -6282,27 +6292,27 @@ table1 <- function(Wide_main_dataset) {
 
   colnames(empty_table1)[-1] <- medication_groups
 
-  overall_data <- Wide_main_dataset %>% mutate(had_COVID = ifelse(is.na(COVID_first_poslab_or_diagnosis_date), 0, 1))
+  overall_data <- df %>% mutate(had_COVID = ifelse(is.na(COVID_first_poslab_or_diagnosis_date), 0, 1))
 
   empty_table1[1, 2] <- nrow(overall_data)
 
   med_groups <- list(
-    Tirzepatide = !is.na(Wide_main_dataset$earliest_tirzepatide_date),
-    Semaglutide = !is.na(Wide_main_dataset$earliest_semaglutide_date),
-    Metformin = !is.na(Wide_main_dataset$earliest_metformin_date),
-    SGLT2 = !is.na(Wide_main_dataset$earliest_SGLT_2_date)
+    Tirzepatide = !is.na(df$earliest_tirzepatide_date),
+    Semaglutide = !is.na(df$earliest_semaglutide_date),
+    Metformin = !is.na(df$earliest_metformin_date),
+    SGLT2 = !is.na(df$earliest_SGLT_2_date)
   )
   for (i in 1:4) {
     empty_table1[1, 2+i] <- sum(med_groups[i][[1]])  
   }
 
   female_counts <- sapply(med_groups, function(filter) {
-    sum(Wide_main_dataset[filter, "sex"] == "FEMALE", na.rm = TRUE)
+    sum(df[filter, "sex"] == "FEMALE", na.rm = TRUE)
   })
   female_percentages <- round(100 * female_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
   male_counts <- sapply(med_groups, function(filter) {
-    sum(Wide_main_dataset[filter, "sex"] == "MALE", na.rm = TRUE)
+    sum(df[filter, "sex"] == "MALE", na.rm = TRUE)
   })
   male_percentages <- round(100 * male_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
@@ -6319,7 +6329,7 @@ table1 <- function(Wide_main_dataset) {
   empty_table1[3, 2] <- paste(male_count_overall, " (", male_percentage_overall, "%)", sep = "")
 
   mean_age <- sapply(med_groups, function(filter) {
-    age_data <- Wide_main_dataset[filter, "current_age"]
+    age_data <- df[filter, "current_age"]
     paste0(round(mean(age_data, na.rm = TRUE), 1), " (", round(quantile(age_data, 0.25, na.rm = TRUE), 1), 
            "-", round(quantile(age_data, 0.75, na.rm = TRUE), 1), ")")
   })
@@ -6330,12 +6340,12 @@ table1 <- function(Wide_main_dataset) {
   age_q3_overall <- round(quantile(overall_data$current_age, 0.75, na.rm = TRUE), 1)
   empty_table1[4, 2] <- paste0(mean_age_overall, " (", age_q1_overall, "-", age_q3_overall, ")")
 
-  race_ethnicity_levels <- unique(Wide_main_dataset$race_ethnicity)
+  race_ethnicity_levels <- unique(df$race_ethnicity)
   race_ethnicity_rows <- length(race_ethnicity_levels)
 
   for (i in 1:race_ethnicity_rows) {
     race_ethnicity_counts <- sapply(med_groups, function(filter) {
-      sum(Wide_main_dataset[filter, "race_ethnicity"] == race_ethnicity_levels[i], na.rm = TRUE)
+      sum(df[filter, "race_ethnicity"] == race_ethnicity_levels[i], na.rm = TRUE)
     })
 
     race_count_overall <- sum(overall_data$race_ethnicity == race_ethnicity_levels[i], na.rm = TRUE)
@@ -6347,7 +6357,7 @@ table1 <- function(Wide_main_dataset) {
   }
   
   bmi_values <- sapply(med_groups, function(filter) {
-    bmi_data <- Wide_main_dataset[filter, "BMI_max_observed_or_calculated"]
+    bmi_data <- df[filter, "BMI_max_observed_or_calculated"]
     paste0(round(mean(bmi_data, na.rm = TRUE), 1), " (", round(quantile(bmi_data, 0.25, na.rm = TRUE), 1), 
            "-", round(quantile(bmi_data, 0.75, na.rm = TRUE), 1), ")")
   })
@@ -6359,7 +6369,7 @@ table1 <- function(Wide_main_dataset) {
   empty_table1[5 + race_ethnicity_rows, 2] <- paste0(bmi_values_overall, " (", bmi_q1_overall, "-", bmi_q3_overall, ")")
 
   max_cci_values <- sapply(med_groups, function(filter) {
-    max_cci_data <- Wide_main_dataset[filter, "MAX_CCI"]
+    max_cci_data <- df[filter, "MAX_CCI"]
     paste0(round(mean(max_cci_data, na.rm = TRUE), 1), " (", round(quantile(max_cci_data, 0.25, na.rm = TRUE), 1), 
            "-", round(quantile(max_cci_data, 0.75, na.rm = TRUE), 1), ")")
   })
@@ -6371,7 +6381,7 @@ table1 <- function(Wide_main_dataset) {
   empty_table1[6 + race_ethnicity_rows, 2] <- paste0(max_cci_values_overall, " (", max_cci_q1_overall, "-", max_cci_q3_overall, ")")
 
   hiv_positive <- sapply(med_groups, function(filter) {
-    hiv_data <- Wide_main_dataset[filter, "ANY_HIV"]
+    hiv_data <- df[filter, "ANY_HIV"]
     count <- sum(hiv_data == 1, na.rm = TRUE)
     percent <- round(100 * count / length(hiv_data), 1)
     paste0(count, " (", percent, "%)")
