@@ -7366,3 +7366,11 @@ unnamed <- function() {
     
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.50c9b831-cd4a-41e6-8fbb-3ba73dc438f3"),
+    sglt_responder_predict_flag=Input(rid="ri.foundry.main.dataset.144f87c0-e8d1-47c1-b3d5-6a660a7f564f")
+)
+unnamed_1 <- function(sglt_responder_predict_flag) {
+    
+}
+
