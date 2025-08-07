@@ -195,29 +195,46 @@ Table1_diabetes <- function(Wide_main_dataset_dia) {
     SGLT2 = !is.na(Wide_main_dataset_dia$earliest_SGLT_2_date)
   )
 
-  type1_counts <- sapply(med_groups, function(filter) {
-    sum(Wide_main_dataset_dia[filter, "DIA"] == 1, na.rm = TRUE)
+  count_type <- function(df, filter, type) {
+    df %>%
+      filter(!!filter, DIA == type) %>%
+      distinct(person_id) %>%
+      nrow()
+  }
+
+  type1_counts <- sapply(med_groups, function(flt) count_type(Wide_main_dataset_dia, flt, 1))
+  type2_counts <- sapply(med_groups, function(flt) count_type(Wide_main_dataset_dia, flt, 2))
+
+total_counts <- sapply(med_groups, function(flt) {
+    Wide_main_dataset_dia %>%
+      filter(!!flt) %>%
+      distinct(person_id) %>%
+      nrow()
   })
-  type1_percentages <- round(100 * type1_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
-  type2_counts <- sapply(med_groups, function(filter) {
-    sum(Wide_main_dataset_dia[filter, "DIA"] == 2, na.rm = TRUE)
-  })
-  type2_percentages <- round(100 * type2_counts / sapply(med_groups, function(filter) sum(filter)), 1)
+  type1_percentages <- round(100 * type1_counts / total_counts, 1)
+  type2_percentages <- round(100 * type2_counts / total_counts, 1)
 
-  empty_table1[1, 3:6] <- paste(type1_counts, " (", type1_percentages, "%)", sep = "")
-  empty_table1[2, 3:6] <- paste(type2_counts, " (", type2_percentages, "%)", sep = "")
+  empty_table1[1, 3:6] <- paste0(type1_counts, " (", type1_percentages, "%)")
+  empty_table1[2, 3:6] <- paste0(type2_counts, " (", type2_percentages, "%)")
+ total_n_overall <- Wide_main_dataset_dia %>%
+    distinct(person_id) %>%
+    nrow()
 
-  type1_count_overall <- sum(Wide_main_dataset_dia$DIA == 1, na.rm = TRUE)
-  type1_percentage_overall <- round(100 * type1_count_overall / nrow(Wide_main_dataset_dia), 1)
+  type1_overall <- Wide_main_dataset_dia %>%
+    filter(DIA == 1) %>%
+    distinct(person_id) %>%
+    nrow()
 
-  type2_count_overall <- sum(Wide_main_dataset_dia$DIA == 2, na.rm = TRUE)
-  type2_percentage_overall <- round(100 * type2_count_overall / nrow(Wide_main_dataset_dia), 1)
+  type2_overall <- Wide_main_dataset_dia %>%
+    filter(DIA == 2) %>%
+    distinct(person_id) %>%
+    nrow()
 
-  empty_table1[1, 2] <- paste(type1_count_overall, " (", type1_percentage_overall, "%)", sep = "")
-  empty_table1[2, 2] <- paste(type2_count_overall, " (", type2_percentage_overall, "%)", sep = "")
-  
-return(empty_table1)
+  empty_table1[1, 2] <- paste0(type1_overall, " (", round(100 * type1_overall / total_n_overall, 1), "%)")
+  empty_table1[2, 2] <- paste0(type2_overall, " (", round(100 * type2_overall / total_n_overall, 1), "%)")
+
+  return(empty_table1)
 }
 
 @transform_pandas(
