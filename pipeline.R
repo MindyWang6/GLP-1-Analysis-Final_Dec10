@@ -6274,6 +6274,8 @@ selected_patients <- Height_weight_wide %>%
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id")
 
+print(nrow(df))
+
   variables <- c(
     "Total Patients",
     "Sex - Female (%)",
