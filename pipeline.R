@@ -420,11 +420,11 @@ met_responder_predict_flag <- function(Met_nr, met_joined_data) {
   compute_response_window <- function(df, months) {
     max_day <- months * 30.44
     df %>%
-      filter(days_from_start >= 0) %>%
+      filter(days_from_start >= 0, days_from_start <= max_day) %>%
       group_by(person_id) %>%
       summarise(
         min_weight = min(avg_weight[days_from_start <= max_day], na.rm = TRUE),
-        last_weight = avg_weight[which.max(date)],
+        last_weight = avg_weight[which.min(abs(days_from_start - 0))],
         .groups = "drop"
       ) %>%
       mutate(
@@ -4302,11 +4302,11 @@ sema_responder_predict_flag <- function(Sema_nr, sema_joined_data) {
   compute_response_window <- function(df, months) {
     max_day <- months * 30.44
     df %>%
-      filter(days_from_start >= 0) %>%
+      filter(days_from_start >= 0, days_from_start <= max_day) %>%
       group_by(person_id) %>%
       summarise(
         min_weight = min(avg_weight[days_from_start <= max_day], na.rm = TRUE),
-        last_weight = avg_weight[which.max(date)],
+        last_weight = avg_weight[which.min(abs(days_from_start - 0))],
         .groups = "drop"
       ) %>%
       mutate(
@@ -5749,11 +5749,11 @@ sglt_responder_predict_flag <- function(Sglt_nr, sglt_joined_data) {
   compute_response_window <- function(df, months) {
     max_day <- months * 30.44
     df %>%
-      filter(days_from_start >= 0) %>%
+      filter(days_from_start >= 0, days_from_start <= max_day) %>%
       group_by(person_id) %>%
       summarise(
         min_weight = min(avg_weight[days_from_start <= max_day], na.rm = TRUE),
-        last_weight = avg_weight[which.max(date)],
+        last_weight = avg_weight[which.min(abs(days_from_start - 0))],
         .groups = "drop"
       ) %>%
       mutate(
