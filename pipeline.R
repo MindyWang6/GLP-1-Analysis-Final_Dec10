@@ -7872,3 +7872,11 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
   return(result)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.50a523c9-4d33-4ddd-a67a-04993e68dbf4"),
+    prop_score_sema_tir_controlled_covid_hivN_data=Input(rid="ri.foundry.main.dataset.5c1336b5-670b-4c7e-a394-7044ba5a2f7a")
+)
+unnamed <- function(prop_score_sema_tir_controlled_covid_hivN_data) {
+    
+}
+
