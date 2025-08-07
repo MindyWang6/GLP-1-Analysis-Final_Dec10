@@ -190,8 +190,8 @@ Table1_diabetes <- function(Wide_main_dataset_dia) {
   })
   type2_percentages <- round(100 * type2_counts / sapply(med_groups, function(filter) sum(filter)), 1)
 
-  empty_table1[1, 3:6] <- paste(female_counts, " (", female_percentages, "%)", sep = "")
-  empty_table1[2, 3:6] <- paste(male_counts, " (", male_percentages, "%)", sep = "")
+  empty_table1[1, 3:6] <- paste(type1_counts, " (", type1_percentages, "%)", sep = "")
+  empty_table1[2, 3:6] <- paste(type2_counts, " (", type2_percentages, "%)", sep = "")
 
   type1_count_overall <- sum(Wide_main_dataset_dia$DIA == 1, na.rm = TRUE)
   type1_percentage_overall <- round(100 * type1_count_overall / nrow(Wide_main_dataset_dia), 1)
