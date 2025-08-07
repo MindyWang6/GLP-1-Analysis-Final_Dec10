@@ -7377,3 +7377,11 @@ unnamed <- function() {
     
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.efad55d2-45a3-4c10-a89e-54c9be853e64"),
+    Sglt_nr=Input(rid="ri.foundry.main.dataset.6894d2a2-73a4-4da6-8c4d-d388e8286cce")
+)
+unnamed_1 <- function(Sglt_nr) {
+    
+}
+
