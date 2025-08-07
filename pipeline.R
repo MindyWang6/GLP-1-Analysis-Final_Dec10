@@ -458,35 +458,29 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
 
   data <- processed_data_female_hiv
 
-  # Save the boundary (range) of relative_time for consistent splines
   time_range <- range(data$relative_time, na.rm = TRUE)
 
-  # Define spline term generator with fixed boundaries
   spline_terms <- function(x, knot, boundary) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
-    return(s[, 1:2])  # Only use first two columns
+    return(s[, 1:2])  
   }
 
-  # Build splines for the original data
   s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
   s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
   s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
   data <- cbind(data, s0, s3, s6)
   spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
     "+ (1 | person_id / subclass)"
   ))
 
-  # Fit the model
   model <- lmer(model_formula, data = data)
   print(summary(model))
 
-  # Coefficient summary
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
 
@@ -497,7 +491,6 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
     `CI Upper` = conf_intervals[4:15, 2]
   )
 
-  # Create new data for prediction
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -511,7 +504,6 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Build splines for new data (using same boundary)
   s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
   s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
   s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
@@ -520,15 +512,13 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict fitted values from fixed effects
   new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-  # Bootstrap CIs using bootMer
-  set.seed(123)  # For reproducibility
+  set.seed(123)  
   boot_results <- bootMer(
     model,
     FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
-    nsim = 100,  # Number of bootstrap replicates
+    nsim = 100,  
     use.u = FALSE,
     type = "parametric",
     parallel = "no"
@@ -538,7 +528,6 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
   new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
   new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
 
-  # Average across COVID status (if needed)
   avg_data <- new_data %>%
     group_by(relative_time, med_group_final) %>%
     summarize(
@@ -554,7 +543,6 @@ model_controlled_covid_multi_med_female_hiv <- function(processed_data_female_hi
       "sglt" = "SGLT2"
     ))
 
-  # Plot
   p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -592,35 +580,29 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
 
   data <- processed_data_female_nonhiv
 
-  # Save the boundary (range) of relative_time for consistent splines
   time_range <- range(data$relative_time, na.rm = TRUE)
 
-  # Define spline term generator with fixed boundaries
   spline_terms <- function(x, knot, boundary) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
-    return(s[, 1:2])  # Only use first two columns
+    return(s[, 1:2])  
   }
 
-  # Build splines for the original data
   s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
   s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
   s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
   data <- cbind(data, s0, s3, s6)
   spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
     "+ (1 | person_id / subclass)"
   ))
 
-  # Fit the model
   model <- lmer(model_formula, data = data)
   print(summary(model))
 
-  # Coefficient summary
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
 
@@ -631,7 +613,6 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
     `CI Upper` = conf_intervals[4:15, 2]
   )
 
-  # Create new data for prediction
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -645,7 +626,6 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Build splines for new data (using same boundary)
   s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
   s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
   s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
@@ -654,15 +634,13 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict fitted values from fixed effects
   new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-  # Bootstrap CIs using bootMer
-  set.seed(123)  # For reproducibility
+  set.seed(123)
   boot_results <- bootMer(
     model,
     FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
-    nsim = 100,  # Number of bootstrap replicates
+    nsim = 100, 
     use.u = FALSE,
     type = "parametric",
     parallel = "no"
@@ -672,7 +650,6 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
   new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
   new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
 
-  # Average across COVID status (if needed)
   avg_data <- new_data %>%
     group_by(relative_time, med_group_final) %>%
     summarize(
@@ -688,7 +665,6 @@ model_controlled_covid_multi_med_female_nonhiv <- function(processed_data_female
       "sglt" = "SGLT2"
     ))
 
-  # Plot
   p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -726,35 +702,29 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
 
   data <- processed_data_male_hiv
 
-  # Save the boundary (range) of relative_time for consistent splines
   time_range <- range(data$relative_time, na.rm = TRUE)
 
-  # Define spline term generator with fixed boundaries
   spline_terms <- function(x, knot, boundary) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
-    return(s[, 1:2])  # Only use first two columns
+    return(s[, 1:2])
   }
 
-  # Build splines for the original data
   s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
   s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
   s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
   data <- cbind(data, s0, s3, s6)
   spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
     "+ (1 | person_id / subclass)"
   ))
 
-  # Fit the model
   model <- lmer(model_formula, data = data)
   print(summary(model))
 
-  # Coefficient summary
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
 
@@ -765,7 +735,6 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
     `CI Upper` = conf_intervals[4:15, 2]
   )
 
-  # Create new data for prediction
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -779,7 +748,6 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Build splines for new data (using same boundary)
   s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
   s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
   s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
@@ -788,15 +756,13 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict fitted values from fixed effects
   new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-  # Bootstrap CIs using bootMer
-  set.seed(123)  # For reproducibility
+  set.seed(123) 
   boot_results <- bootMer(
     model,
     FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
-    nsim = 100,  # Number of bootstrap replicates
+    nsim = 100,
     use.u = FALSE,
     type = "parametric",
     parallel = "no"
@@ -806,7 +772,6 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
   new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
   new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
 
-  # Average across COVID status (if needed)
   avg_data <- new_data %>%
     group_by(relative_time, med_group_final) %>%
     summarize(
@@ -822,7 +787,6 @@ model_controlled_covid_multi_med_male_hiv <- function(processed_data_male_hiv) {
       "sglt" = "SGLT2"
     ))
 
-  # Plot
   p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -860,35 +824,29 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
 
   data <- processed_data_male_nonhiv
 
-  # Save the boundary (range) of relative_time for consistent splines
   time_range <- range(data$relative_time, na.rm = TRUE)
 
-  # Define spline term generator with fixed boundaries
   spline_terms <- function(x, knot, boundary) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
-    return(s[, 1:2])  # Only use first two columns
+    return(s[, 1:2])
   }
 
-  # Build splines for the original data
   s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
   s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
   s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
   data <- cbind(data, s0, s3, s6)
   spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
-  # Model formula
   model_formula <- as.formula(paste(
     "avg_weight ~ COVID_status + med_group_final * relative_time +",
     paste(spline_names, collapse = " + "),
     "+ (1 | person_id / subclass)"
   ))
 
-  # Fit the model
   model <- lmer(model_formula, data = data)
   print(summary(model))
 
-  # Coefficient summary
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
 
@@ -899,7 +857,6 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
     `CI Upper` = conf_intervals[4:15, 2]
   )
 
-  # Create new data for prediction
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -913,7 +870,6 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Build splines for new data (using same boundary)
   s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
   s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
   s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
@@ -922,15 +878,13 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
   colnames(s6_new) <- colnames(s6)
   new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  # Predict fitted values from fixed effects
   new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-  # Bootstrap CIs using bootMer
-  set.seed(123)  # For reproducibility
+  set.seed(123)
   boot_results <- bootMer(
     model,
     FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
-    nsim = 100,  # Number of bootstrap replicates
+    nsim = 100, 
     use.u = FALSE,
     type = "parametric",
     parallel = "no"
@@ -940,7 +894,6 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
   new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
   new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
 
-  # Average across COVID status (if needed)
   avg_data <- new_data %>%
     group_by(relative_time, med_group_final) %>%
     summarize(
@@ -956,7 +909,6 @@ model_controlled_covid_multi_med_male_nonhiv <- function(processed_data_male_non
       "sglt" = "SGLT2"
     ))
 
-  # Plot
   p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
@@ -6345,7 +6297,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   library(lme4)
   library(splines2)
 
-  # Prepare data
   data <- prop_score_tir_met_controlled_covid_data %>% 
     filter(!is.na(avg_weight)) %>% 
     mutate(
@@ -6367,7 +6318,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
     )
   print(summary)
 
-  # Relative time
   data$relative_time <- with(data, ifelse(
     med == 1 & !is.na(earliest_tirzepatide_date),
     as.numeric((date - earliest_tirzepatide_date) / 30),
@@ -6380,7 +6330,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   data$relative_time <- as.numeric(data$relative_time)
   data$med <- as.factor(data$med)
 
-  # Spline terms
   spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
   spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
   spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
@@ -6391,7 +6340,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
 
   data <- cbind(data, spline_0, spline_3, spline_6)
 
-  # Fit model
   model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
                   spline_term_0_1 + spline_term_0_2 +
                   spline_term_3_1 + spline_term_3_2 +
@@ -6400,7 +6348,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
                 data = data)
   print(summary(model))
 
-  # Coefficient table with CIs
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
   matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
@@ -6411,7 +6358,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
     `CI Upper` = conf_intervals[matching_rows, 2]
   )
 
-  # Prediction data
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -6427,7 +6373,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Add spline terms to new_data
   spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
   spline_3_new <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time))
   spline_6_new <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time))
@@ -6438,7 +6383,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
 
   new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
 
-  # Build model matrix manually for predictions
   fixed_formula <- as.formula(
     paste("~ COVID_status + med * relative_time +",
           paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
@@ -6448,7 +6392,6 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   betas <- fixef(model)
   vcov_matrix <- as.matrix(vcov(model))
 
-  # Ensure all model coefficients exist in X
   missing_cols <- setdiff(names(betas), colnames(X))
   if (length(missing_cols) > 0) {
     X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
@@ -6456,23 +6399,19 @@ tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covi
   }
   X <- X[, names(betas), drop = FALSE]
 
-  # Compute predicted values and 95% CI
   new_data$fitted_values <- as.numeric(X %*% betas)
   XV <- X %*% vcov_matrix
   pred_se <- sqrt(rowSums(XV * X))
   new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
   new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
-  # Label for plotting
   new_data <- new_data %>%
     mutate(med_label = ifelse(med == "1", "tir", "Met"))
   
-  # Smooth out the jagged lines by summarizing fitted values
   new_data_summary <- new_data %>%
   group_by(relative_time, med_label) %>%
   summarize(mean_fitted = mean(fitted_values, na.rm = TRUE),mean_conf_low = mean(conf_low, na.rm=T),mean_conf_high = mean(conf_high, na.rm=T), .groups = 'drop')
 
-  # Plot
   p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label, fill = med_label)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
@@ -7430,7 +7369,8 @@ tir_responder_model6 <- function(tir_responder_predict_flag) {
   
   or <- exp(coef(model))
   ci <- exp(confint(model))
-  
+  print(or)
+  print(ci)
   odds_ratio_df <- data.frame(
     term = names(or),
     OR = round(or, 3),
