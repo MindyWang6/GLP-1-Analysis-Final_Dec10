@@ -3535,7 +3535,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
   library(lme4)
   library(splines2)
 
-  # Prepare data
   data <- prop_score_sema_met_controlled_covid_data %>% 
     filter(!is.na(avg_weight)) %>% 
     mutate(
@@ -3557,7 +3556,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
     )
   print(summary)
 
-  # Relative time
   data$relative_time <- with(data, ifelse(
     med == 1 & !is.na(earliest_semaglutide_date),
     as.numeric((date - earliest_semaglutide_date) / 30),
@@ -3570,7 +3568,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
   data$relative_time <- as.numeric(data$relative_time)
   data$med <- as.factor(data$med)
 
-  # Spline terms
   spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
   spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
   spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
@@ -3581,7 +3578,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
 
   data <- cbind(data, spline_0, spline_3, spline_6)
 
-  # Fit model
   model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
                   spline_term_0_1 + spline_term_0_2 +
                   spline_term_3_1 + spline_term_3_2 +
@@ -3590,7 +3586,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
                 data = data)
   print(summary(model))
 
-  # Coefficient table with CIs
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
   matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
@@ -3601,7 +3596,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
     `CI Upper` = conf_intervals[matching_rows, 2]
   )
 
-  # Prediction data
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
@@ -3617,7 +3611,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
 
-  # Add spline terms to new_data
   spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
   spline_3_new <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time))
   spline_6_new <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time))
@@ -3628,7 +3621,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
 
   new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
 
-  # Build model matrix manually for predictions
   fixed_formula <- as.formula(
     paste("~ COVID_status + med * relative_time +",
           paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
@@ -3638,7 +3630,6 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
   betas <- fixef(model)
   vcov_matrix <- as.matrix(vcov(model))
 
-  # Ensure all model coefficients exist in X
   missing_cols <- setdiff(names(betas), colnames(X))
   if (length(missing_cols) > 0) {
     X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
@@ -3646,23 +3637,19 @@ sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_co
   }
   X <- X[, names(betas), drop = FALSE]
 
-  # Compute predicted values and 95% CI
   new_data$fitted_values <- as.numeric(X %*% betas)
   XV <- X %*% vcov_matrix
   pred_se <- sqrt(rowSums(XV * X))
   new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
   new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
-  # Label for plotting
   new_data <- new_data %>%
     mutate(med_label = ifelse(med == "1", "sema", "Met"))
   
-  # Smooth out the jagged lines by summarizing fitted values
   new_data_summary <- new_data %>%
   group_by(relative_time, med_label) %>%
   summarize(mean_fitted = mean(fitted_values, na.rm = TRUE),mean_conf_low = mean(conf_low, na.rm=T),mean_conf_high = mean(conf_high, na.rm=T), .groups = 'drop')
 
-  # Plot
   p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label, fill = med_label)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = mean_conf_low, ymax = mean_conf_high), alpha = 0.2, color = NA) +
@@ -4509,7 +4496,6 @@ sena_effect_model_stratified_before_covid <- function(prop_score_sema_met_contro
     library(lme4)
     library(splines2)
 
-# filter out sglt and met gropus
 data <- prop_score_sema_met_controlled_covid_data %>% filter(is.na(avg_weight)== F) %>% 
 mutate(
     COVID_status = ifelse(
@@ -4533,7 +4519,6 @@ summarize(
 )
 print(summary)
 
-# Create relative time variable for both sglt and met groups
 data$relative_time <- with(data, ifelse(med == 1 & !is.na(earliest_semaglutide_date),
                                         as.numeric((date - earliest_semaglutide_date) / 30),
                                  ifelse(med == 0 & !is.na(earliest_metformin_date),
@@ -4541,43 +4526,34 @@ data$relative_time <- with(data, ifelse(med == 1 & !is.na(earliest_semaglutide_d
                                         NA))) 
                                         
 
-# Select longitudinal data 12 months before the treatment started
 data <- data %>% filter(relative_time <=12 & relative_time >=-12) # goes back to max 12 months ago
 
-# Ensure  relative_time are correctly formatted
 data$relative_time <- as.numeric(data$relative_time)
 data$med <- as.factor(data$med)
 
-# Create spline terms to test for changes in effect over time
-# Capture changes at 3 and 6 months (3*30 and 6*30 days)
 data$spline_term_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 data$spline_term_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 data$spline_term_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(data$relative_time, na.rm = TRUE), max(data$relative_time, na.rm = TRUE)))
 
-# Mixed-effects model to assess changes in body weight after medicine started
 model <- lmer(avg_weight ~ 
-                med * relative_time  +  # Interaction between med and relative time
+                med * relative_time  +  
                 spline_term_0 + 
-                spline_term_3 +  # Spline term for change at 3 months
-                spline_term_6 +  # Spline term for change at 6 months
+                spline_term_3 +  
+                spline_term_6 +  
                 (1 | person_id/subclass),  # Random effects for person_id and subclass
               data = data)
 
-# Print the model summary
 print(summary(model))
 
-# Extract coefficients and 95% CI
 coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
@@ -7194,25 +7170,21 @@ model <- lmer(avg_weight ~
                 med * relative_time  +  
                 spline_term_0 + 
                 spline_term_3 +  
-                spline_term_6 +  # Spline term for change at 6 months
-                (1 | person_id/subclass),  # Random effects for person_id and subclass
+                spline_term_6 +  
+                (1 | person_id/subclass), 
               data = data)
 
-# Print the model summary
 print(summary(model))
 
-# Extract coefficients and 95% CI
 coef_summary <- summary(model)$coefficients
 
 print(coef_summary)
 print(rownames(coef_summary))
 print(coef_summary[, 1])
-# Calculate the 95% confidence intervals using confint()
 conf_intervals <- confint(model, level = 0.95,method = "Wald")
 print(conf_intervals[,1])
 print(conf_intervals[,2])
 
-# Combine coefficient estimates with their CI
 coef_df <- data.frame(
   Coefficient = rownames(coef_summary),
   Estimate = coef_summary[, 1],
@@ -7220,14 +7192,11 @@ coef_df <- data.frame(
   `CI Upper` = conf_intervals[4:10, 2]
 )
 
-# Print fitted models
-# Step 1: Create a new dataset for predictions
-# Generate a sequence of relative times for plotting
 new_data <- expand.grid(
-  person_id = 1,  # Example: using one ID for illustration
+  person_id = 1, 
   subclass = unique(data$subclass)[1],
-  relative_time = seq(-12, 12, by = 1), # From -12 months to +12 months
-  med = c(0,1)             # Both meds
+  relative_time = seq(-12, 12, by = 1), 
+  med = c(0,1)
 ) %>% 
 mutate(
     person_id = ifelse(med ==0,1,2)
@@ -7235,27 +7204,22 @@ mutate(
 mutate(
     med= as.factor(med))
 
-# Capture changes at 3 and 6 months (3*30 and 6*30 days)
 new_data$spline_term_0 <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 new_data$spline_term_3 <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 new_data$spline_term_6 <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = c(min(new_data$relative_time, na.rm = TRUE), max(new_data$relative_time, na.rm = TRUE)))
 
-# Step 2: Predict the fitted values from the model
 new_data$med = as.factor(new_data$med)
 new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-# Step 3: Add categorical labels for clarity
 new_data <- new_data %>%
   mutate(
     med_label = ifelse(med == "1", "tir", "Met")
   )
 
-# Smooth out the jagged lines by summarizing fitted values
 new_data_summary <- new_data %>%
   group_by(relative_time, med_label) %>%
   summarize(mean_fitted = mean(fitted_values, na.rm = TRUE), .groups = 'drop')
 
-# Step 4: Plot the results
 p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = med_label)) +
   geom_line(size = 1.2) +
   labs(
@@ -7271,9 +7235,6 @@ p <- ggplot(new_data_summary, aes(x = relative_time, y = mean_fitted, color = me
     legend.text = element_text(size = 9)
   ) +
   scale_color_manual(values = c("tir" = "blue", "Met" = "green"))
-
-# Print the exploratory picture
-#p <- ggplot(data, aes(visit_start_date, avg_weight, col = factor(person_id))) + geom_line() + labs(x = "visit_start_date", y = "avg_weight", col = "person_id") + theme(legend.position = "none") + facet_wrap (~race_ethnicity+age_group)
 
 print(p)
 
@@ -7344,17 +7305,15 @@ tir_responder_model6 <- function(tir_responder_predict_flag) {
   print(or)
   print(ci)
   odds_ratio_df <- data.frame(
-    term = names(or),
+    term = "tir",
     OR = round(or, 3),
     CI_lower = round(ci[, 1], 3),
     CI_upper = round(ci[, 2], 3),
     row.names = NULL
   )
   
-  odds_ratio_med_only <- odds_ratio_df %>%
-    filter(grepl("^med", term))
-  
-  return(odds_ratio_med_only)
+
+  return(odds_ratio_df)
 }
 
 @transform_pandas(
