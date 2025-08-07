@@ -1,6 +1,21 @@
 
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.a3734361-bdc4-4749-b3fa-3327e5eedf62"),
+    met_responder_predict_flag=Input(rid="ri.foundry.main.dataset.b268c46e-cf26-4d49-a0a6-1b07cd396247"),
+    sema_responder_predict_flag=Input(rid="ri.foundry.main.dataset.cd860d36-2cd3-43a2-812e-05aa361b9d06"),
+    sglt_responder_predict_flag=Input(rid="ri.foundry.main.dataset.144f87c0-e8d1-47c1-b3d5-6a660a7f564f"),
+    tir_responder_predict_flag=Input(rid="ri.foundry.main.dataset.08272c78-5029-4e20-83d0-e82036bcbd76")
+)
+SELECT * FROM tir_responder_predict_flag
+UNION ALL
+SELECT * FROM sema_responder_predict_flag
+UNION ALL
+SELECT * FROM sglt_responder_predict_flag
+UNION ALL
+SELECT * FROM met_responder_predict_flag ;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Wide_main_dataset_nondiabete=Input(rid="ri.foundry.main.dataset.8967fde8-2b27-40c0-8019-7d81ea11a0ee")
@@ -1014,10 +1029,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.c8c1b6cb-1d0c-4876-9811-c895b048ce40")
-)
-SELECT *
-FROM 
 
