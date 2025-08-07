@@ -256,9 +256,7 @@ selected_patients <- Height_weight_wide %>%
   select(person_id, med)
 
 df <- selected_patients %>%
-  left_join(Wide_main_dataset, by = "person_id") %>% 
-  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
-  drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  
+  left_join(Wide_main_dataset, by = "person_id")
   
 return(df)
 
@@ -275,17 +273,14 @@ Total_nr <- function(Height_weight_wide, Wide_main_dataset) {
 
 selected_patients <- Height_weight_wide %>%
   filter((weight_before_metformin == 1 & weight_after_metformin == 1) |
-        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1) |
+        (weight_before_tirzepatide == 1 & weight_after_tirzepatide == 1)|
         (weight_before_semaglutide == 1 & weight_after_semaglutide == 1) |
-        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1)
-        ) %>%
-  select(person_id, med)
+        (weight_before_SGLT_2 == 1 & weight_after_SGLT_2 == 1))
 
 df <- selected_patients %>%
-  left_join(Wide_main_dataset, by = "person_id") 
-  
-return(df)
+  left_join(Wide_main_dataset, by = "person_id")
 
+return(df)
 }
 
 @transform_pandas(
