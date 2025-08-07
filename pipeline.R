@@ -160,6 +160,14 @@ return(df)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.1b428422-d263-40f5-93b2-521ab461db97"),
+    Wide_main_dataset_dia=Input(rid="ri.foundry.main.dataset.deb4f794-8bdf-4aff-a894-96e8efe2dac7")
+)
+Table1_diabetes <- function(Wide_main_dataset_dia) {
+    
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.9abfb9fb-b17c-4611-91f8-49e9fc377b3e"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -7566,13 +7574,5 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
 
   result <- med_data %>% left_join(full_flags, by = "person_id")
   return(result)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.e6945c0e-4577-4550-8600-84240e5f1acf"),
-    Wide_main_dataset_dia=Input(rid="ri.foundry.main.dataset.deb4f794-8bdf-4aff-a894-96e8efe2dac7")
-)
-unnamed <- function(Wide_main_dataset_dia) {
-    
 }
 
