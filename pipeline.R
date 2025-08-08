@@ -2658,7 +2658,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
- filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & ANY_HIV == 1) %>% 
+ filter(is.na(COVID_first_poslab_or_diagnosis_date) == F & ANY_HIV == 1) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
@@ -4752,13 +4752,24 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
   colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
 
   data <- cbind(data, spline_0, spline_3, spline_6)
+  
+  spline_terms <- grep("^spline_term_", names(data), value = TRUE)
+  
+  model_formula <- as.formula(
+    paste0(
+      "avg_weight ~ COVID_status + relative_time + med * (",
+      paste(spline_terms, collapse = " + "),
+      ") + (1 | person_id/subclass)"
+    )
+  )
+    model <- lmer(model_formula, data = data)
 
-  model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
-                  spline_term_0_1 + spline_term_0_2 +
-                  spline_term_3_1 + spline_term_3_2 +
-                  spline_term_6_1 + spline_term_6_2 +
-                  (1 | person_id/subclass), 
-                data = data)
+ # model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
+ #                 spline_term_0_1 + spline_term_0_2 +
+ #                 spline_term_3_1 + spline_term_3_2 +
+ #                 spline_term_6_1 + spline_term_6_2 +
+ #                 (1 | person_id/subclass), 
+ #               data = data)
   print(summary(model))
 
   coef_summary <- summary(model)$coefficients
