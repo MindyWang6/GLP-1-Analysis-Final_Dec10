@@ -4757,7 +4757,7 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
   
   model_formula <- as.formula(
     paste0(
-      "avg_weight ~ COVID_status + relative_time + med * (",
+      "avg_weight ~ COVID_status + med * relative_time + med * (",
       paste(spline_terms, collapse = " + "),
       ") + (1 | person_id/subclass)"
     )
