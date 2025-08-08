@@ -6743,6 +6743,7 @@ med_groups <- list(
   empty_table1[4, 2] <- paste0(mean_age_overall, " (", age_q1_overall, "-", age_q3_overall, ")")
 
   race_ethnicity_levels <- unique(df$race_ethnicity)
+  print(race_ethnicity_levels)
   race_ethnicity_rows <- length(race_ethnicity_levels)
 
   for (i in 1:race_ethnicity_rows) {
