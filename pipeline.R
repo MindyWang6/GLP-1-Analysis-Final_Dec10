@@ -4804,10 +4804,6 @@ print(min_rt)
     mutate(
       person_id = ifelse(med==0,1,2),
       med = as.factor(med),
-      %>%
-  mutate(
-    person_id = ifelse(med == 0, 1, 2),
-    med = as.factor(med),
     
     seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),
     seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
