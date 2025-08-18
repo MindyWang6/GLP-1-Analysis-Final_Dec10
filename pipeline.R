@@ -4809,7 +4809,6 @@ print(min_rt)
     seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
     seg_6 = pmax(0, relative_time - 6)
   )
-    )
 
   
 X <- model.matrix(~ relative_time + med +
