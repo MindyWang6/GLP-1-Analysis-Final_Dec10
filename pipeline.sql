@@ -1016,7 +1016,7 @@ SELECT
     p.earliest_semaglutide_date,
     p.earliest_tirzepatide_date,
     p.subclass,
- -- p.COVID_first_poslab_or_diagnosis_date,
+    p.COVID_first_poslab_or_diagnosis_date,
     p.sex,
     p.ANY_HIV
 
