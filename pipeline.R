@@ -4712,11 +4712,11 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
   library(splines2)
 
   data <- prop_score_sema_tir_controlled_covid_hivN_data %>% 
-    filter(!is.na(avg_weight)) #%>% 
+    filter(!is.na(avg_weight)) %>% 
     mutate(
       COVID_status = ifelse(
-        med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid",
-        ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid")
+        med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date & is.na(COVID_first_poslab_or_diagnosis_date) == F, "after_covid",
+        ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date & is.na(COVID_first_poslab_or_diagnosis_date) == F, "after_covid", "before_covid")
       ),
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
