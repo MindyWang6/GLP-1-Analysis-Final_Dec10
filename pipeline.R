@@ -2615,7 +2615,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
- filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & ANY_HIV == 0) %>% 
+ #filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & ANY_HIV == 0) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
@@ -4872,14 +4872,14 @@ sema_tir_effect_model_controlled_covid_hivP <- function(prop_score_sema_tir_cont
   library(splines2)
 
   data <- prop_score_sema_tir_controlled_covid_hivP_data %>% 
-    filter(!is.na(avg_weight)) %>% 
-    mutate(
-      COVID_status = ifelse(
-        med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid",
-        ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid")
-      ),
-      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
-    )
+    filter(!is.na(avg_weight)) #%>% 
+    #mutate(
+    #  COVID_status = ifelse(
+    #    med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid",
+    #    ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid")
+    #  ),
+    #  COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    #)
 
   summary <- data %>% 
     mutate(med = ifelse(med == 0, "sema", "tir"), avg_weight = as.numeric(avg_weight)) %>%
@@ -4914,10 +4914,10 @@ sema_tir_effect_model_controlled_covid_hivP <- function(prop_score_sema_tir_cont
 
   data <- cbind(data, spline_0, spline_3, spline_6)
 
-  model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
-                  spline_term_0_1 + spline_term_0_2 +
-                  spline_term_3_1 + spline_term_3_2 +
-                  spline_term_6_1 + spline_term_6_2 +
+  model <- lmer(avg_weight ~ COVID_status + relative_time + 
+                  med * spline_term_0_1 + med * spline_term_0_2 +
+                  med * spline_term_3_1 + med * spline_term_3_2 +
+                  med * spline_term_6_1 + med * spline_term_6_2 +
                   (1 | person_id/subclass), 
                 data = data)
   print(summary(model))
@@ -4936,13 +4936,11 @@ sema_tir_effect_model_controlled_covid_hivP <- function(prop_score_sema_tir_cont
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med = c(0, 1),
-    COVID_status = c("before_covid", "after_covid")
+    med = c(0, 1)#,
+    #COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
-      person_id = ifelse(med == 0 & COVID_status == "before_covid", person_id,
-                         ifelse(med == 0 & COVID_status == "after_covid", 2,
-                                ifelse(med == 1 & COVID_status == "before_covid", 3, 4))),
+      person_id = ifelse(med==0,1,2),
       med = as.factor(med),
       COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
     )
