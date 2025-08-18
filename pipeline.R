@@ -4788,15 +4788,11 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med = c(0, 1),
-    COVID_status = c("before_covid", "after_covid")
+    med = c(0, 1)
   ) %>%
     mutate(
-      person_id = ifelse(med == 0 & COVID_status == "before_covid", person_id,
-                         ifelse(med == 0 & COVID_status == "after_covid", 2,
-                                ifelse(med == 1 & COVID_status == "before_covid", 3, 4))),
-      med = as.factor(med),
-      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+      person_id = ifelse(med==0,1,2),
+      med = as.factor(med)
     )
 
   spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
@@ -4809,12 +4805,18 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
 
   new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
 
-  fixed_formula <- as.formula(
-    paste("~ COVID_status + med * relative_time +",
-          paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
-  )
+  spline_terms <- grep("^spline_term_", names(new_data), value = TRUE)
+interaction_terms <- paste0("med:", spline_terms)
 
-  X <- model.matrix(fixed_formula, data = new_data)
+fixed_formula <- as.formula(
+  paste(
+    "~ COVID_status + med + relative_time +",
+    paste(spline_terms, collapse = " + "), "+",
+    paste(interaction_terms, collapse = " + ")
+  )
+)
+
+  X <- model.matrix(model_formula, data = new_data)
   betas <- fixef(model)
   vcov_matrix <- as.matrix(vcov(model))
 
