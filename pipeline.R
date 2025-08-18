@@ -4758,7 +4758,7 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
  interaction_terms <- paste0("med:", spline_terms)
  model_formula <- as.formula(
   paste0(
-    "avg_weight ~ COVID_status + relative_time + med + ",
+    "avg_weight ~ relative_time + med + ",
     paste(spline_terms, collapse = " + "), " + ",
     paste(interaction_terms, collapse = " + "),
     " + (1 | person_id/subclass)"
@@ -4810,7 +4810,7 @@ interaction_terms <- paste0("med:", spline_terms)
 
 fixed_formula <- as.formula(
   paste(
-    "~ COVID_status + med + relative_time +",
+    "~  med + relative_time +",
     paste(spline_terms, collapse = " + "), "+",
     paste(interaction_terms, collapse = " + ")
   )
