@@ -4878,14 +4878,14 @@ sema_tir_effect_model_controlled_covid_hivP <- function(prop_score_sema_tir_cont
   library(splines2)
 
   data <- prop_score_sema_tir_controlled_covid_hivP_data %>% 
-    filter(!is.na(avg_weight)) #%>% 
-    #mutate(
-    #  COVID_status = ifelse(
-    #    med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid",
-    #    ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid")
-    #  ),
-    #  COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
-    #)
+    filter(!is.na(avg_weight)) %>% 
+    mutate(
+      COVID_status = ifelse(
+        med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date & is.na(COVID_first_poslab_or_diagnosis_date) == F, "after_covid",
+        ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date & is.na(COVID_first_poslab_or_diagnosis_date) == F, "after_covid", "before_covid")
+      ),
+      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    )
 
   summary <- data %>% 
     mutate(med = ifelse(med == 0, "sema", "tir"), avg_weight = as.numeric(avg_weight)) %>%
@@ -4910,22 +4910,46 @@ sema_tir_effect_model_controlled_covid_hivP <- function(prop_score_sema_tir_cont
   data$relative_time <- as.numeric(data$relative_time)
   data$med <- as.factor(data$med)
 
-  spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
-  spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
-  spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
+  #spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
+  #spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
+  #spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
 
-  colnames(spline_0) <- paste0("spline_term_0_", seq_len(ncol(spline_0)))
-  colnames(spline_3) <- paste0("spline_term_3_", seq_len(ncol(spline_3)))
-  colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
+  #colnames(spline_0) <- paste0("spline_term_0_", seq_len(ncol(spline_0)))
+  #colnames(spline_3) <- paste0("spline_term_3_", seq_len(ncol(spline_3)))
+  #colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
 
-  data <- cbind(data, spline_0, spline_3, spline_6)
+  #data <- cbind(data, spline_0, spline_3, spline_6)
+   #interaction_terms <- paste0("med:", spline_terms)
+ #model_formula <- as.formula(
+  #paste0(
+   # "avg_weight ~ relative_time + med + ",
+   # paste(spline_terms, collapse = " + "), " + ",
+   # paste(interaction_terms, collapse = " + "),
+   # " + (1 | person_id/subclass)"
+  #)
+ #)
+data <- data %>%
+  mutate(
+    seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),  
+    seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3), 
+    seg_6 = pmax(0, relative_time - 6)
+  )
+min_rt<-min(data$relative_time)
+print(min_rt)
 
-  model <- lmer(avg_weight ~ COVID_status + relative_time + 
-                  med * spline_term_0_1 + med * spline_term_0_2 +
-                  med * spline_term_3_1 + med * spline_term_3_2 +
-                  med * spline_term_6_1 + med * spline_term_6_2 +
-                  (1 | person_id/subclass), 
-                data = data)
+  model_formula <- avg_weight ~ relative_time + med +
+  seg_0 + seg_3 + seg_6 +
+  med * seg_0 + med * seg_3 + med * seg_6 +
+  (1 | person_id/subclass)
+
+    model <- lmer(model_formula, data = data)
+
+ # model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
+ #                 spline_term_0_1 + spline_term_0_2 +
+ #                 spline_term_3_1 + spline_term_3_2 +
+ #                 spline_term_6_1 + spline_term_6_2 +
+ #                 (1 | person_id/subclass), 
+ #               data = data)
   print(summary(model))
 
   coef_summary <- summary(model)$coefficients
@@ -4937,51 +4961,45 @@ sema_tir_effect_model_controlled_covid_hivP <- function(prop_score_sema_tir_cont
     `CI Lower` = conf_intervals[matching_rows, 1],
     `CI Upper` = conf_intervals[matching_rows, 2]
   )
-
+ 
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med = c(0, 1)#,
-    #COVID_status = c("before_covid", "after_covid")
+    med = c(0, 1),
+    COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
       person_id = ifelse(med==0,1,2),
       med = as.factor(med),
-      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
-    )
-
-  spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
-  spline_3_new <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time))
-  spline_6_new <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time))
-
-  colnames(spline_0_new) <- paste0("spline_term_0_", seq_len(ncol(spline_0_new)))
-  colnames(spline_3_new) <- paste0("spline_term_3_", seq_len(ncol(spline_3_new)))
-  colnames(spline_6_new) <- paste0("spline_term_6_", seq_len(ncol(spline_6_new)))
-
-  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
-
-  fixed_formula <- as.formula(
-    paste("~ COVID_status + med * relative_time +",
-          paste(grep("^spline_term_", names(new_data), value = TRUE), collapse = " + "))
+      COVID_status = as.factor(COVID_status),
+    
+    seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),
+    seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
+    seg_6 = pmax(0, relative_time - 6)
   )
 
-  X <- model.matrix(fixed_formula, data = new_data)
-  betas <- fixef(model)
-  vcov_matrix <- as.matrix(vcov(model))
+  
+X <- model.matrix(~ COVID_status + relative_time + med +
+                    seg_0 + seg_3 + seg_6 +
+                    med * seg_0 +  med * seg_3 + med * seg_6,
+                  data = new_data)
 
-  missing_cols <- setdiff(names(betas), colnames(X))
-  if (length(missing_cols) > 0) {
-    X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
-                         dimnames = list(NULL, missing_cols)))
-  }
-  X <- X[, names(betas), drop = FALSE]
+betas <- fixef(model)
+vcov_matrix <- as.matrix(vcov(model))
 
-  new_data$fitted_values <- as.numeric(X %*% betas)
-  XV <- X %*% vcov_matrix
-  pred_se <- sqrt(rowSums(XV * X))
-  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+missing_cols <- setdiff(names(betas), colnames(X))
+if (length(missing_cols) > 0) {
+  X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
+                       dimnames = list(NULL, missing_cols)))
+}
+X <- X[, names(betas), drop = FALSE]
+
+new_data$fitted_values <- as.numeric(X %*% betas)
+XV <- X %*% vcov_matrix
+pred_se <- sqrt(rowSums(XV * X))
+new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
   new_data <- new_data %>%
     mutate(med_label = ifelse(med == "1", "tir", "sema"))
