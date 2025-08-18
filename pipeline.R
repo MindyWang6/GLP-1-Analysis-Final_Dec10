@@ -4768,16 +4768,9 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
     seg_6 = pmax(0, pmin(relative_time - 3, 3))
   )
 
-data <- data %>%
-  mutate(
-    med_seg_0 = med * seg_0,
-    med_seg_3 = med * seg_3,
-    med_seg_6 = med * seg_6
-  )
-  
   model_formula <- avg_weight ~ relative_time + med +
   seg_0 + seg_3 + seg_6 +
-  med_seg_0 + med_seg_3 + med_seg_6 +
+  med * seg_0, + med * seg_3 + med * seg_6 +
   (1 | person_id/subclass)
 
     model <- lmer(model_formula, data = data)
