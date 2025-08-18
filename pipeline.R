@@ -4743,31 +4743,42 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
   data$relative_time <- as.numeric(data$relative_time)
   data$med <- as.factor(data$med)
 
-  spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
-  spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
-  spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
+  #spline_0 <- bSpline(data$relative_time, knots = 0, degree = 1, Boundary.knots = range(data$relative_time))
+  #spline_3 <- bSpline(data$relative_time, knots = 3, degree = 1, Boundary.knots = range(data$relative_time))
+  #spline_6 <- bSpline(data$relative_time, knots = 6, degree = 1, Boundary.knots = range(data$relative_time))
 
-  colnames(spline_0) <- paste0("spline_term_0_", seq_len(ncol(spline_0)))
-  colnames(spline_3) <- paste0("spline_term_3_", seq_len(ncol(spline_3)))
-  colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
+  #colnames(spline_0) <- paste0("spline_term_0_", seq_len(ncol(spline_0)))
+  #colnames(spline_3) <- paste0("spline_term_3_", seq_len(ncol(spline_3)))
+  #colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
 
-  data <- cbind(data, spline_0, spline_3, spline_6)
-  print(spline_0)
-
-  print(spline_3)
-  return(NULL)
-  
-  spline_terms <- grep("^spline_term_", names(data), value = TRUE)
-  
- interaction_terms <- paste0("med:", spline_terms)
- model_formula <- as.formula(
-  paste0(
-    "avg_weight ~ relative_time + med + ",
-    paste(spline_terms, collapse = " + "), " + ",
-    paste(interaction_terms, collapse = " + "),
-    " + (1 | person_id/subclass)"
+  #data <- cbind(data, spline_0, spline_3, spline_6)
+   #interaction_terms <- paste0("med:", spline_terms)
+ #model_formula <- as.formula(
+  #paste0(
+   # "avg_weight ~ relative_time + med + ",
+   # paste(spline_terms, collapse = " + "), " + ",
+   # paste(interaction_terms, collapse = " + "),
+   # " + (1 | person_id/subclass)"
+  #)
+ #)
+  data <- data %>%
+  mutate(
+    seg_0 = pmax(0, pmin(relative_time, 0)), 
+    seg_3 = pmax(0, pmin(relative_time - 0, 3)),
+    seg_6 = pmax(0, pmin(relative_time - 3, 3))
   )
- )
+
+data <- data %>%
+  mutate(
+    med_seg_0 = med * seg_0,
+    med_seg_3 = med * seg_3,
+    med_seg_6 = med * seg_6
+  )
+  model_formula <- avg_weight ~ relative_time + med +
+  seg_0 + seg_3 + seg_6 +
+  med_seg_0 + med_seg_3 + med_seg_6 +
+  (1 | person_id/subclass)
+
     model <- lmer(model_formula, data = data)
 
  # model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
@@ -4777,6 +4788,7 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
  #                 (1 | person_id/subclass), 
  #               data = data)
   print(summary(model))
+return(NULL)
 
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
