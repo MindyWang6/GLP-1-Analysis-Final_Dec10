@@ -4761,11 +4761,11 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
    # " + (1 | person_id/subclass)"
   #)
  #)
-  data <- data %>%
+data <- data %>%
   mutate(
-    seg_0 = pmax(0, pmin(relative_time, 0)), 
-    seg_3 = pmax(0, pmin(relative_time - 0, 3)),
-    seg_6 = pmax(0, pmin(relative_time - 3, 3))
+    seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),  
+    seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3), 
+    seg_6 = pmax(0, relative_time - 6)
   )
 min_rt<-min(data$relative_time)
 print(min_rt)
