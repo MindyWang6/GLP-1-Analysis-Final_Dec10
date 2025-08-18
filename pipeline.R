@@ -4771,7 +4771,7 @@ data <- data %>%
 min_rt<-min(data$relative_time)
 print(min_rt)
 
-  model_formula <- avg_weight ~ relative_time + med +
+  model_formula <- avg_weight ~ COVID_status + relative_time + med +
   seg_0 + seg_3 + seg_6 +
   med * seg_0 + med * seg_3 + med * seg_6 +
   (1 | person_id/subclass)
