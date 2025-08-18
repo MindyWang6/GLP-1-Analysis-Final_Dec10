@@ -4711,14 +4711,14 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
   library(splines2)
 
   data <- prop_score_sema_tir_controlled_covid_hivN_data %>% 
-    filter(!is.na(avg_weight)) %>% 
-    mutate(
-      COVID_status = ifelse(
-        med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid",
-        ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid")
-      ),
-      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
-    )
+    filter(!is.na(avg_weight)) #%>% 
+    #mutate(
+    #  COVID_status = ifelse(
+    #    med == 0 & COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date, "after_covid",
+    #    ifelse(med == 1 & COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date, "after_covid", "before_covid")
+    #  ),
+    #  COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    #)
 
   summary <- data %>% 
     mutate(med = ifelse(med == 0, "sema", "tir"), avg_weight = as.numeric(avg_weight)) %>%
@@ -4755,13 +4755,15 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
   
   spline_terms <- grep("^spline_term_", names(data), value = TRUE)
   
-  model_formula <- as.formula(
-    paste0(
-      "avg_weight ~ COVID_status + relative_time + med * (",
-      paste(spline_terms, collapse = " + "),
-      ") + (1 | person_id/subclass)"
-    )
+ interaction_terms <- paste0("med:", spline_terms)
+ model_formula <- as.formula(
+  paste0(
+    "avg_weight ~ COVID_status + relative_time + med + ",
+    paste(spline_terms, collapse = " + "), " + ",
+    paste(interaction_terms, collapse = " + "),
+    " + (1 | person_id/subclass)"
   )
+ )
     model <- lmer(model_formula, data = data)
 
  # model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
