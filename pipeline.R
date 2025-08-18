@@ -4794,7 +4794,8 @@ print(min_rt)
     `CI Lower` = conf_intervals[matching_rows, 1],
     `CI Upper` = conf_intervals[matching_rows, 2]
   )
-
+ return(coef_df)
+ 
   new_data <- expand.grid(
     person_id = 1,
     subclass = unique(data$subclass)[1],
