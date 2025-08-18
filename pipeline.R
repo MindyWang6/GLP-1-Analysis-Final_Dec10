@@ -4784,7 +4784,6 @@ print(min_rt)
  #                 (1 | person_id/subclass), 
  #               data = data)
   print(summary(model))
-return(NULL)
 
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
@@ -4804,46 +4803,39 @@ return(NULL)
   ) %>%
     mutate(
       person_id = ifelse(med==0,1,2),
-      med = as.factor(med)
+      med = as.factor(med),
+      %>%
+  mutate(
+    person_id = ifelse(med == 0, 1, 2),
+    med = as.factor(med),
+    
+    seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),
+    seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
+    seg_6 = pmax(0, relative_time - 6)
+  )
     )
 
-  spline_0_new <- bSpline(new_data$relative_time, knots = 0, degree = 1, Boundary.knots = range(new_data$relative_time))
-  spline_3_new <- bSpline(new_data$relative_time, knots = 3, degree = 1, Boundary.knots = range(new_data$relative_time))
-  spline_6_new <- bSpline(new_data$relative_time, knots = 6, degree = 1, Boundary.knots = range(new_data$relative_time))
+  
+X <- model.matrix(~ relative_time + med +
+                    seg_0 + seg_3 + seg_6 +
+                    med1 * seg_0 +  med1 * seg_3 + med1 * seg_6,
+                  data = new_data)
 
-  colnames(spline_0_new) <- paste0("spline_term_0_", seq_len(ncol(spline_0_new)))
-  colnames(spline_3_new) <- paste0("spline_term_3_", seq_len(ncol(spline_3_new)))
-  colnames(spline_6_new) <- paste0("spline_term_6_", seq_len(ncol(spline_6_new)))
+betas <- fixef(model)
+vcov_matrix <- as.matrix(vcov(model))
 
-  new_data <- cbind(new_data, spline_0_new, spline_3_new, spline_6_new)
+missing_cols <- setdiff(names(betas), colnames(X))
+if (length(missing_cols) > 0) {
+  X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
+                       dimnames = list(NULL, missing_cols)))
+}
+X <- X[, names(betas), drop = FALSE]
 
-  spline_terms <- grep("^spline_term_", names(new_data), value = TRUE)
-interaction_terms <- paste0("med:", spline_terms)
-
-fixed_formula <- as.formula(
-  paste(
-    "~  med + relative_time +",
-    paste(spline_terms, collapse = " + "), "+",
-    paste(interaction_terms, collapse = " + ")
-  )
-)
-
-  X <- model.matrix(model_formula, data = new_data)
-  betas <- fixef(model)
-  vcov_matrix <- as.matrix(vcov(model))
-
-  missing_cols <- setdiff(names(betas), colnames(X))
-  if (length(missing_cols) > 0) {
-    X <- cbind(X, matrix(0, nrow = nrow(X), ncol = length(missing_cols),
-                         dimnames = list(NULL, missing_cols)))
-  }
-  X <- X[, names(betas), drop = FALSE]
-
-  new_data$fitted_values <- as.numeric(X %*% betas)
-  XV <- X %*% vcov_matrix
-  pred_se <- sqrt(rowSums(XV * X))
-  new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
-  new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
+new_data$fitted_values <- as.numeric(X %*% betas)
+XV <- X %*% vcov_matrix
+pred_se <- sqrt(rowSums(XV * X))
+new_data$conf_low <- new_data$fitted_values - 1.96 * pred_se
+new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
   new_data <- new_data %>%
     mutate(med_label = ifelse(med == "1", "tir", "sema"))
