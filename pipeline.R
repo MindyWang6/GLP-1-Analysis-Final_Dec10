@@ -4800,11 +4800,13 @@ print(min_rt)
     person_id = 1,
     subclass = unique(data$subclass)[1],
     relative_time = seq(-12, 12, by = 1),
-    med = c(0, 1)
+    med = c(0, 1),
+    COVID_status = c("before_covid", "after_covid")
   ) %>%
     mutate(
       person_id = ifelse(med==0,1,2),
       med = as.factor(med),
+      COVID_status = as.factor(COVID_status),
     
     seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),
     seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
@@ -4812,7 +4814,7 @@ print(min_rt)
   )
 
   
-X <- model.matrix(~ relative_time + med +
+X <- model.matrix(~ COVID_status + relative_time + med +
                     seg_0 + seg_3 + seg_6 +
                     med * seg_0 +  med * seg_3 + med * seg_6,
                   data = new_data)
