@@ -4752,6 +4752,10 @@ sema_tir_effect_model_controlled_covid_hivN <- function(prop_score_sema_tir_cont
   colnames(spline_6) <- paste0("spline_term_6_", seq_len(ncol(spline_6)))
 
   data <- cbind(data, spline_0, spline_3, spline_6)
+  print(spline_0)
+
+  print(spline_3)
+  return(NULL)
   
   spline_terms <- grep("^spline_term_", names(data), value = TRUE)
   
