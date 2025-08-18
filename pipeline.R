@@ -4774,6 +4774,7 @@ data <- data %>%
     med_seg_3 = med * seg_3,
     med_seg_6 = med * seg_6
   )
+  
   model_formula <- avg_weight ~ relative_time + med +
   seg_0 + seg_3 + seg_6 +
   med_seg_0 + med_seg_3 + med_seg_6 +
