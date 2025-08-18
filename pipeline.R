@@ -4794,7 +4794,6 @@ print(min_rt)
     `CI Lower` = conf_intervals[matching_rows, 1],
     `CI Upper` = conf_intervals[matching_rows, 2]
   )
- return(coef_df)
  
   new_data <- expand.grid(
     person_id = 1,
@@ -4814,7 +4813,7 @@ print(min_rt)
   
 X <- model.matrix(~ relative_time + med +
                     seg_0 + seg_3 + seg_6 +
-                    med1 * seg_0 +  med1 * seg_3 + med1 * seg_6,
+                    med * seg_0 +  med * seg_3 + med * seg_6,
                   data = new_data)
 
 betas <- fixef(model)
