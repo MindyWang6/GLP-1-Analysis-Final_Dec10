@@ -1465,6 +1465,7 @@ model_controlled_covid_multi_med_new_nd2 <- function(processed_data_nd) {
     `CI Lower` = conf_intervals[matching_rows, 1],
     `CI Upper` = conf_intervals[matching_rows, 2]
   )
+ print(coef_df)
  
  new_data <- expand.grid(
   person_id = 1,
@@ -1474,28 +1475,36 @@ model_controlled_covid_multi_med_new_nd2 <- function(processed_data_nd) {
   COVID_status = levels(data$COVID_status)
 )
 
- new_data <- new_data %>%
+new_data <- new_data %>%
   mutate(
     seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),
     seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
     seg_6 = pmax(0, relative_time - 6)
   )
 
+mf <- model@frame
+new_data$med          <- factor(new_data$med, levels = levels(mf$med))
+new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(mf$COVID_status))
+new_data <- dplyr::filter(new_data, !is.na(med), !is.na(COVID_status))
+rhs <- reformulate(attr(terms(model), "term.labels"))  # ~ <fixed-effects terms>
+
+contr <- tryCatch(model@contrasts, error = function(e) NULL)
+X <- model.matrix(rhs, new_data, contrasts.arg = contr)
+
 b  <- lme4::fixef(model)
-Vb <- as.matrix(vcov(model))
-
-X <- model.matrix(lme4::nobars(formula(model)), new_data, contrasts.arg = model@contrasts)
 X <- X[, names(b), drop = FALSE]
+new_data$fitted_values <- as.numeric(X %*% b)
 
+Vb <- as.matrix(vcov(model))
+R  <- chol((Vb + t(Vb))/2)
 nsim <- 2000
-B <- mvtnorm::rmvnorm(n = nsim, mean = b, sigma = Vb)
+Z <- matrix(rnorm(nsim * length(b)), nsim)
+B <- sweep(Z %*% R, 2, b, `+`)   # nsim x p
 pred_mat <- X %*% t(B)
 
-new_data$fitted_values <- as.numeric(X %*% b)
-new_data$conf_low  <- apply(pred_mat, 1, quantile, 0.025, na.rm = TRUE)
-new_data$conf_high <- apply(pred_mat, 1, quantile, 0.975, na.rm = TRUE)
+new_data$conf_low  <- apply(pred_mat, 1, quantile, 0.025)
+new_data$conf_high <- apply(pred_mat, 1, quantile, 0.975)
 
- 
 avg_data <- new_data %>%
   group_by(relative_time, med_group_final, COVID_status) %>%
   summarize(
