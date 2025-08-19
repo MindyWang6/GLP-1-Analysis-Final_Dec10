@@ -1452,6 +1452,7 @@ model_controlled_covid_multi_med_new_nd2 <- function(processed_data_nd) {
     med_group_final * seg_0 + med_group_final * seg_3 + med_group_final * seg_6 +
     (1 | person_id/subclass)
   
+  # model
   model <- lmer(model_formula, data = data)
 
   print(summary(model))
@@ -1467,6 +1468,7 @@ model_controlled_covid_multi_med_new_nd2 <- function(processed_data_nd) {
   )
  print(coef_df)
  
+ # prediction
  new_data <- expand.grid(
   person_id = 1,
   subclass  = unique(data$subclass)[1],
@@ -1499,26 +1501,40 @@ Vb <- as.matrix(vcov(model))
 R  <- chol((Vb + t(Vb))/2)
 nsim <- 2000
 Z <- matrix(rnorm(nsim * length(b)), nsim)
-B <- sweep(Z %*% R, 2, b, `+`)   # nsim x p
+B <- sweep(Z %*% R, 2, b, `+`) 
 pred_mat <- X %*% t(B)
 
-new_data$conf_low  <- apply(pred_mat, 1, quantile, 0.025)
-new_data$conf_high <- apply(pred_mat, 1, quantile, 0.975)
+#new_data$conf_low  <- apply(pred_mat, 1, quantile, 0.025)
+#new_data$conf_high <- apply(pred_mat, 1, quantile, 0.975)
 
-avg_data <- new_data %>%
-  group_by(relative_time, med_group_final, COVID_status) %>%
-  summarize(
-    fitted_values = mean(fitted_values),
-    conf_low  = mean(conf_low),
-    conf_high = mean(conf_high),
-    .groups = "drop"
-  ) %>%
-  mutate(med_group_final = recode(med_group_final,
+grp  <- interaction(new_data$med_group_final, new_data$relative_time, drop = TRUE)
+gidx <- as.integer(grp)
+
+gcounts <- tabulate(gidx, nbins = max(gidx))
+
+pred_mat_avg <- rowsum(pred_mat, gidx, reorder = TRUE)
+pred_mat_avg <- pred_mat_avg / gcounts
+
+fitted_avg <- rowsum(new_data$fitted_values, gidx, reorder = TRUE) / gcounts
+fitted_avg <- as.numeric(fitted_avg)
+
+u <- vapply(sort(unique(gidx)), function(g) which(gidx == g)[1], integer(1))
+key_df <- new_data[u, c("med_group_final", "relative_time")]
+
+avg_data <- dplyr::tibble(
+  med_group_final = key_df$med_group_final,
+  relative_time   = key_df$relative_time,
+  fitted_values   = fitted_avg,
+  conf_low        = apply(pred_mat_avg, 1, quantile, 0.025),
+  conf_high       = apply(pred_mat_avg, 1, quantile, 0.975)
+) %>%
+  dplyr::mutate(med_group_final = dplyr::recode(med_group_final,
     "met"  = "Metformin",
     "tir"  = "Tirzepatide",
     "sema" = "Semaglutide",
     "sglt" = "SGLT2"
-  ))
+  )) %>%
+  dplyr::arrange(med_group_final, relative_time)
 
   p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
