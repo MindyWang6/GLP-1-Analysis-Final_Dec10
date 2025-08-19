@@ -987,7 +987,7 @@ WHERE relative_time BETWEEN -12 AND 12
 CREATE TABLE prop_score_sema_met_controlled_covid_data_nd AS
 SELECT
   p.person_id,
-  v.date        AS visit_date,
+  v.date,
   v.avg_weight,
   v.med,
   p.earliest_metformin_date,
