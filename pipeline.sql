@@ -936,34 +936,19 @@ WITH base_data AS (
  WITH with_covid_status AS (
   SELECT
     b.*,
-    CASE b.med_group
-      WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
-      WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
-      WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
-      ELSE NULL
-    END AS index_date,
-
     CASE
-      WHEN
-        CASE b.med_group
-          WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
-          WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
-          WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
-          ELSE NULL
-        END IS NOT NULL
-        AND b.COVID_first_poslab_or_diagnosis_date IS NOT NULL
-        AND b.COVID_first_poslab_or_diagnosis_date
-              <= CASE b.med_group
-                   WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
-                   WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
-                   WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
-                   ELSE NULL
-                 END
+      WHEN b.COVID_first_poslab_or_diagnosis_date <=
+           CASE b.med_group
+             WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
+             WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
+             WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
+             ELSE b.earliest_metformin_date
+           END
       THEN 'after_covid'
-
       ELSE 'before_covid'
     END AS COVID_status
-  FROM base_data b),
+  FROM base_data b
+),
 
 with_relative_time AS (
   SELECT *,
