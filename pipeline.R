@@ -1269,7 +1269,7 @@ model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
   
   data <- data %>%
   mutate(
-    med_group = factor(med_group, levels = c("met", "tir", "sema", "sglt")),
+    med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
     COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
   )
   
@@ -1288,7 +1288,7 @@ model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
   #spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
   #model_formula <- as.formula(paste(
-  #  "avg_weight ~ COVID_status + med_group_final * relative_time +",
+  #  "avg_weight ~ COVID_status + med_group_final_final * relative_time +",
   #  paste(spline_names, collapse = " + "),
   #  "+ (1 | person_id / subclass)"
   #))
@@ -1300,9 +1300,9 @@ model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
       seg_6 = pmax(0, relative_time - 6)
     )
   
-  model_formula <- avg_weight ~ COVID_status + relative_time + med_group +
+  model_formula <- avg_weight ~ COVID_status + relative_time + med_group_final +
     seg_0 + seg_3 + seg_6 +
-    med_group * seg_0 + med_group * seg_3 + med_group * seg_6 +
+    med_group_final * seg_0 + med_group_final * seg_3 + med_group_final * seg_6 +
     (1 | person_id/subclass)
   
   model <- lmer(model_formula, data = data)
@@ -1320,10 +1320,10 @@ model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
   )
  
  new_data <- expand.grid(
-  person_id = 1L,
+  person_id = 1,
   subclass  = unique(data$subclass)[1],
   relative_time = seq(-12, 12, by = 1),
-  med_group = levels(data$med_group),
+  med_group_final = levels(data$med_group_final),
   COVID_status = levels(data$COVID_status)
 )
 
@@ -1344,7 +1344,7 @@ model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
   #colnames(s6_new) <- colnames(s6)
   #new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
-  new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+  #new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
  
 set.seed(123)
@@ -1362,23 +1362,23 @@ new_data$conf_low  <- apply(boot_mat, 2, quantile, 0.025)
 new_data$conf_high <- apply(boot_mat, 2, quantile, 0.975)
 
 avg_data <- new_data %>%
-  group_by(relative_time, med_group, COVID_status) %>%
+  group_by(relative_time, med_group_final, COVID_status) %>%
   summarize(
     fitted_values = mean(fitted_values),
     conf_low  = mean(conf_low),
     conf_high = mean(conf_high),
     .groups = "drop"
   ) %>%
-  mutate(med_group = recode(med_group,
+  mutate(med_group_final = recode(med_group_final,
     "met"  = "Metformin",
     "tir"  = "Tirzepatide",
     "sema" = "Semaglutide",
     "sglt" = "SGLT2"
   ))
 
-  p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group)) +
+  p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
-    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group), alpha = 0.2, color = NA) +
+    geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Time Relative to Drug Initiation (Months)",
       y = "Predicted Body Weight",
