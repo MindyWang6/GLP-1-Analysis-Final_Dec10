@@ -1483,10 +1483,10 @@ new_data <- new_data %>%
   )
 
 mf <- model@frame
-new_data$med          <- factor(new_data$med, levels = levels(mf$med))
+new_data$med_group_final          <- factor(new_data$med_group_final, levels = levels(mf$med_group_final))
 new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(mf$COVID_status))
-new_data <- dplyr::filter(new_data, !is.na(med), !is.na(COVID_status))
-rhs <- reformulate(attr(terms(model), "term.labels"))  # ~ <fixed-effects terms>
+new_data <- dplyr::filter(new_data, !is.na(med_group_final), !is.na(COVID_status))
+rhs <- reformulate(attr(terms(model), "term.labels"))
 
 contr <- tryCatch(model@contrasts, error = function(e) NULL)
 X <- model.matrix(rhs, new_data, contrasts.arg = contr)
