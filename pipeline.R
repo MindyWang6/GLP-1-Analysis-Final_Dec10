@@ -1348,7 +1348,7 @@ model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
 
  
 set.seed(123)
-boot_results <- bootMer(
+ boot_results <- bootMer(
   model,
   FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
   nsim = 100,
@@ -8071,5 +8071,12 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
 
   result <- med_data %>% left_join(full_flags, by = "person_id")
   return(result)
+}
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.693a7a9f-b934-4776-b022-557b886f0c84")
+)
+unnamed <- function() {
+    
 }
 
