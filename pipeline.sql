@@ -933,33 +933,21 @@ WITH base_data AS (
   WHERE avg_weight IS NOT NULL
 ),
 
- WITH with_covid_status AS (
-  SELECT *,
+ with_covid_status AS (
+  SELECT
+    b.*,
     CASE
-      WHEN COVID_first_poslab_or_diagnosis_date <=
-           CASE med_group
-             WHEN 'tir'  THEN COALESCE(earliest_tirzepatide_date, earliest_metformin_date)
-             WHEN 'sema' THEN COALESCE(earliest_semaglutide_date, earliest_metformin_date)
-             WHEN 'sglt' THEN COALESCE(earliest_SGLT_2_date,     earliest_metformin_date)
-             ELSE earliest_metformin_date
+      WHEN b.COVID_first_poslab_or_diagnosis_date <=
+           CASE b.med_group
+             WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
+             WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
+             WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,      b.earliest_metformin_date)
+             ELSE b.earliest_metformin_date
            END
       THEN 'after_covid'
-      ELSE 'before_covid'
+      ELSE 'before_covid' -- includes NULL COVID date
     END AS COVID_status
-),
-
-with_relative_time AS (
-  SELECT *,
-    CASE
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL THEN DATEDIFF(date, earliest_tirzepatide_date) / 30.0
-      WHEN med_group = 'tir' AND earliest_metformin_date IS NOT NULL AND earliest_tirzepatide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
-      WHEN med_group = 'sema' AND earliest_metformin_date IS NOT NULL AND earliest_semaglutide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
-      WHEN med_group = 'sglt' AND earliest_metformin_date IS NOT NULL AND earliest_SGLT_2_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL THEN DATEDIFF(date, earliest_semaglutide_date) / 30.0
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL THEN DATEDIFF(date, earliest_SGLT_2_date) / 30.0
-      ELSE NULL
-    END AS relative_time
-  FROM with_covid_status
+  FROM base_data b
 ),
 
 updated_med_group AS (
