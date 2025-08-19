@@ -127,7 +127,7 @@ WITH weight_flags AS (
             THEN 1 ELSE 0 END) AS weight_after_SGLT_2
     FROM Height_weight_bmi_long_nd
     JOIN Wide_main_dataset_nondiabete ON Height_weight_bmi_long_nd.person_id = Wide_main_dataset_nondiabete.person_id
-    WHERE Height_weight_bmi_long_nd.avg_weight IS NOT NULL  -- Filtering out NULL avg_weight
+    WHERE Height_weight_bmi_long_nd.avg_weight IS NOT NULL
     GROUP BY Height_weight_bmi_long_nd.person_id
 )
 
