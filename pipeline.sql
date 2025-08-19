@@ -933,25 +933,37 @@ WITH base_data AS (
   WHERE avg_weight IS NOT NULL
 ),
 
-with_covid_status AS (
-  SELECT *,
-    CASE
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND earliest_tirzepatide_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
-      WHEN med_group = 'sema' AND earliest_tirzepatide_date IS NULL AND earliest_semaglutide_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
-      WHEN med_group = 'sglt' AND earliest_tirzepatide_date IS NULL AND earliest_SGLT_2_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND earliest_tirzepatide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date THEN 'after_covid'
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_tirzepatide_date THEN 'before_covid'
-      WHEN med_group = 'sema' AND earliest_tirzepatide_date IS NULL AND earliest_semaglutide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date THEN 'after_covid'
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_semaglutide_date THEN 'before_covid'
-      WHEN med_group = 'sglt' AND earliest_tirzepatide_date IS NULL AND earliest_SGLT_2_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_SGLT_2_date THEN 'after_covid'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_SGLT_2_date THEN 'before_covid'
+ WITH with_covid_status AS (
+  SELECT
+    b.*,
+    CASE b.med_group
+      WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
+      WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
+      WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
       ELSE NULL
+    END AS index_date,
+
+    CASE
+      WHEN
+        CASE b.med_group
+          WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
+          WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
+          WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
+          ELSE NULL
+        END IS NOT NULL
+        AND b.COVID_first_poslab_or_diagnosis_date IS NOT NULL
+        AND b.COVID_first_poslab_or_diagnosis_date
+              <= CASE b.med_group
+                   WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
+                   WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
+                   WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
+                   ELSE NULL
+                 END
+      THEN 'after_covid'
+
+      ELSE 'before_covid'
     END AS COVID_status
-  FROM base_data
-),
+  FROM base_data b),
 
 with_relative_time AS (
   SELECT *,
