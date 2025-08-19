@@ -4768,15 +4768,13 @@ data <- data %>%
     seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3), 
     seg_6 = pmax(0, relative_time - 6)
   )
-min_rt<-data[1,]
- return(min_rt)
 
   model_formula <- avg_weight ~ COVID_status + relative_time + med +
   seg_0 + seg_3 + seg_6 +
   med * seg_0 + med * seg_3 + med * seg_6 +
   (1 | person_id/subclass)
 
-    model <- lmer(model_formula, data = data)
+ model <- lmer(model_formula, data = data)
 
  # model <- lmer(avg_weight ~ COVID_status + med * relative_time + 
  #                 spline_term_0_1 + spline_term_0_2 +
