@@ -933,37 +933,51 @@ WITH base_data AS (
   WHERE avg_weight IS NOT NULL
 ),
 
- with_covid_status AS (
+with_index AS (
   SELECT
     b.*,
-    CASE
-      WHEN b.COVID_first_poslab_or_diagnosis_date <=
-           CASE b.med_group
-             WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
-             WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
-             WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,      b.earliest_metformin_date)
-             ELSE b.earliest_metformin_date
-           END
-      THEN 'after_covid'
-      ELSE 'before_covid' -- includes NULL COVID date
-    END AS COVID_status
+    CASE b.med_group
+      WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
+      WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
+      WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,      b.earliest_metformin_date)
+      ELSE b.earliest_metformin_date
+    END AS index_date
   FROM base_data b
 ),
 
-updated_med_group AS (
-  SELECT *,
+with_covid_status AS (
+  SELECT
+    w.*,
     CASE
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
-      ELSE med_group
+      WHEN w.COVID_first_poslab_or_diagnosis_date <= w.index_date
+        THEN 'after_covid'
+      ELSE 'before_covid'
+    END AS COVID_status
+  FROM with_index w
+),
+
+with_relative_time AS (
+  SELECT
+    c.*,
+    DATEDIFF(c.date, c.index_date) / 30.0 AS relative_time
+  FROM with_covid_status c
+),
+
+updated_med_group AS (
+  SELECT
+    r.*,
+    CASE
+      WHEN r.med_group = 'tir'  AND r.earliest_tirzepatide_date IS NULL  AND r.earliest_metformin_date IS NOT NULL THEN 'met'
+      WHEN r.med_group = 'sema' AND r.earliest_semaglutide_date IS NULL  AND r.earliest_metformin_date IS NOT NULL THEN 'met'
+      WHEN r.med_group = 'sglt' AND r.earliest_SGLT_2_date      IS NULL  AND r.earliest_metformin_date IS NOT NULL THEN 'met'
+      ELSE r.med_group
     END AS med_group_final
-  FROM with_relative_time
+  FROM with_relative_time r
 )
 
 SELECT *
 FROM updated_med_group
-WHERE relative_time BETWEEN -12 AND 12
+WHERE relative_time BETWEEN -12 AND 12;
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.02e698fa-8dc5-40ba-a9ba-92d40581a342"),
