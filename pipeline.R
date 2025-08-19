@@ -1410,6 +1410,7 @@ model_controlled_covid_multi_med_new_nd2 <- function(processed_data_nd) {
   library(ggplot2)
   library(lme4)
   library(splines2)
+  library(mvtnorm)
 
   data <- processed_data_nd
   
