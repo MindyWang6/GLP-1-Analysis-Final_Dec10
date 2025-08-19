@@ -1483,19 +1483,17 @@ model_controlled_covid_multi_med_new_nd2 <- function(processed_data_nd) {
 contr <- tryCatch(model@contrasts, error = function(e) NULL)
 X <- model.matrix(lme4::nobars(formula(model)), new_data, contrasts.arg = contr)
 
-b <- lme4::fixef(model)
-X <- X[, names(b), drop = FALSE]
-
-new_data$fitted_values <- as.numeric(X %*% b)
-
-nsim <- 2000 
+b  <- lme4::fixef(model)
 Vb <- as.matrix(vcov(model))
 
-if (!requireNamespace("MASS", quietly = TRUE)) stop("Package 'MASS' is required.")
-B <- MASS::mvrnorm(n = nsim, mu = b, Sigma = Vb)  # nsim x p
+X <- model.matrix(lme4::nobars(formula(model)), new_data, contrasts.arg = model@contrasts)
+X <- X[, names(b), drop = FALSE]
 
+nsim <- 2000
+B <- mvtnorm::rmvnorm(n = nsim, mean = b, sigma = Vb)  # nsim x p
 pred_mat <- X %*% t(B)
 
+new_data$fitted_values <- as.numeric(X %*% b)
 new_data$conf_low  <- apply(pred_mat, 1, quantile, 0.025, na.rm = TRUE)
 new_data$conf_high <- apply(pred_mat, 1, quantile, 0.975, na.rm = TRUE)
 
