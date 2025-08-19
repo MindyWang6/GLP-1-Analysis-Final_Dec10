@@ -1266,91 +1266,115 @@ model_controlled_covid_multi_med_new_nd <- function(processed_data_nd) {
   library(splines2)
 
   data <- processed_data_nd
-
+  
+  data <- data %>%
+  mutate(
+    med = factor(med, levels = c("met", "tir", "sema", "sglt")),
+    COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+  )
+  
   time_range <- range(data$relative_time, na.rm = TRUE)
 
-  spline_terms <- function(x, knot, boundary) {
-    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
-    colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
-    return(s[, 1:2]) 
-  }
+  #spline_terms <- function(x, knot, boundary) {
+  #  s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
+  #  colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
+  #  return(s[, 1:2]) 
+  #}
 
-  s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
-  s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
-  s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
-  data <- cbind(data, s0, s3, s6)
-  spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
+  #s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
+  #s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
+  #s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
+  #data <- cbind(data, s0, s3, s6)
+  #spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
-  model_formula <- as.formula(paste(
-    "avg_weight ~ COVID_status + med_group_final * relative_time +",
-    paste(spline_names, collapse = " + "),
-    "+ (1 | person_id / subclass)"
-  ))
+  #model_formula <- as.formula(paste(
+  #  "avg_weight ~ COVID_status + med_group_final * relative_time +",
+  #  paste(spline_names, collapse = " + "),
+  #  "+ (1 | person_id / subclass)"
+  #))
 
+  data <- data %>%
+    mutate(
+      seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),  
+      seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3), 
+      seg_6 = pmax(0, relative_time - 6)
+    )
+  
+  model_formula <- avg_weight ~ COVID_status + relative_time + med +
+    seg_0 + seg_3 + seg_6 +
+    med * seg_0 + med * seg_3 + med * seg_6 +
+    (1 | person_id/subclass)
+  
   model <- lmer(model_formula, data = data)
-  print(summary(model))
 
+  print(summary(model))
+  
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
-
+  matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
   coef_df <- data.frame(
-    Coefficient = rownames(coef_summary),
-    Estimate = coef_summary[, 1],
-    `CI Lower` = conf_intervals[4:15, 1],
-    `CI Upper` = conf_intervals[4:15, 2]
+    Coefficient = matching_rows,
+    Estimate = coef_summary[matching_rows, 1],
+    `CI Lower` = conf_intervals[matching_rows, 1],
+    `CI Upper` = conf_intervals[matching_rows, 2]
+  )
+ 
+ new_data <- expand.grid(
+  person_id = 1L,
+  subclass  = unique(data$subclass)[1],
+  relative_time = seq(-12, 12, by = 1),
+  med = levels(data$med),
+  COVID_status = levels(data$COVID_status)
+)
+
+ new_data <- new_data %>%
+  mutate(
+    seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),
+    seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
+    seg_6 = pmax(0, relative_time - 6)
   )
 
-  new_data <- expand.grid(
-    person_id = 1,
-    subclass = unique(data$subclass)[1],
-    relative_time = seq(-12, 12, by = 1),
-    med_group_final = c("met", "tir", "sema", "sglt"),
-    COVID_status = c("before_covid", "after_covid")
-  ) %>%
-    mutate(
-      person_id = as.integer(factor(paste(med_group_final, COVID_status))),
-      med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
-      COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
-    )
+ new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-  s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
-  s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
-  s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
-  colnames(s0_new) <- colnames(s0)
-  colnames(s3_new) <- colnames(s3)
-  colnames(s6_new) <- colnames(s6)
-  new_data <- cbind(new_data, s0_new, s3_new, s6_new)
+  #s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
+  #s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
+  #s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
+  #colnames(s0_new) <- colnames(s0)
+  #colnames(s3_new) <- colnames(s3)
+  #colnames(s6_new) <- colnames(s6)
+  #new_data <- cbind(new_data, s0_new, s3_new, s6_new)
 
   new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
 
-  set.seed(123)  
-  boot_results <- bootMer(
-    model,
-    FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
-    nsim = 100,  
-    use.u = FALSE,
-    type = "parametric",
-    parallel = "no"
-  )
+ 
+set.seed(123)
+boot_results <- bootMer(
+  model,
+  FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
+  nsim = 100,
+  use.u = FALSE,
+  type = "parametric",
+  parallel = "no"
+)
 
-  boot_preds <- boot_results$t
-  new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
-  new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
+boot_mat <- boot_results$t
+new_data$conf_low  <- apply(boot_mat, 2, quantile, 0.025)
+new_data$conf_high <- apply(boot_mat, 2, quantile, 0.975)
 
-  avg_data <- new_data %>%
-    group_by(relative_time, med_group_final) %>%
-    summarize(
-      fitted_values = mean(fitted_values),
-      conf_low = mean(conf_low),
-      conf_high = mean(conf_high),
-      .groups = "drop"
-    ) %>%
-    mutate(med_group_final = recode(med_group_final,
-      "met" = "Metformin",
-      "tir" = "Tirzepatide",
-      "sema" = "Semaglutide",
-      "sglt" = "SGLT2"
-    ))
+avg_data <- new_data %>%
+  group_by(relative_time, med, COVID_status) %>%
+  summarize(
+    fitted_values = mean(fitted_values),
+    conf_low  = mean(conf_low),
+    conf_high = mean(conf_high),
+    .groups = "drop"
+  ) %>%
+  mutate(med = recode(med,
+    "met"  = "Metformin",
+    "tir"  = "Tirzepatide",
+    "sema" = "Semaglutide",
+    "sglt" = "SGLT2"
+  ))
 
   p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
