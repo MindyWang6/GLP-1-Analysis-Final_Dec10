@@ -408,7 +408,7 @@ FROM prop_score_sglt_met_controlled_covid_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.31afa71b-9ec0-4e09-8194-6d279b4cedd7"),
-    prop_score_sema_met_controlled_covid_data_nd_1=Input(rid="ri.foundry.main.dataset.97a3a752-75cf-4b62-b2db-7ee6b881ad0c"),
+    prop_score_sema_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.02e698fa-8dc5-40ba-a9ba-92d40581a342"),
     prop_score_sglt_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.b8b9f50d-2e27-4fd6-b3bc-c2e8aacf5220"),
     prop_score_tir_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c")
 )
