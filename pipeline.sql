@@ -934,20 +934,18 @@ WITH base_data AS (
 ),
 
  WITH with_covid_status AS (
-  SELECT
-    b.*,
+  SELECT *,
     CASE
-      WHEN b.COVID_first_poslab_or_diagnosis_date <=
-           CASE b.med_group
-             WHEN 'tir'  THEN COALESCE(b.earliest_tirzepatide_date, b.earliest_metformin_date)
-             WHEN 'sema' THEN COALESCE(b.earliest_semaglutide_date, b.earliest_metformin_date)
-             WHEN 'sglt' THEN COALESCE(b.earliest_SGLT_2_date,     b.earliest_metformin_date)
-             ELSE b.earliest_metformin_date
+      WHEN COVID_first_poslab_or_diagnosis_date <=
+           CASE med_group
+             WHEN 'tir'  THEN COALESCE(earliest_tirzepatide_date, earliest_metformin_date)
+             WHEN 'sema' THEN COALESCE(earliest_semaglutide_date, earliest_metformin_date)
+             WHEN 'sglt' THEN COALESCE(earliest_SGLT_2_date,     earliest_metformin_date)
+             ELSE earliest_metformin_date
            END
       THEN 'after_covid'
       ELSE 'before_covid'
     END AS COVID_status
-  FROM base_data b
 ),
 
 with_relative_time AS (
