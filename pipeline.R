@@ -1490,7 +1490,7 @@ X <- model.matrix(lme4::nobars(formula(model)), new_data, contrasts.arg = model@
 X <- X[, names(b), drop = FALSE]
 
 nsim <- 2000
-B <- mvtnorm::rmvnorm(n = nsim, mean = b, sigma = Vb)  # nsim x p
+B <- mvtnorm::rmvnorm(n = nsim, mean = b, sigma = Vb)
 pred_mat <- X %*% t(B)
 
 new_data$fitted_values <- as.numeric(X %*% b)
