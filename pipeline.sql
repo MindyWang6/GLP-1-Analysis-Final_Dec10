@@ -988,7 +988,7 @@ SELECT
   p.person_id,
   v.date,
   v.avg_weight,
-  v.med,
+  p.med,
   p.earliest_metformin_date,
   p.earliest_semaglutide_date,
   p.subclass,
