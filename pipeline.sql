@@ -984,7 +984,6 @@ WHERE relative_time BETWEEN -12 AND 12
     Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
     prop_score_sema_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.81ab969a-43f6-40ea-8eea-a7b01e025253")
 )
-CREATE TABLE prop_score_sema_met_controlled_covid_data_nd AS
 SELECT
   p.person_id,
   v.date,
