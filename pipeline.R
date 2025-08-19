@@ -2229,7 +2229,7 @@ return(match_data)
     Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
     prop_score_sema_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.81ab969a-43f6-40ea-8eea-a7b01e025253")
 )
-prop_score_sema_met_controlled_covid_data_nd <- function(Height_weight_bmi_long_nd,prop_score_sema_met_controlled_covid_nd) {
+prop_score_sema_met_controlled_covid_data_nd_1 <- function(Height_weight_bmi_long_nd,prop_score_sema_met_controlled_covid_nd) {
   
     library(dplyr)
 

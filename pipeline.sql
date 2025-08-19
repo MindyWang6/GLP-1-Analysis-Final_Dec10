@@ -408,7 +408,7 @@ FROM prop_score_sglt_met_controlled_covid_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.31afa71b-9ec0-4e09-8194-6d279b4cedd7"),
-    prop_score_sema_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.97a3a752-75cf-4b62-b2db-7ee6b881ad0c"),
+    prop_score_sema_met_controlled_covid_data_nd_1=Input(rid="ri.foundry.main.dataset.97a3a752-75cf-4b62-b2db-7ee6b881ad0c"),
     prop_score_sglt_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.b8b9f50d-2e27-4fd6-b3bc-c2e8aacf5220"),
     prop_score_tir_met_controlled_covid_data_nd=Input(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c")
 )
@@ -980,6 +980,27 @@ FROM updated_med_group
 WHERE relative_time BETWEEN -12 AND 12
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.02e698fa-8dc5-40ba-a9ba-92d40581a342"),
+    Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
+    prop_score_sema_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.81ab969a-43f6-40ea-8eea-a7b01e025253")
+)
+CREATE TABLE prop_score_sema_met_controlled_covid_data_nd AS
+SELECT
+  p.person_id,
+  v.date        AS visit_date,
+  v.avg_weight,
+  v.med,
+  p.earliest_metformin_date,
+  p.earliest_semaglutide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sema_met_controlled_covid_nd AS p
+LEFT JOIN Height_weight_bmi_long_nd AS v
+  ON v.person_id = p.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.5c1336b5-670b-4c7e-a394-7044ba5a2f7a"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sema_tir_controlled_covid_hivN=Input(rid="ri.foundry.main.dataset.43ef3152-d0c3-4beb-b12a-d1ba2f135db3")
@@ -1068,11 +1089,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.f9fe2af5-9ad5-4810-b4e9-f635119d4675"),
-    prop_score_sema_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.81ab969a-43f6-40ea-8eea-a7b01e025253")
-)
-SELECT *
-FROM prop_score_sema_met_controlled_covid_nd
 
