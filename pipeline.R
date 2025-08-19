@@ -2979,7 +2979,6 @@ selected_patients <- Height_weight_wide_nd %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset_nondiabete, by = "person_id") %>% 
-  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
