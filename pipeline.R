@@ -1480,9 +1480,6 @@ model_controlled_covid_multi_med_new_nd2 <- function(processed_data_nd) {
     seg_6 = pmax(0, relative_time - 6)
   )
 
-contr <- tryCatch(model@contrasts, error = function(e) NULL)
-X <- model.matrix(lme4::nobars(formula(model)), new_data, contrasts.arg = contr)
-
 b  <- lme4::fixef(model)
 Vb <- as.matrix(vcov(model))
 
