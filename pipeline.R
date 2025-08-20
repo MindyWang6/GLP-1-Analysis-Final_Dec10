@@ -102,6 +102,32 @@ Non_responder_data <- function(processed_data) {
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.9d52fd82-353f-4cdf-a32b-aae773fa42e5"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_tir_met_controlled_covid=Input(rid="ri.foundry.main.dataset.3716c60a-1e8a-4e0f-8fcc-c8b6f1c56289")
+)
+Prop_score_tir_met_controlled_covid_data_R <- function(Height_weight_bmi_long, prop_score_tir_met_controlled_covid) {
+  
+    library(dplyr)
+  
+  data <- prop_score_tir_met_controlled_covid %>%
+    left_join(Height_weight_bmi_long, by = "person_id")
+  
+  selected_columns <- c(
+    "person_id", "date", "avg_weight", "med", 
+    "earliest_metformin_date", "earliest_tirzepatide_date", 
+    "subclass", "COVID_first_poslab_or_diagnosis_date", 
+    "sex", "ANY_HIV"
+  )
+  
+  data <- data %>%
+    select(all_of(selected_columns))
+  
+  return(data)
+  
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.00d4f203-f402-4e75-8960-dd5110faaa99"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -3396,32 +3422,6 @@ match_data <- match.data(m.out)
 return(match_data)
 
 
-}
-
-@transform_pandas(
-    Output(rid="ri.foundry.main.dataset.9d52fd82-353f-4cdf-a32b-aae773fa42e5"),
-    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
-    prop_score_tir_met_controlled_covid=Input(rid="ri.foundry.main.dataset.3716c60a-1e8a-4e0f-8fcc-c8b6f1c56289")
-)
-prop_score_tir_met_controlled_covid_data <- function(Height_weight_bmi_long, prop_score_tir_met_controlled_covid) {
-  
-    library(dplyr)
-  
-  data <- prop_score_tir_met_controlled_covid %>%
-    left_join(Height_weight_bmi_long, by = "person_id")
-  
-  selected_columns <- c(
-    "person_id", "date", "avg_weight", "med", 
-    "earliest_metformin_date", "earliest_tirzepatide_date", 
-    "subclass", "COVID_first_poslab_or_diagnosis_date", 
-    "sex", "ANY_HIV"
-  )
-  
-  data <- data %>%
-    select(all_of(selected_columns))
-  
-  return(data)
-  
 }
 
 @transform_pandas(
