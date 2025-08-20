@@ -366,6 +366,8 @@ WHERE (wf.weight_before_tirzepatide = 1 OR wf.weight_after_tirzepatide = 1
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.7cac4297-996e-4b33-822c-b61d4a26d0c0"),
+    Prop_score_sema_met_controlled_covid_female_hiv_data=Input(rid="ri.foundry.main.dataset.5dc52e4c-ebec-464e-b600-c5879f10edb5"),
+    Prop_score_sglt_met_controlled_covid_female_hiv_data=Input(rid="ri.foundry.main.dataset.8f127aca-6db3-45f0-8f5d-a8cb25cc89b1"),
     Prop_score_tir_met_controlled_covid_female_hiv_data=Input(rid="ri.foundry.main.dataset.dcf90f4d-a3e7-49e6-85dd-0107bc02ff90")
 )
 -- UNION of sema
