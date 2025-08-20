@@ -2650,8 +2650,6 @@ non_responder_summary <- function(processed_data) {
 )
 prior_use_table_df <- function(Wide_main_dataset, Height_weight_wide, allow_same_day = FALSE) {
 
-    library(dplyr)
-
   selected_patients <- dplyr::filter(
     Height_weight_wide,
     (weight_before_metformin    == 1 & weight_after_metformin    == 1) |
@@ -2677,47 +2675,49 @@ prior_use_table_df <- function(Wide_main_dataset, Height_weight_wide, allow_same
     function(a, b) !is.na(a) & !is.na(b) & a <  b
   }
 
-  met  <- dplyr::filter(df,  weight_before_metformin   == 1, weight_after_metformin   == 1,
-                         !is.na(earliest_metformin_date))
-  sglt <- dplyr::filter(df,  weight_before_SGLT_2      == 1, weight_after_SGLT_2      == 1,
-                         !is.na(earliest_SGLT_2_date))
+  tir  <- dplyr::filter(df,  weight_before_tirzepatide == 1, weight_after_tirzepatide == 1,
+                        !is.na(earliest_tirzepatide_date))
   sema <- dplyr::filter(df,  weight_before_semaglutide == 1, weight_after_semaglutide == 1,
-                         !is.na(earliest_semaglutide_date))
+                        !is.na(earliest_semaglutide_date))
+  sglt <- dplyr::filter(df,  weight_before_SGLT_2      == 1, weight_after_SGLT_2      == 1,
+                        !is.na(earliest_SGLT_2_date))
 
-  n_met  <- nrow(met)
-  n_sglt <- nrow(sglt)
+  n_tir  <- nrow(tir)
   n_sema <- nrow(sema)
+  n_sglt <- nrow(sglt)
 
   n_pct <- function(n, d) {
     if (is.na(d) || d == 0) sprintf("%d (NA%%)", n) else sprintf("%d (%.1f%%)", n, 100 * n / d)
   }
 
   # --- Prior use counts ---
-  # Among Metformin: prior Tir/SGLT2/Semaglutide before Metformin
-  met_tir   <- sum(cmp(met$earliest_tirzepatide_date,  met$earliest_metformin_date))
-  met_sglt  <- sum(cmp(met$earliest_SGLT_2_date,       met$earliest_metformin_date))
-  met_sema  <- sum(cmp(met$earliest_semaglutide_date,  met$earliest_metformin_date))
+  # Before TIR: prior SEMA / SGLT2 / MET
+  tir_sema <- sum(cmp(tir$earliest_semaglutide_date, tir$earliest_tirzepatide_date))
+  tir_sglt <- sum(cmp(tir$earliest_SGLT_2_date,      tir$earliest_tirzepatide_date))
+  tir_met  <- sum(cmp(tir$earliest_metformin_date,   tir$earliest_tirzepatide_date))
 
-  # Among SGLT2: prior Tir/Semaglutide before SGLT2
-  sglt_tir  <- sum(cmp(sglt$earliest_tirzepatide_date, sglt$earliest_SGLT_2_date))
-  sglt_sema <- sum(cmp(sglt$earliest_semaglutide_date, sglt$earliest_SGLT_2_date))
+  # Before SEMA: prior SGLT2 / MET
+  sema_sglt <- sum(cmp(sema$earliest_SGLT_2_date,    sema$earliest_semaglutide_date))
+  sema_met  <- sum(cmp(sema$earliest_metformin_date, sema$earliest_semaglutide_date))
 
-  # Among Semaglutide: prior Tir before Semaglutide
-  sema_tir  <- sum(cmp(sema$earliest_tirzepatide_date, sema$earliest_semaglutide_date))
+  # Before SGLT2: prior MET
+  sglt_met  <- sum(cmp(sglt$earliest_metformin_date, sglt$earliest_SGLT_2_date))
 
-  # --- Assemble wide data.frame ---
+  # --- Assemble wide data.frame (fixed columns in requested order) ---
   out <- data.frame(
-    Index_Group        = c("Metformin", "SGLT2", "Semaglutide"),
-    Denominator_N      = c(n_met, n_sglt, n_sema),
-    Prior_Tirzepatide  = c(n_pct(met_tir,  n_met),
-                           n_pct(sglt_tir, n_sglt),
-                           n_pct(sema_tir, n_sema)),
-    Prior_SGLT2        = c(n_pct(met_sglt, n_met),
-                           NA_character_,
-                           NA_character_),
-    Prior_Semaglutide  = c(n_pct(met_sema, n_met),
-                           n_pct(sglt_sema, n_sglt),
-                           NA_character_),
+    Index_Group       = c("Tirzepatide", "Semaglutide", "SGLT2"),
+    Denominator_N     = c(n_tir, n_sema, n_sglt),
+
+    # For TIR row: fill all three; other rows: NA where not requested
+    Prior_Semaglutide = c(n_pct(tir_sema, n_tir),
+                          NA_character_,
+                          NA_character_),
+    Prior_SGLT2       = c(n_pct(tir_sglt, n_tir),
+                          n_pct(sema_sglt, n_sema),
+                          NA_character_),
+    Prior_Metformin   = c(n_pct(tir_met,  n_tir),
+                          n_pct(sema_met, n_sema),
+                          n_pct(sglt_met, n_sglt)),
     stringsAsFactors = FALSE
   )
 
