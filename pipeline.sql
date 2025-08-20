@@ -1644,6 +1644,18 @@ LEFT JOIN Height_weight_bmi_long AS h
     Output(rid="ri.vector.main.execute.9ca73ffd-3048-4d1c-92c8-5654d136a903"),
     prop_score_sema_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.221d2b79-3b69-4bf1-8ec1-77cc6d049cb7")
 )
-SELECT *
-FROM prop_score_sema_met_controlled_covid_male_nonhiv
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_semaglutide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sema_met_controlled_covid_male_nonhiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
 
