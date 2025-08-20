@@ -73,6 +73,24 @@ def Prop_score_sglt_met_controlled_covid_female_hiv_data_v0( Height_weight_bmi_l
     return (prop_score_sglt_met_controlled_covid_female_hiv)
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sglt_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.87615c8b-52ba-4601-9942-fd38f96be43b")
+)
+def Prop_score_sglt_met_controlled_covid_female_nonhiv_data_v0( Height_weight_bmi_long, prop_score_sglt_met_controlled_covid_female_nonhiv):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sglt_met_controlled_covid_female_nonhiv = prop_score_sglt_met_controlled_covid_female_nonhiv.join(dat_visit_date, on="person_id", how="left")
+
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_SGLT_2_date","subclass","COVID_first_poslab_or_diagnosis_date"]
+
+    prop_score_sglt_met_controlled_covid_female_nonhiv = prop_score_sglt_met_controlled_covid_female_nonhiv[selected_columns]
+
+    return (prop_score_sglt_met_controlled_covid_female_nonhiv)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.5a474a3b-a94c-40ad-9261-11ffab3f50b1"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met_controlled_covid_female_hiv=Input(rid="ri.foundry.main.dataset.6f46f167-f33b-4c31-8b04-af4d690d91cc")
@@ -249,24 +267,6 @@ def prop_score_sglt_met_controlled_covid_data( Height_weight_bmi_long, prop_scor
     prop_score_sglt_met_controlled_covid = prop_score_sglt_met_controlled_covid[selected_columns]
 
     return (prop_score_sglt_met_controlled_covid)
-
-@transform_pandas(
-    Output(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039"),
-    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
-    prop_score_sglt_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.87615c8b-52ba-4601-9942-fd38f96be43b")
-)
-def prop_score_sglt_met_controlled_covid_female_nonhiv_data( Height_weight_bmi_long, prop_score_sglt_met_controlled_covid_female_nonhiv):
-    dat_visit_date = Height_weight_bmi_long
-
-    import pandas as pd
-    
-    prop_score_sglt_met_controlled_covid_female_nonhiv = prop_score_sglt_met_controlled_covid_female_nonhiv.join(dat_visit_date, on="person_id", how="left")
-
-    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_SGLT_2_date","subclass","COVID_first_poslab_or_diagnosis_date"]
-
-    prop_score_sglt_met_controlled_covid_female_nonhiv = prop_score_sglt_met_controlled_covid_female_nonhiv[selected_columns]
-
-    return (prop_score_sglt_met_controlled_covid_female_nonhiv)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.2ceb37e9-c55d-4cd2-85e3-93542e8a12a0"),
