@@ -2613,7 +2613,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
-  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==1) %>% 
+  filter( sex == "FEMALE" & ANY_HIV==1) %>% 
     drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
@@ -3151,7 +3151,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
-  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==1) %>% 
+  filter(sex == "FEMALE" & ANY_HIV==1) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med) 
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
@@ -3603,7 +3603,7 @@ selected_patients <- Height_weight_wide %>%
 
 df <- selected_patients %>%
   left_join(Wide_main_dataset, by = "person_id") %>% 
-  filter( is.na(COVID_first_poslab_or_diagnosis_date) == F & sex == "FEMALE" & ANY_HIV==1) %>% 
+  filter( sex == "FEMALE" & ANY_HIV==1) %>% 
   drop_na(current_age, race_ethnicity, BMI_max_observed_or_calculated, MAX_CCI, med)  
 
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
