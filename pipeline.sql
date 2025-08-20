@@ -164,7 +164,7 @@ SELECT
   p.person_id,
   h.date,
   h.avg_weight,
-  h.med,
+  p.med,
   p.earliest_metformin_date,
   p.earliest_tirzepatide_date,
   p.subclass,
