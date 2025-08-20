@@ -1285,13 +1285,6 @@ WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.a1c619bd-6ce0-4dfd-99b6-e1a0c21b8994"),
-    prop_score_sema_met_controlled_covid_female_hiv=Input(rid="ri.foundry.main.dataset.cfd2c649-4d0a-4056-b965-35d535b5af55")
-)
-SELECT *
-FROM prop_score_sema_met_controlled_covid_female_hiv
-
-@transform_pandas(
     Output(rid="ri.vector.main.execute.00dd8c90-dfdb-4d18-a1ce-bf3d2ce3c37d"),
     prop_score_sema_met_controlled_covid_female_hiv=Input(rid="ri.foundry.main.dataset.cfd2c649-4d0a-4056-b965-35d535b5af55")
 )
