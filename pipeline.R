@@ -1877,8 +1877,7 @@ model_multi_med_after_covid <- function(processed_data) {
   data <- processed_data %>% 
   filter(COVID_status == 'after_covid') %>% 
   mutate(
-    med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
-    COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+    med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt"))
   )
   
   time_range <- range(data$relative_time, na.rm = TRUE)
@@ -1908,7 +1907,7 @@ model_multi_med_after_covid <- function(processed_data) {
       seg_6 = pmax(0, relative_time - 6)
     )
   
-  model_formula <- avg_weight ~ COVID_status + relative_time + med_group_final +
+  model_formula <- avg_weight ~  relative_time + med_group_final +
     seg_0 + seg_3 + seg_6 +
     med_group_final * seg_0 + med_group_final * seg_3 + med_group_final * seg_6 +
     (1 | person_id/subclass)
@@ -1934,8 +1933,7 @@ model_multi_med_after_covid <- function(processed_data) {
   person_id = 1,
   subclass  = unique(data$subclass)[1],
   relative_time = seq(-12, 12, by = 1),
-  med_group_final = levels(data$med_group_final),
-  COVID_status = levels(data$COVID_status)
+  med_group_final = levels(data$med_group_final)
 )
 
 new_data <- new_data %>%
@@ -1947,8 +1945,7 @@ new_data <- new_data %>%
 
 mf <- model@frame
 new_data$med_group_final          <- factor(new_data$med_group_final, levels = levels(mf$med_group_final))
-new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(mf$COVID_status))
-new_data <- dplyr::filter(new_data, !is.na(med_group_final), !is.na(COVID_status))
+new_data <- dplyr::filter(new_data, !is.na(med_group_final))
 rhs <- reformulate(attr(terms(model), "term.labels"))
 
 contr <- tryCatch(model@contrasts, error = function(e) NULL)
