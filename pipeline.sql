@@ -166,12 +166,32 @@ SELECT
   h.avg_weight,
   p.med,
   p.earliest_metformin_date,
-  p.earliest_tirzepatide_date,
+  p.earliest_semaglutide_date,
   p.subclass,
   p.COVID_first_poslab_or_diagnosis_date,
   p.sex,
   p.ANY_HIV
 FROM prop_score_sema_met_controlled_covid AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.130acac3-ee76-43fe-8ac4-03974e57e6c5"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sglt_met_controlled_covid=Input(rid="ri.foundry.main.dataset.b0124de0-8cae-4921-8be0-90db9d492dd8")
+)
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_SGLT_2_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sglt_met_controlled_covid AS p
 LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
 
@@ -390,9 +410,9 @@ FROM prop_score_sglt_met_controlled_covid_female_nonhiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f"),
-    Prop_score_sema_met_controlled_covid_data_v0=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
-    prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
-    prop_score_tir_met_controlled_covid_v0=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+    Prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.0343bc1b-3468-49df-a6f6-ab4ddaba779d"),
+    Prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.130acac3-ee76-43fe-8ac4-03974e57e6c5"),
+    Prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.d2c35433-699b-4104-b10a-b3f386da6f1e")
 )
 -- UNION of sema
 SELECT 
@@ -408,7 +428,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sema_met_controlled_covid_data
+FROM Prop_score_sema_met_controlled_covid_data
 
 UNION ALL
 
@@ -426,7 +446,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_tir_met_controlled_covid_data
+FROM Prop_score_tir_met_controlled_covid_data
 
 UNION ALL
 
@@ -444,7 +464,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sglt_met_controlled_covid_data
+FROM Prop_score_sglt_met_controlled_covid_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.31afa71b-9ec0-4e09-8194-6d279b4cedd7"),
@@ -1243,11 +1263,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.401fbc5b-e238-4cc2-8c06-f45046ff7312"),
-    prop_score_sglt_met_controlled_covid=Input(rid="ri.foundry.main.dataset.b0124de0-8cae-4921-8be0-90db9d492dd8")
-)
-SELECT *
-FROM prop_score_sglt_met_controlled_covid
 
