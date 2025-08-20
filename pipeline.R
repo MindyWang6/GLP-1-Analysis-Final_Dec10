@@ -8230,3 +8230,11 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
   return(result)
 }
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.cb2049fc-5805-4b18-ae0e-e45ad7f19d0a"),
+    prop_score_tir_met_controlled_covid=Input(rid="ri.foundry.main.dataset.3716c60a-1e8a-4e0f-8fcc-c8b6f1c56289")
+)
+unnamed <- function(prop_score_tir_met_controlled_covid) {
+    
+}
+
