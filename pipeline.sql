@@ -220,8 +220,6 @@ LEFT JOIN Height_weight_bmi_long AS h
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met_controlled_covid_female_hiv=Input(rid="ri.foundry.main.dataset.6f46f167-f33b-4c31-8b04-af4d690d91cc")
 )
-SELECT *
-FROM prop_score_tir_met_controlled_covid_female_hiv
 SELECT
   p.person_id,
   h.date,
