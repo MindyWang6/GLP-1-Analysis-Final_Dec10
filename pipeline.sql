@@ -277,6 +277,7 @@ LEFT JOIN Height_weight_bmi_long AS h
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.83f1849d-18b9-4d39-8db9-d5f064aa7fe7"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.ad97f3b6-5a5b-43b2-b9d1-c665a33b8fa9")
 )
 SELECT
@@ -1395,6 +1396,27 @@ WHERE h.avg_weight IS NOT NULL
 
 @transform_pandas(
     Output(rid="ri.vector.main.execute.4a07c275-5539-469d-8abd-26ffd9f4f8a8"),
+    prop_score_sema_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.1c4ca3c4-559f-45a7-a15d-93594a95677b")
+)
+SELECT *
+FROM prop_score_sema_met_controlled_covid_female_nonhiv
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_semaglutide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sema_met_controlled_covid_female_hiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.e236d559-2884-42e1-90d8-09a197b4ab03"),
     prop_score_sema_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.1c4ca3c4-559f-45a7-a15d-93594a95677b")
 )
 SELECT *
