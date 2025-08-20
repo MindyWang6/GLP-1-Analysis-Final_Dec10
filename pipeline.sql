@@ -196,6 +196,26 @@ LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.5055a742-6052-416d-993e-9493a15152ce"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.1c4ca3c4-559f-45a7-a15d-93594a95677b")
+)
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_semaglutide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sema_met_controlled_covid_female_nonhiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.130acac3-ee76-43fe-8ac4-03974e57e6c5"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sglt_met_controlled_covid=Input(rid="ri.foundry.main.dataset.b0124de0-8cae-4921-8be0-90db9d492dd8")
@@ -438,8 +458,8 @@ FROM Prop_score_sglt_met_controlled_covid_female_hiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b0e2960a-ef4a-4e5a-9401-7d978f62f614"),
+    Prop_score_sema_met_controlled_covid_female_nonhiv_data_v0=Input(rid="ri.foundry.main.dataset.b155622f-8f58-465d-b339-82cc9282e4b5"),
     Prop_score_tir_met_controlled_covid_female_nonhiv_data_v0=Input(rid="ri.foundry.main.dataset.42fbb23b-4fe2-42ff-9600-c2c96d62695d"),
-    prop_score_sema_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.b155622f-8f58-465d-b339-82cc9282e4b5"),
     prop_score_sglt_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039")
 )
 -- UNION of sema
@@ -1414,11 +1434,4 @@ SELECT
 FROM prop_score_sema_met_controlled_covid_female_hiv AS p
 LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.e236d559-2884-42e1-90d8-09a197b4ab03"),
-    prop_score_sema_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.1c4ca3c4-559f-45a7-a15d-93594a95677b")
-)
-SELECT *
-FROM prop_score_sema_met_controlled_covid_female_nonhiv
 
