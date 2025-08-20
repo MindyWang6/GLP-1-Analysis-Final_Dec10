@@ -382,7 +382,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sema_met_controlled_covid_female_hiv_data
+FROM Prop_score_sema_met_controlled_covid_female_hiv_data
 
 UNION ALL
 
@@ -398,7 +398,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_tir_met_controlled_covid_female_hiv_data
+FROM Prop_score_tir_met_controlled_covid_female_hiv_data
 
 UNION ALL
 
@@ -414,7 +414,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sglt_met_controlled_covid_female_hiv_data
+FROM Prop_score_sglt_met_controlled_covid_female_hiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b0e2960a-ef4a-4e5a-9401-7d978f62f614"),
