@@ -1659,3 +1659,10 @@ FROM prop_score_sema_met_controlled_covid_male_nonhiv AS p
 LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
 
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.37e20f4e-9bf2-42bc-9c22-a8b122d21f06"),
+    prop_score_sglt_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.de205bff-bc47-4f44-9e26-ff7a48a23359")
+)
+SELECT *
+FROM prop_score_sglt_met_controlled_covid_male_nonhiv
+
