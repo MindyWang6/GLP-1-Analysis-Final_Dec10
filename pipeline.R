@@ -2644,6 +2644,87 @@ non_responder_summary <- function(processed_data) {
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.92c4b3f5-b341-4612-986a-1bf8e31969ff"),
+    Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
+    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
+)
+prior_use_table_df <- function(Wide_main_dataset, Height_weight_wide, allow_same_day = FALSE) {
+
+    library(dplyr)
+
+  selected_patients <- dplyr::filter(
+    Height_weight_wide,
+    (weight_before_metformin    == 1 & weight_after_metformin    == 1) |
+    (weight_before_tirzepatide  == 1 & weight_after_tirzepatide  == 1) |
+    (weight_before_semaglutide  == 1 & weight_after_semaglutide  == 1) |
+    (weight_before_SGLT_2       == 1 & weight_after_SGLT_2       == 1)
+  ) |>
+    dplyr::select(
+      person_id,
+      weight_before_metformin,    weight_after_metformin,
+      weight_before_tirzepatide,  weight_after_tirzepatide,
+      weight_before_semaglutide,  weight_after_semaglutide,
+      weight_before_SGLT_2,       weight_after_SGLT_2
+    )
+
+  df <- selected_patients |>
+    dplyr::left_join(Wide_main_dataset, by = "person_id") |>
+    dplyr::distinct(person_id, .keep_all = TRUE)
+
+  cmp <- if (allow_same_day) {
+    function(a, b) !is.na(a) & !is.na(b) & a <= b
+  } else {
+    function(a, b) !is.na(a) & !is.na(b) & a <  b
+  }
+
+  met  <- dplyr::filter(df,  weight_before_metformin   == 1, weight_after_metformin   == 1,
+                         !is.na(earliest_metformin_date))
+  sglt <- dplyr::filter(df,  weight_before_SGLT_2      == 1, weight_after_SGLT_2      == 1,
+                         !is.na(earliest_SGLT_2_date))
+  sema <- dplyr::filter(df,  weight_before_semaglutide == 1, weight_after_semaglutide == 1,
+                         !is.na(earliest_semaglutide_date))
+
+  n_met  <- nrow(met)
+  n_sglt <- nrow(sglt)
+  n_sema <- nrow(sema)
+
+  n_pct <- function(n, d) {
+    if (is.na(d) || d == 0) sprintf("%d (NA%%)", n) else sprintf("%d (%.1f%%)", n, 100 * n / d)
+  }
+
+  # --- Prior use counts ---
+  # Among Metformin: prior Tir/SGLT2/Semaglutide before Metformin
+  met_tir   <- sum(cmp(met$earliest_tirzepatide_date,  met$earliest_metformin_date))
+  met_sglt  <- sum(cmp(met$earliest_SGLT_2_date,       met$earliest_metformin_date))
+  met_sema  <- sum(cmp(met$earliest_semaglutide_date,  met$earliest_metformin_date))
+
+  # Among SGLT2: prior Tir/Semaglutide before SGLT2
+  sglt_tir  <- sum(cmp(sglt$earliest_tirzepatide_date, sglt$earliest_SGLT_2_date))
+  sglt_sema <- sum(cmp(sglt$earliest_semaglutide_date, sglt$earliest_SGLT_2_date))
+
+  # Among Semaglutide: prior Tir before Semaglutide
+  sema_tir  <- sum(cmp(sema$earliest_tirzepatide_date, sema$earliest_semaglutide_date))
+
+  # --- Assemble wide data.frame ---
+  out <- data.frame(
+    Index_Group        = c("Metformin", "SGLT2", "Semaglutide"),
+    Denominator_N      = c(n_met, n_sglt, n_sema),
+    Prior_Tirzepatide  = c(n_pct(met_tir,  n_met),
+                           n_pct(sglt_tir, n_sglt),
+                           n_pct(sema_tir, n_sema)),
+    Prior_SGLT2        = c(n_pct(met_sglt, n_met),
+                           NA_character_,
+                           NA_character_),
+    Prior_Semaglutide  = c(n_pct(met_sema, n_met),
+                           n_pct(sglt_sema, n_sglt),
+                           NA_character_),
+    stringsAsFactors = FALSE
+  )
+
+  return(out)
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.11725f3e-7071-480a-a411-021393af2a3b"),
     Height_weight_wide=Input(rid="ri.foundry.main.dataset.bcc51d21-8c42-4c74-8472-709eb1421c04"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -8546,13 +8627,5 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
 
   result <- med_data %>% left_join(full_flags, by = "person_id")
   return(result)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.2587dcdc-6695-4238-a905-2c25d9ec5b95"),
-    Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
-)
-unnamed_1 <- function(Wide_main_dataset) {
-    
 }
 
