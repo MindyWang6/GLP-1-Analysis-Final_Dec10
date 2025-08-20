@@ -156,6 +156,26 @@ INNER JOIN (
 ) n ON p.person_id = n.person_id;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.0343bc1b-3468-49df-a6f6-ab4ddaba779d"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_met_controlled_covid=Input(rid="ri.foundry.main.dataset.23198caf-3d7b-45f1-ba52-e798d3bafbfc")
+)
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_tirzepatide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sema_met_controlled_covid AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.d2c35433-699b-4104-b10a-b3f386da6f1e"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met_controlled_covid=Input(rid="ri.foundry.main.dataset.3716c60a-1e8a-4e0f-8fcc-c8b6f1c56289")
@@ -370,7 +390,7 @@ FROM prop_score_sglt_met_controlled_covid_female_nonhiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
+    Prop_score_sema_met_controlled_covid_data_v0=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
     prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
     prop_score_tir_met_controlled_covid_v0=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
@@ -1225,9 +1245,9 @@ WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
 
 @transform_pandas(
-    Output(rid="ri.vector.main.execute.adf4d196-4b92-4acf-85c2-1246701eb965"),
-    prop_score_sema_met_controlled_covid=Input(rid="ri.foundry.main.dataset.23198caf-3d7b-45f1-ba52-e798d3bafbfc")
+    Output(rid="ri.vector.main.execute.401fbc5b-e238-4cc2-8c06-f45046ff7312"),
+    prop_score_sglt_met_controlled_covid=Input(rid="ri.foundry.main.dataset.b0124de0-8cae-4921-8be0-90db9d492dd8")
 )
 SELECT *
-FROM prop_score_sema_met_controlled_covid
+FROM prop_score_sglt_met_controlled_covid
 

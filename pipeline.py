@@ -1,6 +1,24 @@
 
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_sema_met_controlled_covid=Input(rid="ri.foundry.main.dataset.23198caf-3d7b-45f1-ba52-e798d3bafbfc")
+)
+def Prop_score_sema_met_controlled_covid_data_v0( Height_weight_bmi_long, prop_score_sema_met_controlled_covid):
+    dat_visit_date = Height_weight_bmi_long
+
+    import pandas as pd
+    
+    prop_score_sema_met_controlled_covid = prop_score_sema_met_controlled_covid.join(dat_visit_date, on="person_id", how="left")
+    
+    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date","sex","ANY_HIV"]
+
+    prop_score_sema_met_controlled_covid = prop_score_sema_met_controlled_covid[selected_columns]
+
+    return (prop_score_sema_met_controlled_covid)
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.8c71f158-3b6f-4e39-b2ee-e5eed3ba9b86"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     dat_full=Input(rid="ri.foundry.main.dataset.e613c816-038c-4d3d-9f6f-f705d5c36846")
@@ -13,24 +31,6 @@ def final_data(dat_full, Height_weight_bmi_long):
     dat_full = dat_full.join(dat_visit_date, on="person_id", how="left")
 
     return (dat_full)
-
-@transform_pandas(
-    Output(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
-    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
-    prop_score_sema_met_controlled_covid=Input(rid="ri.foundry.main.dataset.23198caf-3d7b-45f1-ba52-e798d3bafbfc")
-)
-def prop_score_sema_met_controlled_covid_data( Height_weight_bmi_long, prop_score_sema_met_controlled_covid):
-    dat_visit_date = Height_weight_bmi_long
-
-    import pandas as pd
-    
-    prop_score_sema_met_controlled_covid = prop_score_sema_met_controlled_covid.join(dat_visit_date, on="person_id", how="left")
-    
-    selected_columns = ["person_id", "date", "avg_weight","med","earliest_metformin_date","earliest_semaglutide_date","subclass","COVID_first_poslab_or_diagnosis_date","sex","ANY_HIV"]
-
-    prop_score_sema_met_controlled_covid = prop_score_sema_met_controlled_covid[selected_columns]
-
-    return (prop_score_sema_met_controlled_covid)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.68995c1b-4705-45fc-87f8-a5407142a619"),

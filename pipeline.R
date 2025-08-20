@@ -3967,9 +3967,9 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.ae23a6f2-833c-4b48-a81f-34b5a419d081"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
+    Prop_score_sema_met_controlled_covid_data_v0=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
 )
-sema_effect_model_controlled_covid <- function(prop_score_sema_met_controlled_covid_data) {
+sema_effect_model_controlled_covid <- function(Prop_score_sema_met_controlled_covid_data_v0) {
   library(dplyr)
   library(ggplot2)
   library(lme4)
@@ -5209,9 +5209,9 @@ new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.9ccc87c9-94f2-4a39-8851-97252348370d"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
+    Prop_score_sema_met_controlled_covid_data_v0=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
 )
-sena_effect_model_stratified_after_covid <- function(prop_score_sema_met_controlled_covid_data) {
+sena_effect_model_stratified_after_covid <- function(Prop_score_sema_met_controlled_covid_data_v0) {
       library(dplyr)
     library(ggplot2)
     library(lme4)
@@ -5333,9 +5333,9 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.9eb79c21-707c-464e-af83-8d6bb1d0bff3"),
-    prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
+    Prop_score_sema_met_controlled_covid_data_v0=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344")
 )
-sena_effect_model_stratified_before_covid <- function(prop_score_sema_met_controlled_covid_data) {
+sena_effect_model_stratified_before_covid <- function(Prop_score_sema_met_controlled_covid_data_v0) {
       library(dplyr)
     library(ggplot2)
     library(lme4)
