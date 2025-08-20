@@ -352,7 +352,7 @@ FROM prop_score_sglt_met_controlled_covid_female_nonhiv_data
     Output(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f"),
     prop_score_sema_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.8b1c64a7-c082-47e8-bd45-d4246d387344"),
     prop_score_sglt_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.1be6d419-daff-43ba-9d05-8119233c52cc"),
-    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+    prop_score_tir_met_controlled_covid_v0=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
 -- UNION of sema
 SELECT 

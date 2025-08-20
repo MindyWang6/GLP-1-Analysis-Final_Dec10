@@ -3399,6 +3399,34 @@ return(match_data)
 }
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.9d52fd82-353f-4cdf-a32b-aae773fa42e5"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
+    prop_score_tir_met_controlled_covid=Input(rid="ri.foundry.main.dataset.3716c60a-1e8a-4e0f-8fcc-c8b6f1c56289")
+)
+prop_score_tir_met_controlled_covid_data <- function(Height_weight_bmi_long, prop_score_tir_met_controlled_covid) {
+  
+    library(dplyr)
+
+  dat_visit_date <- Height_weight_bmi_long
+  
+  data <- prop_score_tir_met_controlled_covid %>%
+    left_join(dat_visit_date, by = "person_id")
+  
+  selected_columns <- c(
+    "person_id", "date", "avg_weight", "med", 
+    "earliest_metformin_date", "earliest_SGLT_2_date", 
+    "subclass", "COVID_first_poslab_or_diagnosis_date", 
+    "sex", "ANY_HIV"
+  )
+  
+  data <- data %>%
+    select(all_of(selected_columns))
+  
+  return(data)
+  
+}
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.adb4f73c-d05e-4464-bf34-9c5267bf7e2c"),
     Height_weight_bmi_long_nd=Input(rid="ri.foundry.main.dataset.27152617-ac6d-443a-9c6e-287cce236f66"),
     prop_score_tir_met_controlled_covid_nd=Input(rid="ri.foundry.main.dataset.0277e244-a2b0-44c4-8a07-748fd41d97cf")
@@ -7136,9 +7164,9 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.a880873e-8877-452a-8574-5185ce839414"),
-    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+    prop_score_tir_met_controlled_covid_v0=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
-tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covid_data) {
+tir_effect_model_controlled_covid <- function(prop_score_tir_met_controlled_covid_v0) {
   library(dplyr)
   library(ggplot2)
   library(lme4)
@@ -7803,9 +7831,9 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.485d542b-231e-4f86-8260-1e1c4a381d89"),
-    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+    prop_score_tir_met_controlled_covid_v0=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
-tir_effect_model_stratified_after_covid <- function(prop_score_tir_met_controlled_covid_data) {
+tir_effect_model_stratified_after_covid <- function(prop_score_tir_met_controlled_covid_v0) {
       library(dplyr)
     library(ggplot2)
     library(lme4)
@@ -7927,9 +7955,9 @@ return(coef_df)
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.d42400c4-862d-4f8a-a927-9bbdc4bf2fad"),
-    prop_score_tir_met_controlled_covid_data=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
+    prop_score_tir_met_controlled_covid_v0=Input(rid="ri.foundry.main.dataset.4380b7cd-031f-41eb-b756-f542777cb4c1")
 )
-tir_effect_model_stratified_before_covid <- function(prop_score_tir_met_controlled_covid_data) {
+tir_effect_model_stratified_before_covid <- function(prop_score_tir_met_controlled_covid_v0) {
       library(dplyr)
     library(ggplot2)
     library(lme4)
@@ -8228,13 +8256,5 @@ tir_responder_predict_flag <- function(Tir_nr, tir_joined_data) {
 
   result <- med_data %>% left_join(full_flags, by = "person_id")
   return(result)
-}
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.cb2049fc-5805-4b18-ae0e-e45ad7f19d0a"),
-    prop_score_tir_met_controlled_covid=Input(rid="ri.foundry.main.dataset.3716c60a-1e8a-4e0f-8fcc-c8b6f1c56289")
-)
-unnamed <- function(prop_score_tir_met_controlled_covid) {
-    
 }
 
