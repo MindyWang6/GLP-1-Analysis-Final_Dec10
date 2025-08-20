@@ -236,6 +236,25 @@ LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.1a93c478-4eaf-47a2-b897-d8aa1622ff64"),
+    prop_score_sema_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.221d2b79-3b69-4bf1-8ec1-77cc6d049cb7")
+)
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_semaglutide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sema_met_controlled_covid_male_nonhiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.130acac3-ee76-43fe-8ac4-03974e57e6c5"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sglt_met_controlled_covid=Input(rid="ri.foundry.main.dataset.b0124de0-8cae-4921-8be0-90db9d492dd8")
@@ -316,6 +335,25 @@ LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.8199e3b2-cf70-4064-aa7a-c1412fe72031"),
+    prop_score_sglt_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.de205bff-bc47-4f44-9e26-ff7a48a23359")
+)
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_SGLT_2_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_sglt_met_controlled_covid_male_nonhiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.d2c35433-699b-4104-b10a-b3f386da6f1e"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met_controlled_covid=Input(rid="ri.foundry.main.dataset.3716c60a-1e8a-4e0f-8fcc-c8b6f1c56289")
@@ -392,6 +430,25 @@ SELECT
   p.sex,
   p.ANY_HIV
 FROM prop_score_tir_met_controlled_covid_male_hiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
+    Output(rid="ri.foundry.main.dataset.b35ec569-06e9-4b2d-a5b4-fda9c85089d3"),
+    prop_score_tir_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.e54c8a87-84b6-4612-a672-ab52fbe199be")
+)
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_tirzepatide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_tir_met_controlled_covid_male_nonhiv AS p
 LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
 
@@ -758,9 +815,9 @@ FROM Prop_score_sglt_met_controlled_covid_male_hiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.ff6b70f3-84a2-46c8-a516-185743adf1c5"),
-    prop_score_sema_met_controlled_covid_male_nonhiv_data=Input(rid="ri.foundry.main.dataset.8c76f15d-9539-4d0b-a938-58e7e80d45e0"),
-    prop_score_sglt_met_controlled_covid_male_nonhiv_data=Input(rid="ri.foundry.main.dataset.78e5dcd5-9959-4c3a-9f05-8d2ce6c2ce5a"),
-    prop_score_tir_met_controlled_covid_male_nonhiv_data=Input(rid="ri.foundry.main.dataset.f189e37a-f4ab-4cff-a7cd-0e69df5a4a0c")
+    Prop_score_sema_met_controlled_covid_male_nonhiv_data=Input(rid="ri.foundry.main.dataset.1a93c478-4eaf-47a2-b897-d8aa1622ff64"),
+    Prop_score_sglt_met_controlled_covid_male_nonhiv_data=Input(rid="ri.foundry.main.dataset.8199e3b2-cf70-4064-aa7a-c1412fe72031"),
+    Prop_score_tir_met_controlled_covid_male_nonhiv_data=Input(rid="ri.foundry.main.dataset.b35ec569-06e9-4b2d-a5b4-fda9c85089d3")
 )
 -- UNION of sema
 SELECT 
@@ -774,7 +831,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sema_met_controlled_covid_male_nonhiv_data
+FROM Prop_score_sema_met_controlled_covid_male_nonhiv_data
 
 UNION ALL
 
@@ -790,7 +847,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_tir_met_controlled_covid_male_nonhiv_data
+FROM Prop_score_tir_met_controlled_covid_male_nonhiv_data
 
 UNION ALL
 
@@ -806,7 +863,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sglt_met_controlled_covid_male_nonhiv_data
+FROM Prop_score_sglt_met_controlled_covid_male_nonhiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.e7e8d0e3-9f5f-461d-ad14-99d171d4d2ba"),
@@ -1329,18 +1386,68 @@ WITH base_data AS (
 with_covid_status AS (
   SELECT *,
     CASE
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date THEN 'after_covid'
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date THEN 'before_covid'
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date THEN 'after_covid'
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_tirzepatide_date THEN 'before_covid'
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date THEN 'after_covid'
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_semaglutide_date THEN 'before_covid'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date <= earliest_SGLT_2_date THEN 'after_covid'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL AND COVID_first_poslab_or_diagnosis_date > earliest_SGLT_2_date THEN 'before_covid'
+      WHEN COVID_first_poslab_or_diagnosis_date IS NULL THEN 'before_covid'
+
+      WHEN med_group = 'tir'
+        AND earliest_tirzepatide_date IS NULL
+        AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date
+      THEN 'after_covid'
+
+      WHEN med_group = 'sema'
+        AND earliest_semaglutide_date IS NULL
+        AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date
+      THEN 'after_covid'
+
+      WHEN med_group = 'sglt'
+        AND earliest_SGLT_2_date IS NULL
+        AND COVID_first_poslab_or_diagnosis_date <= earliest_metformin_date
+      THEN 'after_covid'
+
+      WHEN med_group = 'tir'
+        AND earliest_tirzepatide_date IS NULL
+        AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date
+      THEN 'before_covid'
+
+      WHEN med_group = 'sema'
+        AND earliest_semaglutide_date IS NULL
+        AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date
+      THEN 'before_covid'
+
+      WHEN med_group = 'sglt'
+        AND earliest_SGLT_2_date IS NULL
+        AND COVID_first_poslab_or_diagnosis_date > earliest_metformin_date
+      THEN 'before_covid'
+
+      WHEN med_group = 'tir'
+        AND earliest_tirzepatide_date IS NOT NULL
+        AND COVID_first_poslab_or_diagnosis_date <= earliest_tirzepatide_date
+      THEN 'after_covid'
+
+      WHEN med_group = 'tir'
+        AND earliest_tirzepatide_date IS NOT NULL
+        AND COVID_first_poslab_or_diagnosis_date > earliest_tirzepatide_date
+      THEN 'before_covid'
+
+      WHEN med_group = 'sema'
+        AND earliest_semaglutide_date IS NOT NULL
+        AND COVID_first_poslab_or_diagnosis_date <= earliest_semaglutide_date
+      THEN 'after_covid'
+
+      WHEN med_group = 'sema'
+        AND earliest_semaglutide_date IS NOT NULL
+        AND COVID_first_poslab_or_diagnosis_date > earliest_semaglutide_date
+      THEN 'before_covid'
+
+      WHEN med_group = 'sglt'
+        AND earliest_SGLT_2_date IS NOT NULL
+        AND COVID_first_poslab_or_diagnosis_date <= earliest_SGLT_2_date
+      THEN 'after_covid'
+
+      WHEN med_group = 'sglt'
+        AND earliest_SGLT_2_date IS NOT NULL
+        AND COVID_first_poslab_or_diagnosis_date > earliest_SGLT_2_date
+      THEN 'before_covid'
+
       ELSE NULL
     END AS COVID_status
   FROM base_data
@@ -1349,12 +1456,12 @@ with_covid_status AS (
 with_relative_time AS (
   SELECT *,
     CASE
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NOT NULL THEN DATEDIFF(date, earliest_tirzepatide_date) / 30.0
-      WHEN med_group = 'tir' AND earliest_metformin_date IS NOT NULL AND earliest_tirzepatide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
-      WHEN med_group = 'sema' AND earliest_metformin_date IS NOT NULL AND earliest_semaglutide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
-      WHEN med_group = 'sglt' AND earliest_metformin_date IS NOT NULL AND earliest_SGLT_2_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
-      WHEN med_group = 'sema' AND earliest_semaglutide_date IS NOT NULL THEN DATEDIFF(date, earliest_semaglutide_date) / 30.0
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NOT NULL THEN DATEDIFF(date, earliest_SGLT_2_date) / 30.0
+      WHEN med_group = 'tir'  AND earliest_tirzepatide_date  IS NOT NULL THEN DATEDIFF(date, earliest_tirzepatide_date)  / 30.0
+      WHEN med_group = 'tir'  AND earliest_metformin_date    IS NOT NULL AND earliest_tirzepatide_date  IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sema' AND earliest_metformin_date    IS NOT NULL AND earliest_semaglutide_date IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sglt' AND earliest_metformin_date    IS NOT NULL AND earliest_SGLT_2_date      IS NULL THEN DATEDIFF(date, earliest_metformin_date) / 30.0
+      WHEN med_group = 'sema' AND earliest_semaglutide_date  IS NOT NULL THEN DATEDIFF(date, earliest_semaglutide_date) / 30.0
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date       IS NOT NULL THEN DATEDIFF(date, earliest_SGLT_2_date)      / 30.0
       ELSE NULL
     END AS relative_time
   FROM with_covid_status
@@ -1363,17 +1470,23 @@ with_relative_time AS (
 updated_med_group AS (
   SELECT *,
     CASE
-      WHEN med_group = 'tir' AND earliest_tirzepatide_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
+      WHEN med_group = 'tir'  AND earliest_tirzepatide_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
       WHEN med_group = 'sema' AND earliest_semaglutide_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
-      WHEN med_group = 'sglt' AND earliest_SGLT_2_date IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
+      WHEN med_group = 'sglt' AND earliest_SGLT_2_date      IS NULL AND earliest_metformin_date IS NOT NULL THEN 'met'
       ELSE med_group
     END AS med_group_final
   FROM with_relative_time
 )
 
-SELECT *
+SELECT 
+  person_id,
+  avg_weight,
+  COVID_status,
+  relative_time,
+  subclass,
+  med_group_final
 FROM updated_med_group
-WHERE relative_time BETWEEN -12 AND 12
+WHERE relative_time BETWEEN -12 AND 12;
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.34ffb7a2-e2d8-4ef7-a549-58e900fb90f9"),
@@ -1620,49 +1733,4 @@ SELECT
 FROM prop_score_sema_met_controlled_covid_female_hiv AS p
 LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.8cbafee7-8281-4517-9b02-2afc19e3a0d8"),
-    prop_score_tir_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.e54c8a87-84b6-4612-a672-ab52fbe199be")
-)
-SELECT
-  p.person_id,
-  h.date,
-  h.avg_weight,
-  p.med,
-  p.earliest_metformin_date,
-  p.earliest_tirzepatide_date,
-  p.subclass,
-  p.COVID_first_poslab_or_diagnosis_date,
-  p.sex,
-  p.ANY_HIV
-FROM prop_score_tir_met_controlled_covid_male_nonhiv AS p
-LEFT JOIN Height_weight_bmi_long AS h
-  ON h.person_id = p.person_id;
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.9ca73ffd-3048-4d1c-92c8-5654d136a903"),
-    prop_score_sema_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.221d2b79-3b69-4bf1-8ec1-77cc6d049cb7")
-)
-SELECT
-  p.person_id,
-  h.date,
-  h.avg_weight,
-  p.med,
-  p.earliest_metformin_date,
-  p.earliest_semaglutide_date,
-  p.subclass,
-  p.COVID_first_poslab_or_diagnosis_date,
-  p.sex,
-  p.ANY_HIV
-FROM prop_score_sema_met_controlled_covid_male_nonhiv AS p
-LEFT JOIN Height_weight_bmi_long AS h
-  ON h.person_id = p.person_id;
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.37e20f4e-9bf2-42bc-9c22-a8b122d21f06"),
-    prop_score_sglt_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.de205bff-bc47-4f44-9e26-ff7a48a23359")
-)
-SELECT *
-FROM prop_score_sglt_met_controlled_covid_male_nonhiv
 
