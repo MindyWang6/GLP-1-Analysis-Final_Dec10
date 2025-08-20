@@ -1625,6 +1625,25 @@ LEFT JOIN Height_weight_bmi_long AS h
     Output(rid="ri.vector.main.execute.8cbafee7-8281-4517-9b02-2afc19e3a0d8"),
     prop_score_tir_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.e54c8a87-84b6-4612-a672-ab52fbe199be")
 )
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_tirzepatide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_tir_met_controlled_covid_male_nonhiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
+    Output(rid="ri.vector.main.execute.9ca73ffd-3048-4d1c-92c8-5654d136a903"),
+    prop_score_sema_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.221d2b79-3b69-4bf1-8ec1-77cc6d049cb7")
+)
 SELECT *
-FROM prop_score_tir_met_controlled_covid_male_nonhiv
+FROM prop_score_sema_met_controlled_covid_male_nonhiv
 
