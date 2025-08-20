@@ -276,6 +276,25 @@ LEFT JOIN Height_weight_bmi_long AS h
   ON h.person_id = p.person_id;
 
 @transform_pandas(
+    Output(rid="ri.foundry.main.dataset.83f1849d-18b9-4d39-8db9-d5f064aa7fe7"),
+    prop_score_tir_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.ad97f3b6-5a5b-43b2-b9d1-c665a33b8fa9")
+)
+SELECT
+  p.person_id,
+  h.date,
+  h.avg_weight,
+  p.med,
+  p.earliest_metformin_date,
+  p.earliest_tirzepatide_date,
+  p.subclass,
+  p.COVID_first_poslab_or_diagnosis_date,
+  p.sex,
+  p.ANY_HIV
+FROM prop_score_tir_met_controlled_covid_female_nonhiv AS p
+LEFT JOIN Height_weight_bmi_long AS h
+  ON h.person_id = p.person_id;
+
+@transform_pandas(
     Output(rid="ri.foundry.main.dataset.ddb37185-0fc9-4b40-8cfb-025d036dd2e0"),
     Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     Wide_main_dataset=Input(rid="ri.foundry.main.dataset.80d8048f-2dd7-4cdb-a8f0-cca46acfdc30")
@@ -418,9 +437,9 @@ FROM Prop_score_sglt_met_controlled_covid_female_hiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b0e2960a-ef4a-4e5a-9401-7d978f62f614"),
+    Prop_score_tir_met_controlled_covid_female_nonhiv_data_v0=Input(rid="ri.foundry.main.dataset.42fbb23b-4fe2-42ff-9600-c2c96d62695d"),
     prop_score_sema_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.b155622f-8f58-465d-b339-82cc9282e4b5"),
-    prop_score_sglt_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039"),
-    prop_score_tir_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.42fbb23b-4fe2-42ff-9600-c2c96d62695d")
+    prop_score_sglt_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039")
 )
 -- UNION of sema
 SELECT 
@@ -1373,11 +1392,4 @@ FROM Height_weight_bmi_long h
 JOIN Tir_nr w ON h.person_id = w.person_id
 WHERE h.avg_weight IS NOT NULL
   AND w.earliest_tirzepatide_date IS NOT NULL
-
-@transform_pandas(
-    Output(rid="ri.vector.main.execute.4843c016-290b-4a9f-bfa2-783acfcdc044"),
-    prop_score_tir_met_controlled_covid_female_nonhiv=Input(rid="ri.foundry.main.dataset.ad97f3b6-5a5b-43b2-b9d1-c665a33b8fa9")
-)
-SELECT *
-FROM prop_score_tir_met_controlled_covid_female_nonhiv
 
