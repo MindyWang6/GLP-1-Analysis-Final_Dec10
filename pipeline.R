@@ -1872,113 +1872,140 @@ model_multi_med_after_covid <- function(processed_data) {
   library(ggplot2)
   library(lme4)
   library(splines2)
-
-  data <- processed_data %>% filter(COVID_status == "after_covid")
-
-  # Save the boundary (range) of relative_time for consistent splines
+  library(mvtnorm)
+  
+  data <- processed_data %>% 
+  filter(COVID_status == 'after_covid') %>% 
+  mutate(
+    med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt")),
+    COVID_status = factor(COVID_status, levels = c("before_covid", "after_covid"))
+  )
+  
   time_range <- range(data$relative_time, na.rm = TRUE)
 
-  # Define spline term generator with fixed boundaries
-  spline_terms <- function(x, knot, boundary) {
-    s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
-    colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
-    return(s[, 1:2])  # Only use first two columns
-  }
+  #spline_terms <- function(x, knot, boundary) {
+  #  s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
+  #  colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
+  #  return(s[, 1:2]) 
+  #}
 
-  # Build splines for the original data
-  s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
-  s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
-  s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
-  data <- cbind(data, s0, s3, s6)
-  spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
+  #s0 <- spline_terms(data$relative_time, 0, boundary = time_range)
+  #s3 <- spline_terms(data$relative_time, 3, boundary = time_range)
+  #s6 <- spline_terms(data$relative_time, 6, boundary = time_range)
+  #data <- cbind(data, s0, s3, s6)
+  #spline_names <- c(colnames(s0), colnames(s3), colnames(s6))
 
-  # Model formula
-  model_formula <- as.formula(paste(
-    "avg_weight ~  med_group_final * relative_time +",
-    paste(spline_names, collapse = " + "),
-    "+ (1 | person_id / subclass)"
-  ))
+  #model_formula <- as.formula(paste(
+  #  "avg_weight ~ COVID_status + med_group_final_final * relative_time +",
+  #  paste(spline_names, collapse = " + "),
+  #  "+ (1 | person_id / subclass)"
+  #))
 
-  # Fit the model
+  data <- data %>%
+    mutate(
+      seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),  
+      seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3), 
+      seg_6 = pmax(0, relative_time - 6)
+    )
+  
+  model_formula <- avg_weight ~ COVID_status + relative_time + med_group_final +
+    seg_0 + seg_3 + seg_6 +
+    med_group_final * seg_0 + med_group_final * seg_3 + med_group_final * seg_6 +
+    (1 | person_id/subclass)
+  
+  # model
   model <- lmer(model_formula, data = data)
-  print(summary(model))
 
-  # Coefficient summary
+  print(summary(model))
+  
   coef_summary <- summary(model)$coefficients
   conf_intervals <- confint(model, level = 0.95, method = "Wald")
-
+  matching_rows <- intersect(rownames(conf_intervals), rownames(coef_summary))
   coef_df <- data.frame(
-    Coefficient = rownames(coef_summary),
-    Estimate = coef_summary[, 1],
-    `CI Lower` = conf_intervals[4:14, 1],
-    `CI Upper` = conf_intervals[4:14, 2]
+    Coefficient = matching_rows,
+    Estimate = coef_summary[matching_rows, 1],
+    `CI Lower` = conf_intervals[matching_rows, 1],
+    `CI Upper` = conf_intervals[matching_rows, 2]
+  )
+ print(coef_df)
+ 
+ # prediction
+ new_data <- expand.grid(
+  person_id = 1,
+  subclass  = unique(data$subclass)[1],
+  relative_time = seq(-12, 12, by = 1),
+  med_group_final = levels(data$med_group_final),
+  COVID_status = levels(data$COVID_status)
+)
+
+new_data <- new_data %>%
+  mutate(
+    seg_0 = pmax(0, pmin(relative_time, 3)) * (relative_time > 0),
+    seg_3 = pmax(0, pmin(relative_time - 3, 3)) * (relative_time > 3),
+    seg_6 = pmax(0, relative_time - 6)
   )
 
-  # Create new data for prediction
-  new_data <- expand.grid(
-    person_id = 1,
-    subclass = unique(data$subclass)[1],
-    relative_time = seq(-12, 12, by = 1),
-    med_group_final = c("met", "tir", "sema", "sglt")
-  ) %>%
-    mutate(
-      person_id = as.integer(factor(paste(med_group_final))),
-      med_group_final = factor(med_group_final, levels = c("met", "tir", "sema", "sglt"))
-    )
+mf <- model@frame
+new_data$med_group_final          <- factor(new_data$med_group_final, levels = levels(mf$med_group_final))
+new_data$COVID_status <- factor(new_data$COVID_status, levels = levels(mf$COVID_status))
+new_data <- dplyr::filter(new_data, !is.na(med_group_final), !is.na(COVID_status))
+rhs <- reformulate(attr(terms(model), "term.labels"))
 
-  # Build splines for new data (using same boundary)
-  s0_new <- spline_terms(new_data$relative_time, 0, boundary = time_range)
-  s3_new <- spline_terms(new_data$relative_time, 3, boundary = time_range)
-  s6_new <- spline_terms(new_data$relative_time, 6, boundary = time_range)
-  colnames(s0_new) <- colnames(s0)
-  colnames(s3_new) <- colnames(s3)
-  colnames(s6_new) <- colnames(s6)
-  new_data <- cbind(new_data, s0_new, s3_new, s6_new)
+contr <- tryCatch(model@contrasts, error = function(e) NULL)
+X <- model.matrix(rhs, new_data, contrasts.arg = contr)
 
-  # Predict fitted values from fixed effects
-  new_data$fitted_values <- predict(model, newdata = new_data, re.form = NA)
+b  <- lme4::fixef(model)
+X <- X[, names(b), drop = FALSE]
+new_data$fitted_values <- as.numeric(X %*% b)
 
-  # Bootstrap CIs using bootMer
-  set.seed(123)  # For reproducibility
-  boot_results <- bootMer(
-    model,
-    FUN = function(fit) predict(fit, newdata = new_data, re.form = NA),
-    nsim = 100,  # Number of bootstrap replicates
-    use.u = FALSE,
-    type = "parametric",
-    parallel = "no"
-  )
+Vb <- as.matrix(vcov(model))
+R  <- chol((Vb + t(Vb))/2)
+nsim <- 2000
+Z <- matrix(rnorm(nsim * length(b)), nsim)
+B <- sweep(Z %*% R, 2, b, `+`) 
+pred_mat <- X %*% t(B)
 
-  boot_preds <- boot_results$t
-  new_data$conf_low <- apply(boot_preds, 2, quantile, 0.025)
-  new_data$conf_high <- apply(boot_preds, 2, quantile, 0.975)
+#new_data$conf_low  <- apply(pred_mat, 1, quantile, 0.025)
+#new_data$conf_high <- apply(pred_mat, 1, quantile, 0.975)
 
-  # Average across COVID status (if needed)
-  avg_data <- new_data %>%
-    group_by(relative_time, med_group_final) %>%
-    summarize(
-      fitted_values = mean(fitted_values),
-      conf_low = mean(conf_low),
-      conf_high = mean(conf_high),
-      .groups = "drop"
-    ) %>%
-    mutate(med_group_final = recode(med_group_final,
-      "met" = "Metformin",
-      "tir" = "Tirzepatide",
-      "sema" = "Semaglutide",
-      "sglt" = "SGLT2"
-    ))
+grp  <- interaction(new_data$med_group_final, new_data$relative_time, drop = TRUE)
+gidx <- as.integer(grp)
 
-  # Plot
+gcounts <- tabulate(gidx, nbins = max(gidx))
+
+pred_mat_avg <- rowsum(pred_mat, gidx, reorder = TRUE)
+pred_mat_avg <- pred_mat_avg / gcounts
+
+fitted_avg <- rowsum(new_data$fitted_values, gidx, reorder = TRUE) / gcounts
+fitted_avg <- as.numeric(fitted_avg)
+
+u <- vapply(sort(unique(gidx)), function(g) which(gidx == g)[1], integer(1))
+key_df <- new_data[u, c("med_group_final", "relative_time")]
+
+avg_data <- dplyr::tibble(
+  med_group_final = key_df$med_group_final,
+  relative_time   = key_df$relative_time,
+  fitted_values   = fitted_avg,
+  conf_low        = apply(pred_mat_avg, 1, quantile, 0.025),
+  conf_high       = apply(pred_mat_avg, 1, quantile, 0.975)
+) %>%
+  dplyr::mutate(med_group_final = dplyr::recode(med_group_final,
+    "met"  = "Metformin",
+    "tir"  = "Tirzepatide",
+    "sema" = "Semaglutide",
+    "sglt" = "SGLT2"
+  )) %>%
+  dplyr::arrange(med_group_final, relative_time)
+
   p <- ggplot(avg_data, aes(x = relative_time, y = fitted_values, color = med_group_final)) +
     geom_line(size = 1.2) +
     geom_ribbon(aes(ymin = conf_low, ymax = conf_high, fill = med_group_final), alpha = 0.2, color = NA) +
     labs(
       x = "Time Relative to Drug Initiation (Months)",
-      y = "Predicted Body Weight (kg)",
+      y = "Predicted Body Weight",
       color = "Medication Group",
       fill = "Medication Group",
-      title = "Predicted Body Weight Over Time by Medication After COVID Infection"
+      title = "Predicted Body Weight Over Time by Medication (Adjusted for COVID Status)"
     ) +
     scale_color_brewer(palette = "Dark2") +
     scale_fill_brewer(palette = "Dark2") +
@@ -2007,10 +2034,8 @@ model_multi_med_before_covid <- function(processed_data) {
 
   data <- processed_data %>% filter(COVID_status == "before_covid")
 
-  # Save the boundary (range) of relative_time for consistent splines
   time_range <- range(data$relative_time, na.rm = TRUE)
 
-  # Define spline term generator with fixed boundaries
   spline_terms <- function(x, knot, boundary) {
     s <- bSpline(x, knots = knot, degree = 1, Boundary.knots = boundary)
     colnames(s) <- paste0("spline_knot", knot, "_", seq_len(ncol(s)))
@@ -2534,25 +2559,19 @@ non_responder_summary <- function(processed_data) {
     library(dplyr)
 
   met = processed_data %>%
-    # Filter rows where the medicine start date is not NA
     filter(!is.na(earliest_metformin_date)) %>%
-    # Calculate the time difference from the medicine start date
     mutate(
       start_date = as.Date(earliest_metformin_date),
       time_from_start = as.numeric(as.Date(date) - start_date)
     ) %>%
-    # Select weights before and within one year of the start date
     group_by(person_id) %>%
     summarise(
       last_weight_before = max(avg_weight[time_from_start < 0], na.rm = TRUE),
       last_weight_within_year = max(avg_weight[time_from_start <= 365 & time_from_start >= 0], na.rm = TRUE),
       .groups = "drop"
     ) %>%
-    # Calculate weight change
     mutate(weight_change = (last_weight_within_year - last_weight_before)/last_weight_before*100) %>%
-    # Classify non-responders (e.g., no weight loss or weight gain)
     mutate(non_responder = ifelse(weight_change >=-5, TRUE, FALSE)) %>%
-    # Count non-responders
     summarise(non_responders = sum(non_responder, na.rm = TRUE),total_people = n(),med_group = "met")
 
   tir = processed_data %>%
