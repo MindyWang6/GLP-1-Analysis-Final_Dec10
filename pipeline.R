@@ -3406,15 +3406,13 @@ return(match_data)
 prop_score_tir_met_controlled_covid_data <- function(Height_weight_bmi_long, prop_score_tir_met_controlled_covid) {
   
     library(dplyr)
-
-  dat_visit_date <- Height_weight_bmi_long
   
   data <- prop_score_tir_met_controlled_covid %>%
-    left_join(dat_visit_date, by = "person_id")
+    left_join(Height_weight_bmi_long, by = "person_id")
   
   selected_columns <- c(
     "person_id", "date", "avg_weight", "med", 
-    "earliest_metformin_date", "earliest_SGLT_2_date", 
+    "earliest_metformin_date", "earliest_tirzepatide_date", 
     "subclass", "COVID_first_poslab_or_diagnosis_date", 
     "sex", "ANY_HIV"
   )
