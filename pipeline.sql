@@ -237,6 +237,7 @@ LEFT JOIN Height_weight_bmi_long AS h
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.1a93c478-4eaf-47a2-b897-d8aa1622ff64"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sema_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.221d2b79-3b69-4bf1-8ec1-77cc6d049cb7")
 )
 SELECT
@@ -336,6 +337,7 @@ LEFT JOIN Height_weight_bmi_long AS h
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.8199e3b2-cf70-4064-aa7a-c1412fe72031"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_sglt_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.de205bff-bc47-4f44-9e26-ff7a48a23359")
 )
 SELECT
@@ -435,6 +437,7 @@ LEFT JOIN Height_weight_bmi_long AS h
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b35ec569-06e9-4b2d-a5b4-fda9c85089d3"),
+    Height_weight_bmi_long=Input(rid="ri.foundry.main.dataset.bffbeabf-bb3d-43ac-a6f7-0085bfcd1aab"),
     prop_score_tir_met_controlled_covid_male_nonhiv=Input(rid="ri.foundry.main.dataset.e54c8a87-84b6-4612-a672-ab52fbe199be")
 )
 SELECT
