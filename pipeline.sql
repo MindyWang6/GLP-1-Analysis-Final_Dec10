@@ -478,9 +478,9 @@ FROM Prop_score_sglt_met_controlled_covid_female_hiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.b0e2960a-ef4a-4e5a-9401-7d978f62f614"),
-    Prop_score_sema_met_controlled_covid_female_nonhiv_data_v0=Input(rid="ri.foundry.main.dataset.b155622f-8f58-465d-b339-82cc9282e4b5"),
-    Prop_score_sglt_met_controlled_covid_female_nonhiv_data_v0=Input(rid="ri.foundry.main.dataset.e8e1b42a-3078-4dcf-b51b-a45748112039"),
-    Prop_score_tir_met_controlled_covid_female_nonhiv_data_v0=Input(rid="ri.foundry.main.dataset.42fbb23b-4fe2-42ff-9600-c2c96d62695d")
+    Prop_score_sema_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.5055a742-6052-416d-993e-9493a15152ce"),
+    Prop_score_sglt_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.a077162a-c9a6-4713-8a63-8e97c2279e7d"),
+    Prop_score_tir_met_controlled_covid_female_nonhiv_data=Input(rid="ri.foundry.main.dataset.83f1849d-18b9-4d39-8db9-d5f064aa7fe7")
 )
 -- UNION of sema
 SELECT 
@@ -494,7 +494,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sema_met_controlled_covid_female_nonhiv_data
+FROM Prop_score_sema_met_controlled_covid_female_nonhiv_data
 
 UNION ALL
 
@@ -510,7 +510,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_tir_met_controlled_covid_female_nonhiv_data
+FROM Prop_score_tir_met_controlled_covid_female_nonhiv_data
 
 UNION ALL
 
@@ -526,7 +526,7 @@ SELECT
     CAST(earliest_metformin_date AS DATE) AS earliest_metformin_date,
     COVID_first_poslab_or_diagnosis_date,
     date
-FROM prop_score_sglt_met_controlled_covid_female_nonhiv_data
+FROM Prop_score_sglt_met_controlled_covid_female_nonhiv_data
 
 @transform_pandas(
     Output(rid="ri.foundry.main.dataset.627cf895-58db-4241-956c-fc3f37990c7f"),
