@@ -5145,6 +5145,7 @@ sema_responder_flag <- function(Sema_nr, sema_joined_data) {
 sema_responder_model12 <- function(sema_responder_predict_flag) {
   library(tidyr)
   library(dplyr)
+  library(forcats)
   
   sema_responder_predict_flag <- sema_responder_predict_flag %>%
     mutate(month12_nonresponder = ifelse(month12_responder == TRUE, 0, 1)) %>% 
@@ -7063,10 +7064,14 @@ sglt_responder_model12 <- function(sglt_responder_predict_flag) {
 sglt_responder_model3 <- function(sglt_responder_predict_flag) {
   library(tidyr)
   library(dplyr)
+  library(forcats)
   
   sglt_responder_predict_flag <- sglt_responder_predict_flag %>%
     mutate(month3_nonresponder = ifelse(month3_responder == TRUE, 0, 1)) %>% 
-    filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown")
+    filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown") %>% 
+    mutate(
+        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic")
+    )
   
   model <- glm(
     month3_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
