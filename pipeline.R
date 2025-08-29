@@ -5181,6 +5181,7 @@ sema_responder_model12 <- function(sema_responder_predict_flag) {
 sema_responder_model3 <- function(sema_responder_predict_flag) {
   library(tidyr)
   library(dplyr)
+  library(forcats)
   
   sema_responder_predict_flag <- sema_responder_predict_flag %>%
     mutate(month3_nonresponder = ifelse(month3_responder == TRUE, 0, 1)) %>% 
