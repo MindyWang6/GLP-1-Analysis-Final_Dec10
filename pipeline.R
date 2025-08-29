@@ -5217,6 +5217,7 @@ sema_responder_model3 <- function(sema_responder_predict_flag) {
 sema_responder_model6 <- function(sema_responder_predict_flag) {
   library(tidyr)
   library(dplyr)
+  library(forcats)
   
   sema_responder_predict_flag <- sema_responder_predict_flag %>%
     mutate(month6_nonresponder = ifelse(month6_responder == TRUE, 0, 1)) %>% 
@@ -8505,6 +8506,8 @@ tir_responder_flag <- function(Tir_nr, tir_joined_data) {
 tir_responder_model12 <- function(tir_responder_predict_flag) {
   library(tidyr)
   library(dplyr)
+  library(forcats)
+
   
   tir_responder_predict_flag <- tir_responder_predict_flag %>%
     mutate(month12_nonresponder = ifelse(month12_responder == TRUE, 0, 1)) %>% 
@@ -8578,6 +8581,8 @@ tir_responder_model3 <- function(tir_responder_predict_flag) {
 tir_responder_model6 <- function(tir_responder_predict_flag) {
   library(tidyr)
   library(dplyr)
+    library(forcats)
+
   
   tir_responder_predict_flag <- tir_responder_predict_flag %>%
     mutate(month6_nonresponder = ifelse(month6_responder == TRUE, 0, 1)) %>% 
