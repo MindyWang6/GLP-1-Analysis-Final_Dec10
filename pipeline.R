@@ -8580,7 +8580,7 @@ tir_responder_model3 <- function(tir_responder_predict_flag) {
         CCI_cat = case_when(
             MAX_CCI >=1 & MAX_CCI <=2 ~ '1-2', 
             MAX_CCI >=3 & MAX_CCI <=5 ~ '3-5', 
-            MAX_CCI > 5, '>5',
+            MAX_CCI > 5 ~ '>5',
             TRUE ~ '0'
         )
     ) %>% 
