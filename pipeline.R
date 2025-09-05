@@ -1430,11 +1430,20 @@ met_responder_model12 <- function(met_responder_predict_flag) {
     mutate(month12_nonresponder = ifelse(month12_responder == TRUE, 0, 1)) %>% 
     filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown") %>% 
     mutate(
-        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic")
+        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic"),
+        CCI_cat = case_when(
+            MAX_CCI >=1 & MAX_CCI <=2 ~ '1-2', 
+            MAX_CCI >=3 & MAX_CCI <=5 ~ '3-5', 
+            MAX_CCI > 5 ~ '>5',
+            TRUE ~ '0'
+        )
+    ) %>% 
+    mutate(
+        CCI_cat = fct_relevel(CCI_cat, "0")
     )
   
   model <- glm(
-    month12_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    month12_nonresponder ~ sex + current_age + race_ethnicity + CCI_cat + ANY_HIV,
     data = met_responder_predict_flag,
     family = binomial(link = "logit")
   )
@@ -1467,11 +1476,20 @@ met_responder_model3 <- function(met_responder_predict_flag) {
     mutate(month3_nonresponder = ifelse(month3_responder == TRUE, 0, 1)) %>% 
     filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown") %>% 
     mutate(
-        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic")
+        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic"),
+        CCI_cat = case_when(
+            MAX_CCI >=1 & MAX_CCI <=2 ~ '1-2', 
+            MAX_CCI >=3 & MAX_CCI <=5 ~ '3-5', 
+            MAX_CCI > 5 ~ '>5',
+            TRUE ~ '0'
+        )
+    ) %>% 
+    mutate(
+        CCI_cat = fct_relevel(CCI_cat, "0")
     )
   
   model <- glm(
-    month3_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    month3_nonresponder ~ sex + current_age + race_ethnicity + CCI_cat + ANY_HIV,
     data = met_responder_predict_flag,
     family = binomial(link = "logit")
   )
@@ -1504,11 +1522,20 @@ met_responder_model6 <- function(met_responder_predict_flag) {
     mutate(month6_nonresponder = ifelse(month6_responder == TRUE, 0, 1)) %>% 
     filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown") %>% 
     mutate(
-        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic")
+        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic"),
+        CCI_cat = case_when(
+            MAX_CCI >=1 & MAX_CCI <=2 ~ '1-2', 
+            MAX_CCI >=3 & MAX_CCI <=5 ~ '3-5', 
+            MAX_CCI > 5 ~ '>5',
+            TRUE ~ '0'
+        )
+    ) %>% 
+    mutate(
+        CCI_cat = fct_relevel(CCI_cat, "0")
     )
   
   model <- glm(
-    month6_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    month6_nonresponder ~ sex + current_age + race_ethnicity + CCI_cat + ANY_HIV,
     data = met_responder_predict_flag,
     family = binomial(link = "logit")
   )
@@ -7077,11 +7104,21 @@ sglt_responder_model12 <- function(sglt_responder_predict_flag) {
     mutate(month12_nonresponder = ifelse(month12_responder == TRUE, 0, 1)) %>% 
     filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown") %>% 
     mutate(
-        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic")
+        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic"),
+        CCI_cat = case_when(
+            MAX_CCI >=1 & MAX_CCI <=2 ~ '1-2', 
+            MAX_CCI >=3 & MAX_CCI <=5 ~ '3-5', 
+            MAX_CCI > 5 ~ '>5',
+            TRUE ~ '0'
+        )
+    ) %>% 
+    mutate(
+        CCI_cat = fct_relevel(CCI_cat, "0")
     )
+    
   
   model <- glm(
-    month12_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    month12_nonresponder ~ sex + current_age + race_ethnicity + CCI_cat + ANY_HIV,
     data = sglt_responder_predict_flag,
     family = binomial(link = "logit")
   )
@@ -7114,11 +7151,20 @@ sglt_responder_model3 <- function(sglt_responder_predict_flag) {
     mutate(month3_nonresponder = ifelse(month3_responder == TRUE, 0, 1)) %>% 
     filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown") %>% 
     mutate(
-        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic")
+        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic"),
+        CCI_cat = case_when(
+            MAX_CCI >=1 & MAX_CCI <=2 ~ '1-2', 
+            MAX_CCI >=3 & MAX_CCI <=5 ~ '3-5', 
+            MAX_CCI > 5 ~ '>5',
+            TRUE ~ '0'
+        )
+    ) %>% 
+    mutate(
+        CCI_cat = fct_relevel(CCI_cat, "0")
     )
   
   model <- glm(
-    month3_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    month3_nonresponder ~ sex + current_age + race_ethnicity + CCI_cat + ANY_HIV,
     data = sglt_responder_predict_flag,
     family = binomial(link = "logit")
   )
@@ -7151,11 +7197,20 @@ sglt_responder_model6 <- function(sglt_responder_predict_flag) {
     mutate(month6_nonresponder = ifelse(month6_responder == TRUE, 0, 1)) %>% 
     filter(sex %in% c("FEMALE", "MALE"), race_ethnicity !="Unknown") %>% 
     mutate(
-        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic")
+        race_ethnicity = fct_relevel(race_ethnicity, "White Non-Hispanic"),
+        CCI_cat = case_when(
+            MAX_CCI >=1 & MAX_CCI <=2 ~ '1-2', 
+            MAX_CCI >=3 & MAX_CCI <=5 ~ '3-5', 
+            MAX_CCI > 5 ~ '>5',
+            TRUE ~ '0'
+        )
+    ) %>% 
+    mutate(
+        CCI_cat = fct_relevel(CCI_cat, "0")
     )
-  
+    
   model <- glm(
-    month6_nonresponder ~ sex + current_age + race_ethnicity + MAX_CCI + ANY_HIV,
+    month6_nonresponder ~ sex + current_age + race_ethnicity + CCI_cat + ANY_HIV,
     data = sglt_responder_predict_flag,
     family = binomial(link = "logit")
   )
