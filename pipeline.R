@@ -8585,7 +8585,7 @@ tir_responder_model3 <- function(tir_responder_predict_flag) {
         )
     ) %>% 
     mutate(
-        CCI_cat = fct_relevel(race_ethnicity, "0")
+        CCI_cat = fct_relevel(CCI_cat, "0")
     )
   
   model <- glm(
