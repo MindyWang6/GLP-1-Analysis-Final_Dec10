@@ -3901,6 +3901,9 @@ print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FA
 
 match_data <- match.data(m.out)
 
+# image: svg
+plot(built_p) 
+
 return(match_data)
 
 }
