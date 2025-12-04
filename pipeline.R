@@ -177,7 +177,8 @@ avg_data <- dplyr::tibble(
       legend.text = element_text(size = 14)
     )
 
-  print(p)
+    # image: svg
+    print(p)
   return(coef_df)
 }
 
