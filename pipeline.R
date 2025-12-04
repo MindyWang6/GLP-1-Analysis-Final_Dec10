@@ -4080,6 +4080,7 @@ df <- selected_patients %>%
 m.out <- matchit(med ~ current_age + race_ethnicity + BMI_max_observed_or_calculated + MAX_CCI,
                  data = df, method = "nearest", ratio = 1)
 
+# image: svg
 print(love.plot(bal.tab(m.out, m.threshold = 0.1), stat = "mean.diffs", abs = FALSE)+ theme(
             axis.text.x = element_text(size = 14),
             axis.text.y = element_text(size = 14),
