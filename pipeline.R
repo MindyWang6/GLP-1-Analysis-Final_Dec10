@@ -2587,6 +2587,7 @@ non_responder_model <- function( Non_responder_data_final) {
       legend.text = element_text(size = 14)
     )
 
+  # image: svg
   print(p)
   return(coef_df)
 }
