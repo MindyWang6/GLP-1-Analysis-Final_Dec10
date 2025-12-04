@@ -5546,7 +5546,9 @@ new_data$conf_high <- new_data$fitted_values + 1.96 * pred_se
     scale_color_manual(values = c("tir" = "blue", "sema" = "green")) +
     scale_fill_manual(values = c("tir" = "blue", "sema" = "green"))
 
+  # image: svg
   print(p)
+  
   print(coef_df)
   return(coef_df)
 
